@@ -68,6 +68,25 @@ test('bez propustky vrátí každá trasa /api/* jen 403 VSTUP, i neznámá, jin
   }
 });
 
+test('propustka nenahrazuje odemčení: bez přihlášení každá trasa /api/* kromě vstupních vrátí 401, i když je trezor otevřený', async t => {
+  const a = await app(t, { modules });
+  await a.setup();
+  assert.equal((await a.get('/api/nastaveni')).status, 200, 'trezor je otevřený v jiném okně');
+  const open = new Set(['POST /api/vstup', 'GET /api/stav', 'POST /api/setup', 'POST /api/unlock', 'POST /api/obnova', 'POST /api/lock']);
+  const routes = a.app.routes().filter(r => r.pattern.startsWith('/api/') && !open.has(`${r.method} ${r.pattern}`));
+  assert.ok(routes.length > 150, `tabulka tras má ${routes.length} položek`);
+  const wrong = [];
+  for (const token of [null, 'x'.repeat(64)]) {
+    for (const r of routes) {
+      const res = await a.request(r.method, r.pattern.replace(/:[^/]+/g, 'abc'), { token });
+      if (res.status !== 401 || res.json.code !== 'SESSION') wrong.push(`${r.method} ${r.pattern} → ${res.status} ${res.text.slice(0, 80)}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+  // stav řekne jen to, jestli je trezor založený a otevřený
+  assert.deepEqual(Object.keys((await a.get('/api/stav', { token: null })).json).sort(), ['app', 'hostOk', 'ops', 'private', 'retryIn', 'setup', 'version']);
+});
+
 test('rozpoznání cesty na /api: ostatní adresy se jako /api neberou', () => {
   for (const p of ['/', '/index.html', '/js/api.js', '/js/core/api/x.js', '/apis', '/api.js', '/healthz', '/worker/next', '/ingest/zdravi', '/x/api', '/?p=/api/stav', '/%']) assert.equal(aimsAtApi(p), false, p);
   for (const p of ['/api', '/api/x', '//API//x', '/%25%36%31pi', '/x%2f..%2fapi']) assert.equal(aimsAtApi(p), true, p);
