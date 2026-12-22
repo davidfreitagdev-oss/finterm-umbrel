@@ -1,6 +1,11 @@
 # runtime data – never commit (it would be copied into every Umbrel install)
 finterm-terminal/data/*
 !finterm-terminal/data/.gitkeep
+# encrypted personal data of the part Moje (created on the device by hooks/pre-start)
+moje-data/
+moje/data/
 finterm-data/
 node_modules/
+__pycache__/
+*.pyc
 *.log

@@ -2,11 +2,15 @@ manifestVersion: 1
 id: finterm-terminal
 category: finance
 name: FinTerm
-version: "1.5.0"
-tagline: Bloomberg-style finanční terminál – trhy, kalendář, zprávy, krypto, portfolio
+version: "1.6.0"
+tagline: Finanční terminál ve stylu Bloombergu a soukromá osobní část Moje
 icon: https://raw.githubusercontent.com/davidfreitagdev-oss/finterm-umbrel/main/finterm-terminal/app/public/icon.svg
 description: >-
-  FinTerm je self-hosted finanční terminál inspirovaný Bloombergem a Refinitivem.
+  FinTerm má dvě části a mezi nimi přepínač Finance | Moje v horní liště: finanční terminál inspirovaný
+  Bloombergem a Refinitivem a soukromý osobní přehled.
+
+
+  FINANCE
 
 
   • Přehled trhů: TradingView graf s vyhledáváním libovolného aktiva, multi-chart 2×2,
@@ -25,20 +29,63 @@ description: >-
   • Portfolio v CZK/EUR/USD, watchlist, cenové alerty 24/7 s push notifikacemi
   (ntfy, Telegram, webhook), obchodní deník a rozcestník Umbrel aplikací.
 
+  • Daně: orientační výpočet daně z investic pro soukromou osobu v Česku – časový test po nákupech,
+  limity 100 000 Kč, dividendy podle států, kurzy ČNB a export CSV. Není to daňové poradenství.
 
-  Žádné API klíče nejsou potřeba. Data jsou uložena lokálně na vašem Umbrelu.
+
+  MOJE
+
+
+  • Dnes, kalendář a úkoly: Kalendář Google, kalendáře iCal i vlastní události, opakované úkoly, poznámky
+  a hlídač termínů (doklady, smlouvy, záruky, prohlídky).
+
+  • Pošta: čte Gmail nebo schránku přes IMAP, ukáže, kdo čeká na odpověď, a upozorní na podezřelé zprávy.
+  E-maily nikdy neodesílá.
+
+  • Zdraví: léky a jejich zásoba, výsledky vyšetření, očkování a prevence, deník, podklady k lékaři, nouzová karta
+  a data z náramku nebo hodinek přes Google Health. Je to přehled vašich záznamů, ne lékařské hodnocení.
+
+  • Dokumenty: PDF a fotky dokladů, ručně nahrané datové zprávy, obálka pro blízké.
+
+  • Výdaje: import výpisů z českých bank, kategorie, limity, hlídač zdražení a účty k úhradě s kontrolou
+  čísla účtu. Nikdy neplatí.
+
+  • Majetek, cesty a domácnost: záruky a servis, rezervace na jednom místě, hodnoty z Home Assistanta jen pro čtení.
+
+  • Volitelný AI počítač: na vašem vlastním počítači čte dokumenty, přepisuje hlasové poznámky a navrhuje shrnutí
+  a odpovědi. Bez něj Moje funguje také, údaje jen vyplníte ručně.
+
+
+  Moje má vlastní heslo, které si zvolíte při prvním otevření, a svá data jím šifruje. Po každém restartu je potřeba
+  ji heslem odemknout. Při založení dostanete záchranný klíč, uložte si ho mimo Umbrel. Když ztratíte heslo
+  i záchranný klíč, data už nikdo neobnoví, nepomůže ani záloha.
+
+
+  Moje se otevírá přes FinTerm, přepínačem v horní liště, a běží na portu 8421. FinTerm k tomu otevřete přes Tailscale:
+  z domácí sítě (umbrel.local) je Moje ve výchozím nastavení zavřená. Potřebujete umbrelOS 2.0 nebo novější.
+
+
+  Finanční část nepotřebuje žádné API klíče. Data obou částí jsou uložená na vašem Umbrelu, odděleně od sebe.
+  Odinstalováním aplikace se smažou.
 releaseNotes: >-
-  Najdete libovolný instrument: stránka Akcie, příkazová řádka, alerty, transakce, watchlist i nástroje převedou
-  holý ticker (G1A, 7203, SAP), název firmy (Siemens, Toyota, Komerční) i symbol s burzou na správnou kotaci,
-  přednostně na domácí burze. U různých firem se stejným tickerem (ALV, MC) nabídnou výběr s burzou a měnou.
-  Alerty a transakce se uloží jen s nalezeným instrumentem a měnou z kotace; staré záznamy typu BTC nebo CEZ v USD
-  se označí a nabídnou opravu s potvrzením. Import z Ghostfolia rozpozná krypto, CoinGecko i ručně zadaná aktiva.
-  Opravené grafy TradingView (Korea, Tchaj-wan, severské burzy, indexy), index PX jako graf. Valuace akcií mimo
-  USA: volné cash flow po úrocích a leasingu, měna výkazů podle položek (Vale), kontrola EPS a dividend z Yahoo
-  proti výkazům a skutečným výplatám, odhad růstu jako medián odhadů zisku, tržeb a historie se zobrazením složek,
-  terminální růst podle inflačního cíle měny, Graham s místním výnosem (nejméně 4,4 %), konkurence bez jiných
-  kotací téže firmy. Bezpečnost: při změně serveru RPC, ntfy nebo Ghostfolia se uložené heslo zahodí, vlastní RSS
-  se načítají jen z ověřených veřejných adres, zápisy přijímají jen JSON.
+  Nová část Moje: soukromý osobní přehled přímo ve FinTermu. Kalendář a úkoly, pošta (nikdy neodesílá), zdraví a data
+  z hodinek, dokumenty a datové zprávy, výdaje z bankovních výpisů (nikdy neplatí), majetek, cesty, domácnost a obálka
+  pro blízké. Stačí tato aktualizace, nic dalšího se neinstaluje. Potřebujete umbrelOS 2.0 nebo novější.
+
+
+  Jak začít: otevřete FinTerm přes Tailscale a v horní liště přepněte Finance | Moje. Moje se otevře na portu 8421,
+  zvolíte si pro ni vlastní heslo a dostanete záchranný klíč. Uložte ho mimo Umbrel: bez hesla i záchranného klíče
+  data nejde obnovit.
+
+
+  Nová stránka Portfolio → Daně: orientační výpočet daně z investic za roky 2025 až 2027 (rok 2027 podle předběžných
+  pravidel). Páruje nákupy a prodeje metodou FIFO, ukazuje časový test po jednotlivých nákupech, zbývající limity
+  100 000 Kč, dividendy podle států se zápočtem zahraniční daně, kurzy ČNB, lhůty pro přiznání a export CSV. Nejisté
+  položky označí „k ověření“. Je to pomůcka, ne daňové poradenství ani podklad pro finanční úřad.
+
+
+  Portfolio, alerty a nastavení FinTermu zůstávají, jak jsou. Export CSV nově chrání tabulkové programy před vzorci
+  vloženými do textu. Pozice, ke které zdroj dat nevrátí graf, se počítá z aktuální kotace místo ceny posledního obchodu.
 developer: FinTerm
 website: https://github.com/davidfreitagdev-oss/finterm-umbrel
 dependencies:

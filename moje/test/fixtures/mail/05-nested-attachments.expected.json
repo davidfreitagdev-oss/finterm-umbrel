@@ -1,0 +1,37 @@
+{
+  "subject": "Podklady",
+  "from": {
+    "name": "Petr Test",
+    "address": "petr@example.org"
+  },
+  "text": "Posílám podklady.\nObrázek je uvnitř.",
+  "attachments": [
+    {
+      "path": "1.2.2",
+      "type": "image/png",
+      "filename": "logo.png",
+      "size": 70,
+      "inline": true
+    },
+    {
+      "path": "2",
+      "type": "application/pdf",
+      "filename": "Smlouva o dílo č. 5 - podpis.pdf",
+      "size": 20,
+      "inline": false
+    },
+    {
+      "path": "3",
+      "type": "application/octet-stream",
+      "filename": "_.._tajne_ucet.xlsx",
+      "size": 3,
+      "inline": false
+    }
+  ],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

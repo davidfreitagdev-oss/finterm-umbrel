@@ -1,0 +1,16 @@
+{
+  "subject": "Re: Plot",
+  "from": {
+    "name": "",
+    "address": "soused@example.net"
+  },
+  "visible": "Dobrý den, s plotem souhlasím.",
+  "mode": "top",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const dns = require('dns').promises;
 const net = require('net');
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const PORT = parseInt(process.env.PORT || '8420', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));
@@ -27,6 +27,10 @@ const BASIC_AUTH = process.env.BASIC_AUTH || ''; // "user:password" – only for
 const MEMPOOL_DEFAULT = (process.env.MEMPOOL_URL || 'https://mempool.space').replace(/\/+$/, '');
 const ALLOW_PRIVATE_FEEDS = process.env.ALLOW_PRIVATE_FEEDS === '1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
+// the secret shared with the part "Moje" (umbrelOS APP_SEED): every purpose has its own key, the seed itself is never stored or logged
+const SEED = process.env.FINTERM_SEED || '';
+delete process.env.FINTERM_SEED;
+const seedKey = purpose => (SEED.length >= 32 ? Buffer.from(crypto.hkdfSync('sha256', SEED, '', `finterm/moje/${purpose}/v1`, 32)) : null);
 const STARTED = Date.now();
 
 // ───────────────────────────── utils ─────────────────────────────
@@ -2184,15 +2188,17 @@ async function portfolioAnalysis(base, bench) {
     await Promise.all([...curs].map(fxSeriesFor));
     const fxMissing = c => !fxArr[c];
     const fxAt = (c, i) => (fxArr[c] ? fxArr[c][i] : NaN); // never 1: currencies without a rate are skipped below
-    // price series aligned to calendar days (carry forward)
+    // price series aligned to calendar days (carry forward); without a chart the history is the last trade price, but today the
+    // quote counts all the same: the day's move comes from it and must fit the value
     const pxArr = {};
+    const noChart = s => !ch[s] || !ch[s].c.length;
     for (const s of syms) {
-      const x = ch[s];
-      if (!x || !x.c.length) { const lp = lastActPrice[s] || 0; pxArr[s] = days.map(() => lp); continue; }
-      pxArr[s] = alignDaily(x, days);
       const q = quotes[s];
+      if (noChart(s)) { const lp = lastActPrice[s] || 0; pxArr[s] = days.map(() => lp); } else pxArr[s] = alignDaily(ch[s], days);
       if (q && isFinite(q.price)) pxArr[s][days.length - 1] = q.price;
     }
+    // the step from the last trade price to today's quote is not a one-day return, so the risk figures leave it out
+    const jumpToday = syms.some(s => noChart(s) && quotes[s]);
     if (syms.some(s => s.startsWith('CASH:'))) syms.filter(s => s.startsWith('CASH:')).forEach(s => { pxArr[s] = days.map(() => 1); });
     // splits: a trade entered at the pre-split price (price ≈ split ratio × split-adjusted close of that trading day, or of the
     // last one before it) is re-based to qty × ratio, price ÷ ratio; trades already adjusted (e.g. by Ghostfolio) match the
@@ -2268,7 +2274,7 @@ async function portfolioAnalysis(base, bench) {
         if (Number.isFinite(r) && r > -0.95 && r < 5) {
           idx *= 1 + r;
           // risk stats only from days without cash flows (purchase-price quirks would distort them)
-          if (!cf) { rets.push(r); if (bArr && prevB) bRets.push(bArr[i] / prevB - 1); else bRets.push(0); }
+          if (!cf && !(jumpToday && i === days.length - 1)) { rets.push(r); if (bArr && prevB) bRets.push(bArr[i] / prevB - 1); else bRets.push(0); }
         }
       } else if (v > 0) idx = 1;
       if (bArr) {
@@ -2381,6 +2387,550 @@ async function portfolioAnalysis(base, bench) {
   }, 10 * 60e3);
 }
 
+// ───────────────────────────── Taxes (Czech income tax of a private investor) ─────────────────────────────
+// Rules, limits, uniform rates and treaty rates are data with the date they were verified, never constants in the code.
+// The block between the tax:pure markers has no I/O and no outside references: the tests evaluate it on its own.
+// tax:pure:begin
+const TAX_RULES = {
+  verified: '2026-12-21',
+  basis: 'zákon č. 586/1992 Sb. ve zněních účinných od 1. 1. 2025 do 1. 1. 2027, pokyny GFŘ-D-59, D-60, D-63, D-66 a D-75, příspěvek KOOV 625 (schválený 29. 4. 2026), smlouvy o zamezení dvojího zdanění',
+  years: {
+    2025: { cpLimit: 100000, kryptoLimit: 100000, kryptoOd: '2025-02-15', strop: 40e6, stropDruhy: ['cp', 'krypto'], trzniHodnota2024: true, prah23: 1676052, priznani: 50000, priznaniZam: 20000, oznameni: 5e6,
+      lhuty: ['2026-04-01', '2026-05-04', '2026-07-01'], lhutyOverene: true, stav: 'Platné znění pro rok 2025. Strop 40 mil. Kč platí společně pro cenné papíry a kryptoaktiva; kryptoaktiva se osvobozují jen u příjmů od 15. 2. 2025.' },
+    2026: { cpLimit: 100000, kryptoLimit: 100000, kryptoOd: null, strop: 40e6, stropDruhy: ['krypto'], trzniHodnota2024: false, prah23: 1762812, priznani: 50000, priznaniZam: 20000, oznameni: 5e6,
+      lhuty: ['2027-04-01', '2027-05-03', '2027-07-01'], lhutyOverene: false, stav: 'Platné znění pro rok 2026. Strop 40 mil. Kč platí už jen pro kryptoaktiva. Přiznání za rok 2026 se řídí limity 50 000 a 20 000 Kč, vyšší limity zákona 180/2026 Sb. platí až od roku 2027.' },
+    2027: { cpLimit: 100000, kryptoLimit: 100000, kryptoOd: null, strop: 40e6, stropDruhy: ['krypto'], trzniHodnota2024: false, prah23: 1859868, priznani: 100000, priznaniZam: 40000, oznameni: 5e6,
+      lhuty: ['2028-04-03', '2028-05-02', '2028-07-03'], lhutyOverene: false, predbezne: true, stav: 'Pravidla podle stavu k 21. 12. 2026. Znění pro rok 2027 je publikované jako budoucí a může se ještě změnit; hranice 23 % je dopočtená z nařízení vlády 177/2026 Sb.' },
+  },
+  // Kč per 1 unit; the official values of the GFŘ instructions (other currencies are computed from the ČNB data and marked)
+  uniform: {
+    2022: { src: 'pokyn GFŘ-D-60', rates: { USD: 23.41, EUR: 24.54, GBP: 28.72, CHF: 24.51, PLN: 5.24 } },
+    2023: { src: 'pokyn GFŘ-D-63', rates: { USD: 22.14, EUR: 23.97, GBP: 27.59, CHF: 24.69, PLN: 5.31 } },
+    2024: { src: 'pokyn GFŘ-D-66', rates: { USD: 23.28, EUR: 25.16, GBP: 29.78, CHF: 26.40, PLN: 5.85 } },
+    2025: { src: 'pokyn GFŘ-D-75', rates: { USD: 21.84, EUR: 24.66, GBP: 28.80, CHF: 26.33, PLN: 5.82 } },
+  },
+  // maximum withholding on dividends for an individual (art. 10 of the treaty), the treaty as published in the Collection
+  treaty: {
+    US: [0.15, '32/1994 Sb.', 'Bez formuláře W-8BEN se sráží 30 %, započíst lze 15 %.'], DE: [0.15, '18/1984 Sb.', 'Skutečná srážka bývá 26,375 %, rozdíl se žádá v Německu.'],
+    SK: [0.15, '100/2003 Sb. m. s.'], PL: [0.05, '102/2012 Sb. m. s.'], AT: [0.10, '31/2007 Sb. m. s.'], NL: [0.10, '138/1974 Sb.'], FR: [0.10, '79/2005 Sb. m. s.'],
+    LU: [0.10, '51/2014 Sb. m. s.'], SE: [0.10, '9/1981 Sb.'], IE: [0.15, '163/1996 Sb.'], GB: [0.15, '89/1992 Sb.'], CH: [0.15, '281/1996 Sb.', 'Skutečná srážka bývá 35 %.'],
+    BE: [0.15, '95/2000 Sb. m. s.'], DK: [0.15, '14/2013 Sb. m. s.'], NO: [0.15, '121/2005 Sb. m. s.'], FI: [0.15, '43/1996 Sb.', 'Článek 10 odst. 2 má zvláštní pravidlo.'],
+    ES: [0.15, '23/1982 Sb.'], IT: [0.15, '17/1985 Sb.'], CA: [0.15, '83/2002 Sb. m. s.'], AU: [0.15, '5/1996 Sb.'], JP: [0.15, '46/1979 Sb.'],
+  },
+  treatyNote: 'Sazby podle vyhlášených znění smluv; pozdější protokoly a mnohostrannou úmluvu MLI aplikace nezohledňuje.',
+  countries: { CZ: 'Česko', US: 'USA', DE: 'Německo', SK: 'Slovensko', PL: 'Polsko', AT: 'Rakousko', NL: 'Nizozemsko', FR: 'Francie', LU: 'Lucembursko', SE: 'Švédsko', IE: 'Irsko',
+    GB: 'Velká Británie', CH: 'Švýcarsko', BE: 'Belgie', DK: 'Dánsko', NO: 'Norsko', FI: 'Finsko', ES: 'Španělsko', IT: 'Itálie', CA: 'Kanada', AU: 'Austrálie', JP: 'Japonsko',
+    PT: 'Portugalsko', HU: 'Maďarsko', HK: 'Hongkong', CN: 'Čína', TW: 'Tchaj-wan', KR: 'Jižní Korea', IN: 'Indie', BR: 'Brazílie', IL: 'Izrael', SG: 'Singapur', MX: 'Mexiko', ZA: 'Jižní Afrika' },
+  disclaimer: {
+    short: 'Orientační výpočet podle pravidel pro daný rok. Není to daňové poradenství ani podklad pro finanční úřad. Údaje zkontrolujte podle výpisů od brokera a nejasné položky proberte s daňovým poradcem.',
+    long: 'Přehled počítá daň z investic jen z údajů, které jste zadali. Nezná vaše ostatní příjmy, obchodní majetek ani společné jmění manželů. Položky označené „k ověření“ nemají jednoznačný výklad. Za správnost přiznání odpovídáte vy. Pravidla: stav k {datum}, rok {rok}.',
+  },
+  // interpretations the result depends on; the UI lists all of them
+  risks: [
+    'Párování nákupů a prodejů: pro soukromou osobu jsme žádný závazný předpis nenašli. Výpočet používá FIFO po dávkách, vážený průměr ukazuje jen pro srovnání (zákon o účetnictví § 25 odst. 4, použitý per analogiam).',
+    'Do limitu 100 000 Kč se počítají i prodeje cenných papírů osvobozené časovým testem. Je to výklad opřený o text zákona a pokyn GFŘ-D-59, některé komerční zdroje tvrdí opak.',
+    'Fúze a spin-offy mimo EU, frakční akcie, staking a airdropy, deriváty, stablecoiny (EMT) v časovém testu a kryptoaktiva mimo rámec MiCA nemají jednoznačný výklad; aplikace je označuje „k ověření“.',
+    'Časový test se počítá ode dne vypořádání nákupu do dne obchodu při prodeji, rok a kurz příjmu podle dne vypořádání prodeje. Bez data vypořádání z výpisu je vypořádání odhad (USA T+1 od 28. 5. 2024, jinak T+2, bez svátků).',
+    'Zvolená metoda přepočtu měn platí pro celé přiznání včetně nákupů z dřívějších let; předpis to u historických výdajů výslovně neřeší. Při jednotném kurzu se nákup přepočítá kurzem roku nákupu (NSS 2 Afs 4/2019).',
+    'Výchozí párování je po účtech, protože pokyn D-59 bere jako den nabytí připsání na majetkový účet; předpis volbu mezi účty a celkem neřeší. Převod mezi vlastními účty není prodej.',
+    'Poplatky za vedení účtu, úschovu, data a software se mezi výdaji nepočítají. Nákupní poplatek u kryptoaktiv se počítá do ceny nabytí.',
+    'Stát zdroje dividendy je sídlo emitenta. Aplikace ho jen odhaduje z profilu Yahoo nebo z burzy; u ETF, ADR a firem se sídlem jinde odhad neplatí. Den příjmu dividendy je den připsání.',
+    'Pokyn GFŘ-D-59 je z prosince 2022 a cituje stará písmena zákona (w a x místo dnešních t a u). Finanční správa ho nevede jako zrušený.',
+    'GFŘ v dubnu 2026 uvedlo, že připravuje komplexní materiál ke kryptoměnám. Po jeho vydání se pravidla pro kryptoaktiva mohou změnit.',
+    'Pravidla se od roku 2025 mění každý rok. Parametry, jednotné kurzy a hranici 23 % je potřeba zkontrolovat každý leden.',
+    'Kurzový zisk ze směny na cizoměnovém účtu (§ 10 odst. 4, osvobozeno do 50 000 Kč) a příjmy podle § 7 při soustavném obchodování aplikace nepočítá.',
+    'Daňová data jsou citlivá a na disku serveru nejsou šifrovaná. Kurzy ČNB se stahují po celých rocích, aby dotazy neprozrazovaly data obchodů.',
+  ],
+};
+// half a haléř away from zero, decided on 15 significant digits: 15.775 is 1577.4999999999998 after × 100 in binary floats
+const taxR2 = x => { const v = Number((x * 100).toPrecision(15)); return (Math.sign(v) * Math.round(Math.abs(v))) / 100 || 0; };
+const TAX_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const taxIsoUTC = iso => new Date(iso + 'T00:00:00Z');
+// end of the holding period: the same day and month n years later, 29 February → 28 February (§ 605/2 OZ, § 33/1 DŘ)
+function konecDoby(iso, roky = 3) {
+  let [y, m, d] = iso.split('-').map(Number); y += roky;
+  const posledni = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(d, posledni)).padStart(2, '0')}`;
+}
+// the period must exceed n years: exempt only from the day after its end. Never 1095 days.
+function osvobozenoOd(iso, roky = 3) { const t = taxIsoUTC(konecDoby(iso, roky)); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); }
+const casovyTest = (nabyti, prevod, roky = 3) => prevod > konecDoby(nabyti, roky);
+const taxDays = (a, b) => Math.round((taxIsoUTC(b) - taxIsoUTC(a)) / 864e5);
+function taxAddDays(iso, n) { const t = taxIsoUTC(iso); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+function taxAddBusinessDays(iso, n) { const t = taxIsoUTC(iso); while (n > 0) { t.setUTCDate(t.getUTCDate() + 1); const w = t.getUTCDay(); if (w !== 0 && w !== 6) n--; } return t.toISOString().slice(0, 10); }
+// settlement estimate when the broker's statement date is missing, decided by the kind (a manual asset classified as a security
+// is credited to the account like any other): crypto at once, USA T+1 from 28. 5. 2024, EU T+1 from 11. 10. 2027, otherwise
+// and without a known exchange (MANUAL) T+2; weekends only, holidays are not known (est = the UI asks for the statement date)
+function taxSettle(trade, kind, symbol) {
+  if (kind === 'krypto' || kind === 'emt') return { d: trade, est: false };
+  const s = String(symbol || ''), manual = /^(MANUAL|CASH):/.test(s), us = !manual && !/\.[A-Z]{1,3}$/.test(s);
+  return { d: taxAddBusinessDays(trade, us ? (trade >= '2024-05-28' ? 1 : 2) : !manual && trade >= '2027-10-11' ? 1 : 2), est: true };
+}
+// Czech public holidays (zákon 245/2000 Sb.) and the Easter ones: the ČNB declares no rate on them (checked against its yearly
+// files 2018–2026). Easter Sunday by the Gregorian computus (Meeus/Jones/Butcher).
+const TAX_CZ_HOLIDAYS = ['01-01', '05-01', '05-08', '07-05', '07-06', '09-28', '10-28', '11-17', '12-24', '12-25', '12-26'];
+function taxEaster(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1)).toISOString().slice(0, 10);
+}
+function cnbFixingDay(iso) {
+  const w = taxIsoUTC(iso).getUTCDay();
+  if (w === 0 || w === 6 || TAX_CZ_HOLIDAYS.includes(iso.slice(5))) return false;
+  const e = taxEaster(+iso.slice(0, 4));
+  return iso !== taxAddDays(e, -2) && iso !== taxAddDays(e, 1);
+}
+// ČNB yearly file "Datum|1 AUD|…|100 HUF|…"; the header repeats in the middle of a year when a currency is added or dropped
+// → { days: [[iso, { CUR: Kč per 1 unit }]] ascending, amounts: { CUR: quoted amount } }
+function parseCnbYear(txt) {
+  let cols = null; const days = [], amounts = {};
+  for (const ln of String(txt).trim().split(/\r?\n/)) {
+    if (!ln.trim()) continue;
+    const p = ln.split('|');
+    if (p[0] === 'Datum') {
+      cols = p.slice(1).map(h => { const m = /^(\d+) ([A-Z]{3})$/.exec(h.trim()); if (!m) throw new Error('ČNB: neznámý sloupec ' + h.slice(0, 20)); return { n: +m[1], c: m[2] }; });
+      continue;
+    }
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(p[0]);
+    if (!cols || !m || p.length !== cols.length + 1) throw new Error('ČNB: neznámý řádek ' + ln.slice(0, 40));
+    const r = {};
+    cols.forEach((h, i) => { const v = parseFloat(p[i + 1].replace(',', '.')); if (v > 0) { r[h.c] = v / h.n; amounts[h.c] = h.n; } });
+    days.push([`${m[3]}-${m[2]}-${m[1]}`, r]);
+  }
+  days.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return { days, amounts };
+}
+// the fixing valid for a date: that day, else the last one before it within the given days (null when there is none)
+function cnbPick(days, date, cur) { let r = null; for (const [d, m] of days) { if (d > date) break; if (m[cur] > 0) r = { d, k: m[cur] }; } return r; }
+// the downloaded file of year y → only the days of y. The ČNB answers a year without any fixing yet with the file of the year
+// before (rok=2027 in December 2026), so rows of other years are dropped; the running year may be empty (1–2 January),
+// a finished one may not
+function cnbYearOf(txt, y, curY) {
+  const p = parseCnbYear(txt);
+  p.days = p.days.filter(([d]) => +d.slice(0, 4) === y);
+  if (!p.days.length && y < curY) throw new Error('prázdný soubor');
+  return p;
+}
+// the daily rate for date d of the parsed year e (prev = the year before, for the days before the first fixing of a year):
+// the fixing of that day or the last one before it. prelim: d lies after the last fixing of an unfinished file and a ČNB
+// business day lies between, so the rate of d has not been declared (or downloaded) yet; a later fixing in the file, or only
+// weekends and holidays in between, make the rate final. A missing year never borrows the rates of another one.
+function cnbDaily(e, prev, d, cur, complete) {
+  if (!e) return null;
+  let r = cnbPick(e.days, d, cur);
+  if (!r && prev && (!e.days.length || d < e.days[0][0])) r = cnbPick(prev.days, d, cur);
+  if (!r) return null;
+  let prelim = false;
+  if (!complete && r.d < d && !(e.days.length && e.days[e.days.length - 1][0] > r.d)) for (let t = taxAddDays(r.d, 1); t <= d; t = taxAddDays(t, 1)) if (cnbFixingDay(t)) { prelim = true; break; }
+  return { k: r.k, d: r.d, prelim };
+}
+// uniform rate by the method of the GFŘ instructions: the last fixing of every month, simple mean of the 12 values,
+// rounded to 2 decimals for the quoted amount (100 HUF, 1000 IDR) → Kč per 1 unit; months = how many months had a fixing
+function cnbUniform(parsed, cur) {
+  const last = {};
+  for (const [d, m] of parsed.days) if (m[cur] > 0) last[d.slice(0, 7)] = m[cur];
+  const v = Object.values(last), n = parsed.amounts[cur] || 1;
+  if (!v.length) return null;
+  // in thousandths of a crown (the ČNB quotes 3 decimals): the mean and its rounding stay exact
+  const sum = v.reduce((s, x) => s + Math.round(x * n * 1000), 0);
+  return { k: Math.round(sum / (v.length * 10)) / 100 / n, months: v.length };
+}
+const TAX_KINDS = { cp: 'cenný papír', krypto: 'kryptoaktivum', emt: 'stablecoin (EMT)', jine: 'jiné (derivát, měna, ostatní)' };
+const TAX_EMT = new Set(['USDT', 'USDC', 'EURC', 'EUROC', 'EURS', 'EURT', 'FDUSD', 'PYUSD', 'TUSD', 'USDP', 'BUSD', 'GUSD', 'EURI', 'USDE']);
+const TAX_EMT_CG = new Set(['tether', 'usd-coin', 'euro-coin', 'stasis-eurs', 'tether-eurt', 'first-digital-usd', 'paypal-usd', 'true-usd', 'paxos-standard', 'binance-usd', 'gemini-dollar', 'eurite']);
+const TAX_SAFE_CRYPTO = new Set(['BTC', 'ETH', 'bitcoin', 'ethereum']);
+// a crypto pair BASE-QUOTE as Yahoo writes it (BTC-USD, UNI7083-USD, BTC-CHF; EODHD BTC-USD.CC becomes the same): the quote
+// is a currency or a crypto quote; share classes and preferreds (BRK-B, BAC-PL) have shorter suffixes
+const TAX_PAIR = /^([A-Z0-9]{2,15}?)\d{0,6}-([A-Z]{3,4})$/;
+const TAX_PAIR_QUOTES = new Set(['USD', 'EUR', 'CZK', 'GBP', 'CHF', 'JPY', 'PLN', 'HUF', 'SEK', 'NOK', 'DKK', 'ISK', 'CAD', 'AUD', 'NZD', 'HKD', 'SGD', 'CNY', 'CNH', 'INR', 'KRW', 'TWD',
+  'BRL', 'MXN', 'ZAR', 'ILS', 'TRY', 'THB', 'IDR', 'MYR', 'PHP', 'RON', 'BGN', 'AED', 'SAR', 'RUB', 'UAH', 'USDT', 'USDC', 'BTC', 'ETH']);
+function taxKindAuto(sym) {
+  const s = String(sym || '');
+  if (s.startsWith('CASH:')) return 'hotovost';
+  if (s.startsWith('CG:')) return TAX_EMT_CG.has(s.slice(3)) ? 'emt' : 'krypto';
+  const m = TAX_PAIR.exec(s);
+  if (m && TAX_PAIR_QUOTES.has(m[2])) return TAX_EMT.has(m[1]) ? 'emt' : 'krypto';
+  if (s.startsWith('MANUAL:') || /=X$|=F$|^\^/.test(s)) return 'jine';
+  return 'cp';
+}
+const taxCryptoTicker = s => (s.startsWith('CG:') ? s.slice(3) : (TAX_PAIR.exec(s) || [])[1] || s);
+// Yahoo profile country (English) → ISO; exchange suffix → country of the exchange (only a guess of the issuer's seat)
+const TAX_COUNTRY_EN = { 'United States': 'US', Germany: 'DE', 'Czech Republic': 'CZ', Czechia: 'CZ', Slovakia: 'SK', Poland: 'PL', Austria: 'AT', Netherlands: 'NL', France: 'FR',
+  Luxembourg: 'LU', Sweden: 'SE', Ireland: 'IE', 'United Kingdom': 'GB', Switzerland: 'CH', Belgium: 'BE', Denmark: 'DK', Norway: 'NO', Finland: 'FI', Spain: 'ES', Italy: 'IT',
+  Canada: 'CA', Australia: 'AU', Japan: 'JP', Portugal: 'PT', Hungary: 'HU', 'Hong Kong': 'HK', China: 'CN', Taiwan: 'TW', 'South Korea': 'KR', India: 'IN', Brazil: 'BR', Israel: 'IL',
+  Singapore: 'SG', Mexico: 'MX', 'South Africa': 'ZA' };
+const TAX_SFX_COUNTRY = { PR: 'CZ', DE: 'DE', F: 'DE', BE: 'DE', DU: 'DE', HM: 'DE', HA: 'DE', MU: 'DE', SG: 'DE', L: 'GB', IL: 'GB', PA: 'FR', AS: 'NL', BR: 'BE', LS: 'PT', IR: 'IE',
+  MI: 'IT', MC: 'ES', SW: 'CH', VI: 'AT', WA: 'PL', BD: 'HU', ST: 'SE', CO: 'DK', HE: 'FI', OL: 'NO', TO: 'CA', V: 'CA', AX: 'AU', T: 'JP', HK: 'HK', SS: 'CN', SZ: 'CN', TW: 'TW',
+  KS: 'KR', KQ: 'KR', NS: 'IN', BO: 'IN', SA: 'BR', MX: 'MX', JO: 'ZA', TA: 'IL', SI: 'SG' };
+function taxCountryGuess(sym, profileCountry) {
+  if (profileCountry && TAX_COUNTRY_EN[profileCountry]) return { c: TAX_COUNTRY_EN[profileCountry], how: 'podle profilu emitenta na Yahoo' };
+  const s = String(sym || ''), m = /\.([A-Z]{1,3})$/.exec(s);
+  if (m) return TAX_SFX_COUNTRY[m[1]] ? { c: TAX_SFX_COUNTRY[m[1]], how: 'podle burzy, na které se titul obchoduje' } : null;
+  if (/^(CASH|MANUAL|CG):/.test(s) || taxKindAuto(s) !== 'cp') return null;
+  return { c: 'US', how: 'podle burzy v USA' };
+}
+// the tax settings stored with the portfolio (state.portfolio.tax), sanitised: the server never trusts their shape
+function taxCfg(raw) {
+  const t = raw && typeof raw === 'object' ? raw : {}, out = { scope: t.scope === 'all' ? 'all' : 'account', years: {}, acts: {}, symbols: {} };
+  const date = v => (typeof v === 'string' && TAX_ISO.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
+  const nonneg = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+  for (const [y, v] of Object.entries(t.years && typeof t.years === 'object' ? t.years : {})) if (/^\d{4}$/.test(y) && v && (v.fx === 'daily' || v.fx === 'uniform')) out.years[y] = { fx: v.fx };
+  for (const [id, v] of Object.entries(t.acts && typeof t.acts === 'object' ? t.acts : {})) {
+    if (!v || typeof v !== 'object') continue;
+    const o = {};
+    if (date(v.settle)) o.settle = v.settle;
+    if (date(v.acquired)) { o.acquired = v.acquired; o.acquiredWhy = String(v.acquiredWhy || '').slice(0, 200); }
+    if (nonneg(v.withheld) != null) o.withheld = v.withheld;
+    if (Object.keys(o).length) out.acts[String(id).slice(0, 80)] = o;
+  }
+  for (const [s, v] of Object.entries(t.symbols && typeof t.symbols === 'object' ? t.symbols : {})) {
+    if (!v || typeof v !== 'object') continue;
+    const o = {};
+    if (TAX_KINDS[v.kind]) o.kind = v.kind;
+    if (typeof v.country === 'string' && /^[A-Z]{2}$/.test(v.country)) o.country = v.country;
+    if (nonneg(v.wh) != null && v.wh <= 1) o.wh = v.wh;
+    if (Object.keys(o).length) out.symbols[String(s).slice(0, 80)] = o;
+  }
+  return out;
+}
+const taxKindOf = (sym, cfg) => (cfg.symbols[sym] && cfg.symbols[sym].kind) || taxKindAuto(sym);
+
+// FIFO lots per instrument (per account unless the scope is 'all'), over the whole history, without any currency conversion.
+// acts in the order of allActivities() (date, purchases before sales); splitOf(act) → ratio or null re-bases a trade entered
+// at the pre-split price (the holding period goes on, the total price stays)
+function taxFifo(acts, cfg, splitOf = () => null) {
+  const pools = new Map(), lots = [], sales = [], errors = [];
+  for (const a0 of acts) {
+    if (!['BUY', 'ITEM', 'SELL'].includes(a0.type) || String(a0.symbol).startsWith('CASH:') || !TAX_ISO.test(a0.date || '')) continue;
+    const ratio = splitOf(a0), a = ratio ? { ...a0, qty: a0.qty * ratio, price: a0.price / ratio } : a0;
+    if (!(a.qty > 0)) continue;
+    const kind = taxKindOf(a.symbol, cfg), o = cfg.acts[a.id] || {}, acc = a.account || '';
+    const key = cfg.scope === 'all' ? a.symbol : a.symbol + '\u0000' + acc;
+    if (!pools.has(key)) pools.set(key, []);
+    const pool = pools.get(key), st = o.settle ? { d: o.settle, est: false } : taxSettle(a.date, kind, a.symbol);
+    const base = { id: a.id, symbol: a.symbol, label: a.label || null, account: acc, kind, trade: a.date, settle: st.d, settleEst: st.est, cur: a.currency || 'USD', split: ratio || null, source: a.source || 'manual' };
+    if (a.type !== 'SELL') {
+      const lot = { ...base, acq: o.acquired || st.d, acqEst: !o.acquired && st.est, acqManual: o.acquired ? o.acquiredWhy || 'ručně zadané datum nabytí' : null,
+        qty: a.qty, left: a.qty, cost: a.qty * a.price + (a.fee || 0), frac: Math.abs(a.qty - Math.round(a.qty)) > 1e-9 };
+      pool.push(lot); lots.push(lot);
+      continue;
+    }
+    const open = pool.filter(l => l.left > 1e-12).sort((x, y) => (x.acq < y.acq ? -1 : x.acq > y.acq ? 1 : 0));
+    const sale = { ...base, qty: a.qty, price: a.price, fee: a.fee || 0, parts: [], before: open.map(l => ({ lot: l, left: l.left })) };
+    let q = a.qty;
+    for (const lot of open) { if (q <= 1e-12) break; const t = Math.min(q, lot.left); lot.left -= t; q -= t; sale.parts.push({ lot, qty: t }); }
+    if (q > 1e-9 * Math.max(1, a.qty)) {
+      sale.missing = q;
+      errors.push({ id: a.id, symbol: a.symbol, text: `Prodej ${+a.qty.toPrecision(10)} ks ${a.label || a.symbol} ze dne ${a.date}${cfg.scope === 'all' || !acc ? '' : ` na účtu ${acc}`} převyšuje nakoupené množství o ${+q.toPrecision(8)} ks. Chybí nákup, nebo jde o převod mezi účty (pak zvolte párování za všechny účty).` });
+    }
+    sales.push(sale);
+  }
+  return { lots, sales, errors };
+}
+
+// exemption titles and the § 10 sums of one year, worked examples in test/tax.test.mjs.
+// parts: [{ kind: 'cp'|'krypto'|'emt'|'jine', sold, incomeDate, acq, income, cost }] (cost includes the sale fee share)
+function taxTitles(R, parts) {
+  // the limits compare sums in whole haléře: 27 230,54 + 41 997,22 + 30 772,24 is 100 000,00000000001 in binary floats
+  const sum = (a, f) => taxR2(a.reduce((s, x) => s + f(x), 0));
+  const krOk = c => !R.kryptoOd || c.incomeDate >= R.kryptoOd;
+  const uhrnCP = sum(parts.filter(c => c.kind === 'cp'), c => c.income);
+  const uhrnKr = sum(parts.filter(c => c.kind === 'krypto' && krOk(c)), c => c.income);
+  const title = c => {
+    if (c.kind === 'cp') return uhrnCP <= R.cpLimit ? 't' : casovyTest(c.acq, c.sold) ? 'u' : null;
+    if (c.kind !== 'krypto' && c.kind !== 'emt') return null;
+    if (!krOk(c)) return null;
+    if (c.kind === 'krypto' && uhrnKr <= R.kryptoLimit) return 'zj';
+    return casovyTest(c.acq, c.sold) ? 'zk' : null;
+  };
+  const titles = parts.map(title);
+  const inCap = parts.map((c, i) => titles[i] === 'zk' || (titles[i] === 'u' && R.stropDruhy.includes('cp')));
+  const S = sum(parts.filter((c, i) => inCap[i]), c => c.income);
+  const capShare = S > R.strop ? (S - R.strop) / S : 0;
+  const druhy = {};
+  const taxable = parts.map((c, i) => (titles[i] === null ? 1 : inCap[i] ? capShare : 0));
+  parts.forEach((c, i) => {
+    const k = c.kind === 'cp' ? 'D' : c.kind === 'krypto' || c.kind === 'emt' ? 'C' : 'F';
+    const d = druhy[k] || (druhy[k] = { prijem: 0, vydaj: 0, osvobozeno: 0, celkem: 0 });
+    d.prijem += c.income * taxable[i]; d.vydaj += c.cost * taxable[i]; d.osvobozeno += c.income * (1 - taxable[i]); d.celkem += c.income;
+  });
+  let r207 = 0, r208 = 0;
+  for (const d of Object.values(druhy)) {
+    for (const f of Object.keys(d)) d[f] = taxR2(d[f]);
+    d.zaklad = taxR2(Math.max(0, d.prijem - d.vydaj)); d.nevyuzitaZtrata = taxR2(Math.max(0, d.vydaj - d.prijem));
+    r207 += d.prijem; r208 += Math.min(d.vydaj, d.prijem);
+  }
+  return { uhrnCP: taxR2(uhrnCP), uhrnKr: taxR2(uhrnKr), titles, taxable, capS: taxR2(S), capShare, druhy, r207: taxR2(r207), r208: taxR2(r208), r209: taxR2(r207 - r208) };
+}
+// tax of the separate base (§ 16a) and of the general base with the 23 % band (whole hundreds down)
+const taxRate16 = (R, zaklad) => { const z = Math.floor(zaklad / 100) * 100; return taxR2(Math.min(z, R.prah23) * 0.15 + Math.max(0, z - R.prah23) * 0.23); };
+// Příloha č. 4: items [{ gross, withheld, treaty }] in Kč
+function taxPriloha4(items) {
+  const r401a = taxR2(items.reduce((s, x) => s + x.gross, 0)), r409 = Math.floor(r401a / 100) * 100, r410 = taxR2(r409 * 0.15);
+  const w = items.filter(x => x.withheld > 0), r411 = taxR2(w.reduce((s, x) => s + x.gross, 0));
+  const r412 = taxR2(w.reduce((s, x) => s + Math.min(x.withheld, x.gross * x.treaty), 0)), r413 = Math.min(r412, taxR2(r411 * 0.15));
+  return { r401a, r409, r410, r411, r412, r413, r414: Math.max(0, Math.ceil(taxR2(r410 - r413))) };
+}
+
+// the whole report of one year. fx.daily(cur, iso) → { k, d, prelim } | null; fx.uniform(cur, year) → { k, src, official, prelim } | null
+function taxCompute({ year, today, acts, cfg, fx, profiles = {}, splitOf, splitNote = null }) {
+  const R = TAX_RULES.years[year], method = (cfg.years[year] && cfg.years[year].fx) || 'daily';
+  const errors = [], checks = [], seenErr = new Set();
+  const err = (text, extra = {}) => { if (!seenErr.has(text)) { seenErr.add(text); errors.push({ text, ...extra }); } };
+  const check = (list, text) => { if (!list.includes(text)) list.push(text); };
+  const f = taxFifo(acts, cfg, splitOf);
+  f.errors.forEach(e => err(e.text, { id: e.id, symbol: e.symbol }));
+  const yOf = iso => +iso.slice(0, 4);
+  const rateUsed = {};
+  // Kč per 1 unit of cur for an amount of year y / day d, by the method of the reported year; the reasons go to the row
+  const conv = (cur, d, rowChecks) => {
+    if (cur === 'CZK') return 1;
+    if (method === 'uniform') {
+      const u = fx.uniform(cur, yOf(d));
+      if (!u) { err(`Chybí jednotný kurz ${cur} pro rok ${yOf(d)} (kurzy ČNB pro tento rok nejsou k dispozici).`); return NaN; }
+      rateUsed[`${cur} ${yOf(d)}`] = { cur, year: yOf(d), k: u.k, src: u.src, official: !!u.official, prelim: !!u.prelim };
+      if (u.prelim) check(rowChecks, `Jednotný kurz ${cur} pro rok ${yOf(d)} zatím není vyhlášen; použit předběžný dopočet z kurzů ČNB.`);
+      else if (!u.official) check(rowChecks, `Jednotný kurz ${cur} pro rok ${yOf(d)} je dopočten z kurzů ČNB postupem pokynu GFŘ; oficiální hodnota není v datech aplikace.`);
+      return u.k;
+    }
+    const r = fx.daily(cur, d);
+    if (!r) { err(`Chybí kurz ČNB ${cur} k ${d}.`); return NaN; }
+    rateUsed[`${cur} daily`] = { cur, daily: true, n: ((rateUsed[`${cur} daily`] || {}).n || 0) + 1 };
+    if (r.prelim) check(rowChecks, `Kurz ČNB ${cur} pro ${d} ještě nebyl vyhlášen; použit poslední známý kurz z ${r.d}.`);
+    return r.k;
+  };
+  // ── sales of the year, split into the parts of the lots they consumed
+  const rows = [];
+  for (const s of f.sales) {
+    const sy = yOf(s.settle), ty = yOf(s.trade);
+    if (sy !== year) {
+      if (ty === year && s.settleEst) checks.push({ ref: s.id, text: `Prodej ${s.label || s.symbol} ze dne ${s.trade} patří podle odhadu dne vypořádání (${s.settle}) do roku ${sy}. Ověřte datum vypořádání na výpisu.` });
+      continue;
+    }
+    if (s.missing) continue; // reported as an error; its parts would understate the income
+    for (const p of s.parts) {
+      const l = p.lot, c = [];
+      const kInc = conv(s.cur, s.settle, c), kCost = conv(l.cur, l.settle, c);
+      const share = p.qty / s.qty, exemptFrom = osvobozenoOd(l.acq);
+      const income = p.qty * s.price * kInc, feeSale = s.fee * share * kInc, cost = l.cost * p.qty / l.qty * kCost;
+      if (l.acqEst && Math.abs(taxDays(s.trade, exemptFrom)) <= 7) check(c, `Prodej těsně u hranice 3 let a datum nabytí je odhad z data obchodu ${l.trade}; doplňte datum vypořádání nákupu z výpisu.`);
+      if (s.settleEst && (yOf(s.trade) !== sy || s.trade >= `${sy}-12-27`)) check(c, 'Rok příjmu se řídí dnem vypořádání prodeje, který je jen odhad; ověřte ho na výpisu.');
+      if (l.acqManual) check(c, `Ručně zadané datum nabytí: ${l.acqManual}.`);
+      if (l.split) check(c, `Množství nákupu přepočteno podle splitu (poměr ${+l.split.toPrecision(6)}); časový test se nepřerušuje a celková nabývací cena zůstává.`);
+      rows.push({ saleId: s.id, lotId: l.id, symbol: s.symbol, label: s.label, kind: s.kind, account: s.account, sold: s.trade, incomeDate: s.settle, settleEst: s.settleEst,
+        acq: l.acq, acqEst: l.acqEst, bought: l.trade, exemptFrom, qty: p.qty, cur: s.cur, lotCur: l.cur, kInc, kCost, income, fee: feeSale, lotCost: cost, cost: cost + feeSale, frac: l.frac, checks: c, source: s.source, lotSource: l.source, sale: s });
+    }
+  }
+  const T = taxTitles(R, rows);
+  let capped = false;
+  rows.forEach((r, i) => {
+    r.title = T.titles[i]; r.taxable = T.taxable[i];
+    if (r.taxable > 0 && r.taxable < 1) capped = true;
+    const exempt = r.title !== null && r.taxable < 1;
+    if (r.kind === 'krypto' && exempt && !TAX_SAFE_CRYPTO.has(taxCryptoTicker(r.symbol))) check(r.checks, 'Kryptoaktivum mimo BTC a ETH: osvobození se podle KOOV 625 vztahuje jen na kryptoaktiva v rámci MiCA, seznam vyhovujících tokenů není k dispozici.');
+    if (r.kind === 'emt' && r.title === 'zk') check(r.checks, 'Stablecoin (EMT) v časovém testu: zákon výluku neuvádí, schválený KOOV 625 to neřeší; osvobození je nejisté.');
+    if (r.kind === 'emt') check(r.checks, 'Stablecoin (EMT) se do limitu 100 000 Kč nezapočítává; ověřte, že jde o token navázaný na jednu měnu.');
+    if (r.kind === 'jine') check(r.checks, 'Není cenný papír ani kryptoaktivum podle zařazení v aplikaci; deriváty a ostatní příjmy se neosvobozují a jejich zařazení (příloha 2, označení F) je výklad.');
+    if (r.kind === 'cp' && r.frac && exempt) check(r.checks, 'Frakční akcie: zda jde o cenný papír, závisí na konstrukci u brokera; stanovisko nezjištěno.');
+    if (r.taxable > 0 && r.taxable < 1) check(r.checks, `Překročen strop 40 mil. Kč: zdaňuje se ${taxR2(r.taxable * 100)} % příjmu.${R.trzniHodnota2024 && r.kind === 'cp' && r.acq <= '2024-12-31' ? ' Místo nabývací ceny lze použít tržní hodnotu k 31. 12. 2024, aplikace ji nezná.' : ''}`);
+    r.gain = r.income - r.cost;
+  });
+  // ── weighted average, only to compare the expenses: the lots held at each sale that the time test does not exempt
+  const avgCost = new Map();
+  const avgOf = s => {
+    if (avgCost.has(s)) return avgCost.get(s);
+    let q = 0, v = 0;
+    for (const b of s.before) if (!casovyTest(b.lot.acq, s.trade)) { q += b.left; v += b.lot.cost / b.lot.qty * b.left * conv(b.lot.cur, b.lot.settle, []); }
+    const u = q > 0 ? v / q : null;
+    avgCost.set(s, u);
+    return u;
+  };
+  const avgParts = rows.map(r => { const u = avgOf(r.sale); return { ...r, cost: (u != null && r.title === null ? u * r.qty : r.lotCost) + r.fee }; });
+  const TA = taxTitles(R, avgParts);
+  // ── holdings today: what is already exempt and what becomes exempt within 30 and 90 days
+  const open = f.lots.filter(l => l.left > 1e-9 && ['cp', 'krypto', 'emt'].includes(l.kind)).map(l => {
+    const ef = osvobozenoOd(l.acq), d = taxDays(today, ef), c = [];
+    if (l.acqEst && d > 0 && d <= 90) c.push(`Datum nabytí je odhad z data obchodu ${l.trade} (vypořádání bez svátků); den osvobození se může posunout. Doplňte datum vypořádání z výpisu.`);
+    if (l.acqManual) c.push(`Ručně zadané datum nabytí: ${l.acqManual}.`);
+    if (l.split) c.push(`Množství přepočteno podle splitu (poměr ${+l.split.toPrecision(6)}).`);
+    return { checks: c, id: l.id, symbol: l.symbol, label: l.label, kind: l.kind, account: l.account, bought: l.trade, acq: l.acq, acqEst: l.acqEst, acqManual: l.acqManual, qty: l.left, exemptFrom: ef, days: d, exempt: d <= 0, cur: l.cur, source: l.source };
+  }).sort((a, b) => (a.exemptFrom < b.exemptFrom ? -1 : a.exemptFrom > b.exemptFrom ? 1 : 0));
+  const bySym = {};
+  for (const o of open) {
+    const k = o.symbol + '\u0000' + (cfg.scope === 'all' ? '' : o.account), x = bySym[k] || (bySym[k] = { symbol: o.symbol, label: o.label, kind: o.kind, account: cfg.scope === 'all' ? '' : o.account, qty: 0, exempt: 0, d30: 0, d90: 0, next: null });
+    x.qty += o.qty;
+    if (o.exempt) x.exempt += o.qty; else { if (o.days <= 30) x.d30 += o.qty; if (o.days <= 90) x.d90 += o.qty; if (!x.next) x.next = o.exemptFrom; }
+  }
+  // ── dividends and interest of the year
+  const divRows = [];
+  for (const a of acts) {
+    if ((a.type !== 'DIVIDEND' && a.type !== 'INTEREST') || yOf(a.date) !== year) continue;
+    const c = [], o = cfg.acts[a.id] || {}, sc = cfg.symbols[a.symbol] || {}, kind = taxKindOf(a.symbol, cfg);
+    const gross = a.qty * a.price;
+    const guess = sc.country ? null : taxCountryGuess(a.symbol, profiles[a.symbol]);
+    const country = sc.country || (guess && guess.c) || null;
+    let wh = o.withheld != null ? o.withheld : sc.wh != null ? gross * sc.wh : null;
+    if (wh == null) { check(c, `Sražená daň není zadaná${a.fee > 0 ? `; poplatek ${+a.fee.toPrecision(10)} ${a.currency} může být sražená daň` : ''}. Ověřte také, zda je částka hrubá.`); wh = 0; }
+    if (guess) check(c, `Stát zdroje ${guess.c} je jen odhad ${guess.how}; rozhoduje sídlo emitenta.`);
+    // interest: from Czechia taxed by withholding (§ 36), otherwise § 8 income of the return; a payout of an asset classified
+    // as "other" goes by its state like a dividend; crypto yields have no official treatment and stay apart
+    const interest = a.type === 'INTEREST' || kind === 'hotovost';
+    const group = interest ? (country === 'CZ' ? 'interestCz' : 'interest') : kind === 'krypto' || kind === 'emt' ? 'other' : country === 'CZ' ? 'cz' : 'foreign';
+    if (!country && group === 'foreign') check(c, 'Stát zdroje není známý; zadejte ho u titulu.');
+    if (group === 'interest') check(c, country ? 'Úrok ze zahraničí je příjem podle § 8 odst. 1 písm. c); zda ho lze zahrnout do samostatného základu (§ 16a), je výklad. Do přílohy č. 4 ho aplikace nepočítá, do příjmů pro povinnost podat přiznání ano.'
+      : 'Stát zdroje úroku není zadaný: aplikace ho počítá jako úrok ze zahraničí (§ 8 odst. 1 písm. c)), mimo přílohu č. 4, ale v příjmech pro povinnost podat přiznání. Úrok z vkladu u české banky nebo z českého dluhopisu je zdaněn srážkou; pak u titulu zadejte stát Česko.');
+    if (group === 'interestCz') check(c, 'Úrok z Česka (vklad u banky, dluhopis) se daní srážkou 15 % u zdroje (§ 36) a do přiznání se neuvádí; ověřte, že srážka proběhla. Úroky ze zápůjček (např. přes P2P platformu) srážkou obvykle zdaněny nejsou a do přiznání patří.');
+    if (group === 'other') check(c, 'Výnos z kryptoaktiva (staking, airdrop, lending): oficiální stanovisko nezjištěno. Podle jednoho výkladu příjem nevzniká, podle druhého jde o ostatní příjem osvobozený do 50 000 Kč ročně. Do přílohy č. 4 ani do příjmů pro povinnost podat přiznání ho aplikace nepočítá, ukazuje ho vedle nich.');
+    if (kind === 'jine' && !interest) check(c, 'Aktivum je zařazené jako „jiné“; výplata se počítá jako dividenda podle státu zdroje. U derivátů (CFD) jde o jiný příjem; ověřte zařazení titulu.');
+    if (group === 'cz') check(c, 'Česká dividenda se daní srážkou 15 % u zdroje a do přiznání se neuvádí; ověřte, že srážka proběhla.');
+    const k = conv(a.currency, a.date, c);
+    const tr = country && TAX_RULES.treaty[country];
+    if (group === 'foreign' && country && !tr) check(c, `Smluvní sazbu pro stát ${country} aplikace nezná; srážka se nezapočítá.`);
+    if (tr && tr[2] && group === 'foreign') check(c, tr[2]);
+    const g = gross * k, w = wh * k, treaty = tr ? tr[0] : 0;
+    const creditable = group === 'foreign' && w > 0 ? Math.min(w, g * treaty) : 0;
+    divRows.push({ id: a.id, date: a.date, type: a.type, symbol: a.symbol, label: a.label || null, kind, group, country, countryUser: !!sc.country, cur: a.currency, grossCur: gross, whCur: wh, whSet: o.withheld != null || sc.wh != null, k,
+      gross: g, withheld: w, treaty, creditable, excess: w - creditable, checks: c, source: a.source || 'manual' });
+  }
+  const foreign = divRows.filter(r => r.group === 'foreign');
+  const p4 = taxPriloha4(foreign.map(r => ({ gross: r.gross, withheld: r.withheld, treaty: r.treaty })));
+  const byCountry = {};
+  for (const r of foreign) {
+    const c = byCountry[r.country || '?'] || (byCountry[r.country || '?'] = { country: r.country, name: TAX_RULES.countries[r.country] || r.country || 'neznámý', treaty: r.treaty, treatySrc: (TAX_RULES.treaty[r.country] || [])[1] || null, gross: 0, withheld: 0, creditable: 0, excess: 0, n: 0 });
+    c.gross += r.gross; c.withheld += r.withheld; c.creditable += r.creditable; c.excess += r.excess; c.n++;
+  }
+  for (const c of Object.values(byCountry)) for (const k of ['gross', 'withheld', 'creditable', 'excess']) c[k] = taxR2(c[k]);
+  const gsum = g => taxR2(divRows.filter(r => r.group === g).reduce((s, r) => s + r.gross, 0));
+  // ── § 38v: a single exempt income above 5 mil. Kč must be notified (warning also for the daily sum of one title)
+  const notice = [], daySum = {};
+  rows.forEach(r => { if (r.title !== null && r.taxable < 1) { const k = r.symbol + '|' + r.sold; daySum[k] = (daySum[k] || 0) + r.income * (1 - r.taxable); } });
+  for (const [k, v] of Object.entries(daySum)) if (taxR2(v) > R.oznameni) { const [sym, d] = k.split('|'); notice.push({ symbol: sym, date: d, income: taxR2(v), text: `Osvobozený příjem ${sym} ze dne ${d} přesahuje ${R.oznameni.toLocaleString('cs-CZ')} Kč: oznámení podle § 38v (tiskopis 25 5252) do konce lhůty pro přiznání.` }); }
+  // ── filing duty: the app knows only the investment income; without the exempt ones and those taxed by withholding (Czech
+  // dividends and interest). Crypto yields (other) are uncertain and shown next to the sum, not in it
+  const taxableIncome = taxR2(T.r207 + p4.r401a + gsum('interest'));
+  const filing = { income: taxableIncome, limit: R.priznani, limitZam: R.priznaniZam, over: taxableIncome > R.priznani, overZam: taxableIncome > R.priznaniZam, other: gsum('other') };
+  for (const r of rows) if (r.checks.length) checks.push({ ref: r.saleId, symbol: r.symbol, text: r.checks.join(' ') });
+  for (const r of divRows) if (r.checks.length) checks.push({ ref: r.id, symbol: r.symbol, text: r.checks.join(' ') });
+  if (splitNote) checks.push({ ref: null, text: splitNote });
+  if (R.predbezne) checks.push({ ref: null, text: `Pravidla pro rok ${year} jsou podle stavu k ${TAX_RULES.verified} a mohou se ještě změnit.` });
+  if (!R.lhutyOverene) checks.push({ ref: null, text: `Lhůty pro přiznání za rok ${year} jsou dopočtené podle daňového řádu, finanční správa je zatím nezveřejnila.` });
+  if (capped) checks.push({ ref: null, text: 'Překročen strop 40 mil. Kč; výdaje se uplatní jen poměrnou částí (§ 10 odst. 4).' });
+  const clean = r => { const { sale, ...x } = r; for (const k of ['income', 'fee', 'lotCost', 'cost', 'gain']) x[k] = taxR2(x[k]); return x; };
+  return {
+    year, today, method, scope: cfg.scope, verified: TAX_RULES.verified, basis: TAX_RULES.basis, rules: R, risks: TAX_RULES.risks, disclaimer: TAX_RULES.disclaimer, kinds: TAX_KINDS, countries: TAX_RULES.countries,
+    treaty: TAX_RULES.treaty, treatyNote: TAX_RULES.treatyNote, final: errors.length === 0, errors, checks,
+    parts: rows.map(clean), druhy: T.druhy, r207: T.r207, r208: T.r208, r209: T.r209, tax15: taxRate16(R, T.r209),
+    limits: { cp: { used: T.uhrnCP, limit: R.cpLimit, left: taxR2(Math.max(0, R.cpLimit - T.uhrnCP)), over: T.uhrnCP > R.cpLimit }, krypto: { used: T.uhrnKr, limit: R.kryptoLimit, left: taxR2(Math.max(0, R.kryptoLimit - T.uhrnKr)), over: T.uhrnKr > R.kryptoLimit } },
+    cap: { sum: T.capS, share: T.capShare, limit: R.strop },
+    avg: { r209: TA.r209, r208: TA.r208, druhy: TA.druhy },
+    open, openBySymbol: Object.values(bySym), dividends: { rows: divRows.map(r => ({ ...r, gross: taxR2(r.gross), withheld: taxR2(r.withheld), creditable: taxR2(r.creditable), excess: taxR2(r.excess) })), byCountry: Object.values(byCountry), p4, cz: gsum('cz'), interest: gsum('interest'), interestCz: gsum('interestCz'), other: gsum('other') },
+    notice, filing, fx: { method, rates: Object.values(rateUsed) },
+  };
+}
+// tax:pure:end
+
+// ČNB yearly files (whole years only: a request never reveals the date of a trade), cached as cnb-<year>.json
+const CNB_YEAR_URL = y => `https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/rok.txt?rok=${y}`;
+const cnbYears = new Map(); // year → { days, amounts, fetched } | pending Promise
+const cnbFailed = new Map(); // year → time of the last failed download (retried after 5 min)
+const cnbYearFile = y => path.join(DATA_DIR, `cnb-${y}.json`);
+const cnbComplete = (e, y) => !!e && localDate(e.fetched) > `${y}-12-31`;
+async function cnbYear(y) {
+  const curY = +localDate(Date.now()).slice(0, 4);
+  if (!(y >= 1991 && y <= curY)) return null;
+  let e = cnbYears.get(y);
+  if (e && typeof e.then === 'function') return e;
+  if (!e) {
+    try { const j = JSON.parse(fs.readFileSync(cnbYearFile(y), 'utf8')); if (j && Array.isArray(j.days) && j.amounts && Number.isFinite(j.fetched)) e = { ...j, days: j.days.filter(x => Array.isArray(x) && +String(x[0]).slice(0, 4) === y) }; } catch { /* not downloaded yet */ }
+    if (e) cnbYears.set(y, e);
+  }
+  // a finished year is final; the running one is refreshed after 6 h (a new fixing every business day at 14:30)
+  if (e && (cnbComplete(e, y) || Date.now() - e.fetched < 6 * 3600e3)) return e;
+  if (Date.now() - (cnbFailed.get(y) || 0) < 5 * 60e3) return e || null;
+  const old = e;
+  const p = (async () => {
+    try {
+      const parsed = cnbYearOf(await fetchText(CNB_YEAR_URL(y), { timeout: 20000 }), y, curY);
+      const n = { year: y, fetched: Date.now(), ...parsed };
+      writeJSONAtomic(cnbYearFile(y), n, { track: false });
+      cnbYears.set(y, n);
+      mark('cnb-rok', true);
+      cnbFailed.delete(y);
+      return n;
+    } catch (err) {
+      mark('cnb-rok', false, `${y}: ${err.message}`);
+      cnbFailed.set(y, Date.now());
+      if (old) { cnbYears.set(y, old); return old; } // stale is better than nothing; dates after its end are marked
+      cnbYears.delete(y);
+      return null;
+    }
+  })();
+  cnbYears.set(y, p);
+  return p;
+}
+// synchronous FX lookups for taxCompute over the years loaded beforehand
+function taxFx(loaded) {
+  const curY = +localDate(Date.now()).slice(0, 4);
+  const daily = (cur, d) => {
+    const [c, mult] = unitNorm(cur);
+    if (c === 'CZK') return { k: mult, d };
+    const y = +d.slice(0, 4), r = cnbDaily(loaded[y], loaded[y - 1], d, c, cnbComplete(loaded[y], y));
+    return r && { ...r, k: r.k * mult };
+  };
+  const uniform = (cur, y) => {
+    const [c, mult] = unitNorm(cur);
+    if (c === 'CZK') return { k: mult, official: true, src: 'CZK' };
+    const off = TAX_RULES.uniform[y];
+    if (off && off.rates[c]) return { k: off.rates[c] * mult, official: true, src: off.src };
+    const e = loaded[y];
+    const u = e && cnbUniform(e, c);
+    if (!u) return null;
+    return { k: u.k * mult, official: false, prelim: !cnbComplete(e, y) || u.months < 12, src: 'dopočet z kurzů ČNB' };
+  };
+  return { daily, uniform };
+}
+const taxYears = () => Object.keys(TAX_RULES.years).map(Number);
+async function taxReport(yq) {
+  const years = taxYears(), nowY = +localDate(Date.now()).slice(0, 4);
+  const year = years.includes(+yq) ? +yq : years.includes(nowY) ? nowY : Math.max(...years.filter(y => y <= nowY));
+  const cfg = taxCfg(state.portfolio && state.portfolio.tax), acts = allActivities(), today = localDate(Date.now());
+  // splits: the re-basing of the portfolio analysis (cached when the overview was open); never waited for long. Needed for
+  // every trade of a quoted title: the held lots and their time test are shown in the units after the split as well
+  let splitOf = () => null, splitNote = null;
+  if (acts.some(a => ['BUY', 'ITEM', 'SELL'].includes(a.type) && !/^(CASH|MANUAL|CG):/.test(a.symbol))) {
+    const base = (state.settings && state.settings.baseCurrency) || 'CZK', bench = (state.portfolio && state.portfolio.bench) || '^GSPC';
+    const an = await timeoutP(portfolioAnalysis(['CZK', 'USD', 'EUR', 'GBP', 'CHF'].includes(base) ? base : 'CZK', cleanSymbols(bench, 1)[0] || '^GSPC').catch(() => null), 4000, null);
+    if (an && !an.empty) {
+      const key = a => [a.date, a.symbol, a.type, a.qty, a.price].join('|'), m = new Map((an.splitAdj || []).map(x => [key(x), x.ratio]));
+      splitOf = a => m.get(key(a)) || null;
+      if ((an.splitWarn || []).length) splitNote = `Možné splity nebo akciové dividendy, které nejde odlišit od pohybu ceny: ${[...new Set(an.splitWarn.map(x => x.symbol))].join(', ')}. Ověřte množství nákupů.`;
+    } else if (!an) splitNote = 'Splity se teď nepodařilo ověřit (data o cenách nejsou k dispozici); u titulů po splitu zkontrolujte množství prodejů i držených dávek.';
+  }
+  // the ČNB years needed: the year, purchases consumed by its sales and the year before each (1–2 January)
+  const f = taxFifo(acts, cfg, splitOf), need = new Set([year]);
+  const add = (cur, iso) => { if (unitNorm(cur || 'USD')[0] !== 'CZK') need.add(+iso.slice(0, 4)); }; // a lot in crowns needs no rate
+  for (const s of f.sales) if (+s.settle.slice(0, 4) === year) { add(s.cur, s.trade); for (const p of s.parts) add(p.lot.cur, p.lot.settle); for (const b of s.before) add(b.lot.cur, b.lot.settle); }
+  for (const y of [...need]) need.add(y - 1);
+  const foreign = acts.some(a => unitNorm(a.currency || 'USD')[0] !== 'CZK');
+  const loaded = {};
+  if (foreign) {
+    const ys = [...need].filter(y => y <= nowY).sort();
+    const got = await mapLimit(ys, 3, y => cnbYear(y));
+    ys.forEach((y, i) => { if (got[i]) loaded[y] = got[i]; });
+  }
+  // the country of a dividend: the Yahoo profile (cached 24 h) when the user has not set it
+  const profiles = {};
+  const divSyms = [...new Set(acts.filter(a => a.type === 'DIVIDEND' && +a.date.slice(0, 4) === year && !/^(CASH|MANUAL|CG):/.test(a.symbol) && !(cfg.symbols[a.symbol] && cfg.symbols[a.symbol].country)).map(a => a.symbol))];
+  if (divSyms.length) {
+    const ps = await timeoutP(mapLimit(divSyms, 3, s => getProfile(s)), 5000, []);
+    divSyms.forEach((s, i) => { if (ps[i] && ps[i].country) profiles[s] = ps[i].country; });
+  }
+  const res = taxCompute({ year, today, acts, cfg, fx: taxFx(loaded), profiles, splitOf, splitNote });
+  res.years = years;
+  res.cnb = Object.values(loaded).map(e => ({ year: e.year, fetched: e.fetched, days: e.days.length, last: e.days.length ? e.days[e.days.length - 1][0] : null, complete: cnbComplete(e, e.year) }));
+  return res;
+}
+
 // ───────────────────────────── Own Bitcoin node (RPC) ─────────────────────────────
 // host:port of a URL (default port by scheme), '' when not a URL
 function hostPort(u) {
@@ -2429,6 +2979,65 @@ async function detectMempool() {
     try { const r = await fetchRaw(c + '/api/blocks/tip/height', { timeout: 3000 }); if (r.ok && /^\d+$/.test((await r.text()).trim())) { if (mempoolLocal !== c) log('local mempool detected at', c); mempoolLocal = c; return; } } catch { /* not present */ }
   }
   mempoolLocal = null;
+}
+
+// the part "Moje" (personal data, its own container on port 8421, reached only when MOJE_URL is set). FinTerm reads nothing but
+// its /healthz and hands out entry tickets: port 8421 is not behind the umbrelOS login, so Moje lets in only who came through here.
+const MOJE_URL = (() => {
+  const v = (process.env.MOJE_URL || '').trim();
+  if (!v) return null;
+  try { return new URL(v); } catch { log('MOJE_URL is not a valid address, the part Moje is off'); return null; }
+})();
+const mojeApp = { port: MOJE_URL ? +MOJE_URL.port || 8421 : null, version: null, online: false };
+async function detectMoje() {
+  try {
+    const r = await fetchRaw(MOJE_URL.origin + '/healthz', { timeout: 2500, redirect: 'manual' });
+    const j = r.ok ? await r.json() : null;
+    if (!j || j.app !== 'finterm-moje') throw new Error('not Moje');
+    if (mojeApp.version === null) log('Moje detected at', MOJE_URL.origin);
+    Object.assign(mojeApp, { version: String(j.version || '').slice(0, 20), online: true });
+  } catch { mojeApp.online = false; }
+}
+const appsInfo = () => (MOJE_URL ? { moje: { ...mojeApp } } : {});
+
+// Entry ticket v1.<expiry ms>.<nonce>.<hmac>, one use within 60 s; Moje exchanges it for a pass.
+const TICKET_KEY = seedKey('listek');
+const TICKET_MS = 60e3;
+function mojeTicket() {
+  const body = `v1.${Date.now() + TICKET_MS}.${crypto.randomBytes(16).toString('base64url')}`;
+  return `${body}.${crypto.createHmac('sha256', TICKET_KEY).update(body).digest('base64url')}`;
+}
+// Who passed the umbrelOS login comes from the default gateway of the container (the umbrelOS gateway runs on the host). Another
+// app calls finterm-terminal_web_1:8420 directly from its own address on the shared network and must not get a ticket.
+let gateways = [];
+function defaultGateways() {
+  if (gateways.length) return gateways;
+  let txt = '';
+  try { txt = fs.readFileSync('/proc/net/route', 'utf8'); } catch { /* not Linux */ }
+  // columns: Iface Destination Gateway Flags … Mask; hex, little-endian (0100150A = 10.21.0.1), flag 2 = the route has a gateway
+  gateways = txt.split('\n').map(l => l.trim().split(/\s+/))
+    .filter(c => c[1] === '00000000' && c[7] === '00000000' && /^[0-9a-f]{8}$/i.test(c[2]) && c[2] !== '00000000' && (parseInt(c[3], 16) & 2))
+    .map(c => [...Buffer.from(c[2], 'hex')].reverse().join('.'));
+  return gateways;
+}
+function fromUmbrel(req) {
+  const a = String(req.socket.remoteAddress || '').replace(/^::ffff:(?=\d+\.)/i, '');
+  return a === '::1' || (net.isIPv4(a) && a.startsWith('127.')) || defaultGateways().includes(a);
+}
+// a browser always sends Origin with a POST; the umbrelOS gateway passes Host through unchanged
+function sameOrigin(req) {
+  const o = req.headers.origin, site = req.headers['sec-fetch-site'];
+  if (site !== undefined && site !== 'same-origin') return false;
+  if (o === undefined) return true;
+  try { return new URL(o).host === String(req.headers.host || '').toLowerCase(); } catch { return false; }
+}
+function mojeEntry(req) {
+  if (!MOJE_URL || !TICKET_KEY) throw Object.assign(pinErr(503, 'Část Moje tu není zapnutá', { code: 'VYPNUTO' }), { final: true });
+  if (!sameOrigin(req)) throw pinErr(403, 'Požadavek přišel z jiné stránky', { code: 'ORIGIN' });
+  if (!fromUmbrel(req)) {
+    throw pinErr(403, defaultGateways().length ? 'Část Moje se otevírá jen z FinTermu otevřeného přes Umbrel' : 'FinTerm nezná adresu brány Umbrelu, proto část Moje nejde bezpečně otevřít. Restartujte FinTerm v Umbrelu.', { code: 'ZDROJ' });
+  }
+  return { listek: mojeTicket(), port: mojeApp.port };
 }
 
 // secrets are never sent back to the browser
@@ -2545,6 +3154,25 @@ async function pinVerify(pin) {
 }
 setInterval(() => { const now = Date.now(); for (const [t, exp] of pinSessions) if (exp <= now) pinSessions.delete(t); }, 60e3).unref();
 
+// ───────────────────────────── summary for the part Moje ─────────────────────────────
+// GET /api/souhrn works without the PIN but only with the key in X-Finterm-Klic, which both parts derive from the shared seed.
+// It answers the day's move in percent, never the value of the portfolio.
+const SUMMARY_KEY = seedKey('souhrn');
+const sha256 = s => crypto.createHash('sha256').update(String(s), 'utf8').digest();
+// both sides are hashed first, so the comparison takes the same time whatever the length of the given key
+function souhrnCheck(req) {
+  if (!SUMMARY_KEY || !crypto.timingSafeEqual(sha256(req.headers['x-finterm-klic'] || ''), sha256(SUMMARY_KEY.toString('base64url')))) throw pinErr(401, 'Souhrn je jen pro část Moje');
+}
+async function souhrn() {
+  const base = ['CZK', 'USD', 'EUR', 'GBP', 'CHF'].includes(state.settings && state.settings.baseCurrency) ? state.settings.baseCurrency : 'CZK';
+  const bench = cleanSymbols((state.portfolio && state.portfolio.bench) || '^GSPC', 1)[0] || '^GSPC';
+  const an = await portfolioAnalysis(base, bench);
+  // without a single quoted position the day's move is unknown, not 0 %
+  const quoted = !an.empty && (an.holdings || []).some(h => !h.cash && h.dayPct != null);
+  const p = quoted && an.summary ? an.summary.dayPct : null;
+  return { value: null, dayPct: Number.isFinite(p) ? Math.round(p * 100) / 100 : null, currency: base, asOf: new Date(an.updated || Date.now()).toISOString() };
+}
+
 // ───────────────────────────── HTTP server ─────────────────────────────
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const staticCache = new Map();
@@ -2605,7 +3233,7 @@ const routes = {
     ok: true, version: VERSION, uptime: Math.round((Date.now() - STARTED) / 1000), node: process.version,
     memory: Math.round(process.memoryUsage().rss / 1048576), dataWritable, dataDir: DATA_DIR, cache: cache.size, cachePfa: [...cache.keys()].filter(k => k.startsWith('pfa:')).length,
     sources: health, time: Date.now(), newsUpdated, archive: Object.keys(archive.events).length,
-    mempool: mempoolBase(), mempoolLocal: !!mempoolLocal, btcNode: !!btcConf(), portfolioSource: ext.source, portfolioSynced: ext.syncedAt,
+    mempool: mempoolBase(), mempoolLocal: !!mempoolLocal, btcNode: !!btcConf(), portfolioSource: ext.source, portfolioSynced: ext.syncedAt, apps: appsInfo(),
   }),
   'GET /api/quotes': async q => getQuotes(cleanSymbols(q.get('s'))),
   'GET /api/spark': async q => getSpark(cleanSymbols(q.get('s'), 80), RANGES.has(q.get('range')) ? q.get('range') : '1d', INTERVALS.has(q.get('interval')) ? q.get('interval') : '15m'),
@@ -2692,7 +3320,7 @@ const routes = {
   'GET /api/events': async q => { const since = parseInt(q.get('since') ?? '-1', 10); return { last: eventSeq, events: since >= 0 ? events.filter(e => e.id > since) : [] }; },
   'GET /api/state': async (q, req) => {
     const _pin = { ...pinStatus(pinToken(req)), stored: ['portfolio', 'journal', 'notes'].filter(k => state[k] != null) }, { portfolio, journal, notes, ...open } = state;
-    return { ...(_pin.open ? state : open), settings: maskSettings(state.settings), _server: { version: VERSION, writable: dataWritable }, _pin };
+    return { ...(_pin.open ? state : open), settings: maskSettings(state.settings), _server: { version: VERSION, writable: dataWritable, apps: appsInfo() }, _pin };
   },
   'GET /api/pin': async (q, req) => pinStatus(pinToken(req)),
   'POST /api/pin/setup': async (q, req, res) => {
@@ -2732,6 +3360,9 @@ const routes = {
       return { ok: true, ...pinStatus(pinIssue(res)) };
     });
   },
+  'POST /api/moje/vstup': async (q, req) => mojeEntry(req),
+  'GET /api/souhrn': async (q, req) => { souhrnCheck(req); return souhrn(); },
+  'GET /api/portfolio/tax': async q => taxReport(q.get('year')),
   'POST /api/notify/test': async () => {
     const r = await notifyAll('FinTerm – test notifikace', 'Pokud vidíte tuto zprávu, notifikace fungují. ✅', { tags: 'white_check_mark' });
     return { results: r, configured: r.length };
@@ -2758,11 +3389,11 @@ async function handle(req, res) {
     return serveStatic(req, res, rel);
   }
 
-  lastClient = Date.now();
+  if (p !== '/api/souhrn') lastClient = Date.now(); // a morning call of Moje is not a user keeping the news fresh
   try {
     if (PIN_GATED.test(p) && !pinIsOpen(pinToken(req))) return sendJSON(req, res, 423, { error: 'Portfolio je zamčené – zadejte PIN', locked: true });
     // a cross-site form cannot send JSON without a preflight: every state-changing request must be JSON
-    // (no Origin check, app_proxy may rewrite Host)
+    // (no Origin check: the JSON rule is enough; the umbrelOS gateway passes Host through unchanged)
     if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method) && !/^application\/json\b/i.test(req.headers['content-type'] || '')) return sendJSON(req, res, 415, { error: 'Content-Type musí být application/json' });
     const stateKey = p.match(/^\/api\/state\/([a-z]+)$/);
     if (stateKey) {
@@ -2789,8 +3420,8 @@ async function handle(req, res) {
     const out = await fn(url.searchParams, req, res);
     return sendJSON(req, res, 200, out);
   } catch (e) {
-    const status = e.status && e.status < 500 ? e.status : 502;
-    if (status >= 500) log('API error', p, e.message);
+    const status = e.status && (e.status < 500 || e.final) ? e.status : 502; // final: our own answer, not a failed source
+    if (status >= 500 && !e.final) log('API error', p, e.message);
     return sendJSON(req, res, status, { error: e.message || 'error', ...e.extra });
   }
 }
@@ -2822,6 +3453,7 @@ setInterval(() => getFF().catch(e => mark('ff', false, e.message)), 60 * 60e3).u
 // own infrastructure: local mempool detection, Ghostfolio auto-sync
 setTimeout(() => detectMempool().catch(() => {}), 1000);
 setInterval(() => detectMempool().catch(() => {}), 10 * 60e3).unref();
+if (MOJE_URL) { setTimeout(detectMoje, 500); setInterval(detectMoje, 15e3).unref(); }
 const gfAuto = () => { const g = (state.settings && state.settings.ghostfolio) || {}; if (g.token && g.autoSync !== false) ghostfolioSync().catch(e => log('ghostfolio sync:', e.message)); };
 setTimeout(gfAuto, 6000);
 setInterval(gfAuto, 30 * 60e3).unref();

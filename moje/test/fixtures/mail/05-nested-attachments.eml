@@ -1,0 +1,56 @@
+From: Petr Test <petr@example.org>
+To: ja@example.com
+Subject: Podklady
+Date: Fri, 18 Dec 2026 12:00:00 +0100
+Message-ID: <e5@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix;1"
+
+This is a multi-part message in MIME format.
+--=_mix;1
+Content-Type: multipart/alternative; boundary=alt2
+
+--alt2
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Posílám podklady.
+Obrázek je uvnitř.
+--alt2
+Content-Type: multipart/related; boundary="rel3"; type="text/html"
+
+--rel3
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Pos=C3=ADl=C3=A1m <b>podklady</b>.</p><img src=3D"cid:logo@x" alt=3D"Logo">
+--rel3
+Content-Type: image/png; name="logo.png"
+Content-Transfer-Encoding: base64
+Content-ID: <logo@x>
+Content-Disposition: inline; filename="logo.png"
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9
+awAAAABJRU5ErkJggg==
+--rel3--
+
+--alt2--
+
+--=_mix;1
+Content-Type: application/pdf;
+ name="=?UTF-8?Q?Smlouva_=C4=8D=2E_5=2Epdf?="
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename*0*=UTF-8''Smlouva%20o%20d%C3%ADlo%20;
+ filename*1*=%C4%8D.%205%20%2D%20;
+ filename*2="podpis.pdf"
+
+JVBERi0xLjQgc3ludGV0aWNreQo=
+--=_mix;1
+Content-Type: application/octet-stream; name="=?windows-1250?Q?=FA=E8et.xlsx?="
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="../..\\tajne/ucet.xlsx"
+
+YWJj
+--=_mix;1--
+Epilog se ignoruje.

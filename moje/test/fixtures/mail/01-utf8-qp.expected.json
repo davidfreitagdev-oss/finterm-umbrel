@@ -1,0 +1,15 @@
+{
+  "subject": "Schůzka v úterý – potvrzení",
+  "from": {
+    "name": "Jana Dvořáková",
+    "address": "jana@example.org"
+  },
+  "text": "Dobrý den,\npotvrzuji schůzku v úterý 22. 12. v 10:00. Přineste prosím smlouvu – tu s číslem 2026/118, kterou jsme spolu procházeli minulý týden.\nCena je 1 = 1 kus.\n\nJana Dvořáková",
+  "attachments": [],
+  "auth": {
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass"
+  },
+  "hints": []
+}

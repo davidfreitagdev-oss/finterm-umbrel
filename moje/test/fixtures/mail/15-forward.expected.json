@@ -1,0 +1,27 @@
+{
+  "subject": "Fwd: Recept",
+  "from": {
+    "name": "Hana",
+    "address": "hana@example.org"
+  },
+  "visible": "Posílám dál.\n\n---------- Forwarded message ---------\nOd: Babička <babicka@example.org>\nDate: ne 13. 12. 2026 v 18:00\nSubject: Recept\nTo: Hana <hana@example.org>\n\n1 kg mouky",
+  "forward": true,
+  "nested": {
+    "subject": "Původní",
+    "text": "Vnořená zpráva."
+  },
+  "attachments": [
+    {
+      "path": "2",
+      "type": "message/rfc822",
+      "filename": "puvodni.eml",
+      "inline": false
+    }
+  ],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

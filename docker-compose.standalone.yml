@@ -3,6 +3,8 @@
 #
 #   docker compose -f docker-compose.standalone.yml up -d
 #   → http://<ip-zarizeni>:8420
+#
+# Spustí jen část Finance. Část Moje tu záměrně není: pouští dovnitř jen přes FinTerm za přihlášením do Umbrelu.
 services:
   finterm:
     image: node:22-alpine

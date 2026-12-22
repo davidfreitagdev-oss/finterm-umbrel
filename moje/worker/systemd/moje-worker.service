@@ -1,0 +1,68 @@
+# Síťová role workeru pro Moje: bere úlohy přes Tailscale a volá místní model.
+# Cizí soubory nečte, předává je roli nástrojů přes /run/moje-worker-nastroje.sock.
+# Adresu Umbrelu povoluje doplněk /etc/systemd/system/moje-worker.service.d/adresa.conf (vytvoří ho instalace.sh).
+[Unit]
+Description=Moje: worker pro AI počítač (síťová role)
+Documentation=file:/opt/moje-worker/CTIMNE.md
+After=network-online.target tailscaled.service ollama.service moje-worker-nastroje.socket
+Wants=network-online.target moje-worker-nastroje.socket
+
+[Service]
+Type=exec
+User=moje-worker
+Group=moje-worker
+ExecStart=/usr/bin/python3 -I -X utf8 /opt/moje-worker/moje_worker.py -k /etc/moje-worker/worker.conf bez
+Restart=on-failure
+RestartSec=15
+# 3 = přístup v aplikaci odvolán, 4 = chyba nastavení: opakované spouštění by nepomohlo
+RestartPreventExitStatus=3 4
+TimeoutStopSec=30
+StateDirectory=moje-worker
+StateDirectoryMode=0700
+UMask=0077
+
+# Síť: jen tento počítač (Ollama na 127.0.0.1) a Umbrel (doplněk adresa.conf). Ne celé 127.0.0.0/8: na 127.0.0.53
+# poslouchá systemd-resolved a přes DNS by šlo posílat data ven. Doplněk ho povolí, jen když je adresa Umbrelu jméno.
+# Unixové sockety síťová role potřebuje kvůli roli nástrojů; známé cesty přes systémové služby ven jsou skryté.
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32 ::1/128
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SocketBindDeny=any
+InaccessiblePaths=-/run/dbus -/run/tailscale -/run/nscd -/run/snapd.socket -/run/snapd-snap.socket
+
+MemoryMax=1G
+MemorySwapMax=0
+TasksMax=64
+LimitCORE=0
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+# zámek podle otisku tokenu (moje_worker.py token_lock): stejný soubor vidí služba i ruční spuštění téhož uživatele
+ReadWritePaths=-/run/lock
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+PrivateIPC=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

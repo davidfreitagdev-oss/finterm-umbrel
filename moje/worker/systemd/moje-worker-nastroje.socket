@@ -1,0 +1,17 @@
+# Socket mezi síťovou rolí a rolí nástrojů. Připojit se smí jen uživatel moje-worker (skupina, práva 0660).
+# Každé spojení spustí novou instanci moje-worker-nastroje@.service (Accept=yes): jeden soubor = jeden proces.
+[Unit]
+Description=Moje: předávání souborů nástrojům bez sítě
+
+[Socket]
+ListenStream=/run/moje-worker-nastroje.sock
+Accept=yes
+# Jedna úloha a k ní souběžně kontrola příkazem „over“
+MaxConnections=2
+SocketUser=root
+SocketGroup=moje-worker
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

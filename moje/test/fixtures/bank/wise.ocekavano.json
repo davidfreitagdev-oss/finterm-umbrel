@@ -1,0 +1,64 @@
+[
+ {
+  "ucet": null,
+  "pohyby": [
+   {
+    "id": "CARD-100000003",
+    "zauctovano": "2026-06-12",
+    "provedeno": null,
+    "castka": -2410,
+    "mena": "EUR",
+    "puvCastka": 59500,
+    "puvMena": "CZK",
+    "druh": "karta",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": "Ukazkova Restaurace",
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "Card transaction of 595.00 CZK issued by Ukazkova Restaurace PRAHA"
+   },
+   {
+    "id": "TRANSFER-100000002",
+    "zauctovano": "2026-06-05",
+    "provedeno": null,
+    "castka": -5000,
+    "mena": "EUR",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "DE00000000000000000000",
+    "protistrana": "Beispiel, Anna",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": "Geschenk",
+    "typBanky": "Sent money to Beispiel, Anna"
+   },
+   {
+    "id": "BALANCE-100000001",
+    "zauctovano": "2026-06-01",
+    "provedeno": null,
+    "castka": 25000,
+    "mena": "EUR",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "smena",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": null,
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "Converted 6172.00 CZK to 250.00 EUR"
+   }
+  ]
+ }
+]

@@ -1,0 +1,23 @@
+KB+, vypis v csv. formatu;;;;;;;;;;;;;;;;;;
+Datum vytvoreni souboru;30.06.2026;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;
+Cislo uctu;1230000001;;;;;;;;;;;;;;;;;
+Mena uctu / Hlavni mena uctu;CZK;;;;;;;;;;;;;;;;;
+Mena vypisu;;;;;;;;;;;;;;;;;;
+IBAN;CZ0001000000001230000001;;;;;;;;;;;;;;;;;
+Nazev uctu;VZOROVÁ JANA;;;;;;;;;;;;;;;;;
+Vypis od;01.06.2026;;;;;;;;;;;;;;;;;
+Vypis do;30.06.2026;;;;;;;;;;;;;;;;;
+Cislo vypisu;;;;;;;;;;;;;;;;;;
+Pocet polozek;6;;;;;;;;;;;;;;;;;
+Mena;CZK;EUR;USD;GBP;;;;;;;;;;;;;;
+Pocatecni zustatek;5000,00;;;;;;;;;;;;;;;;;
+Konecny zustatek;3956,50;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;
+Datum zauctovani;Datum provedeni;Protistrana;Nazev protiuctu;Castka;Mena;Originalni castka;Originalni mena;Smenny kurz;VS;KS;SS;Identifikace transakce;Typ transakce;Popis pro me;Zprava pro prijemce;Reference platby;BIC / SWIFT;Poplatek
+02.06.2026;02.06.2026;5500000002/0300;KAREL ZKUŠEBNÍ;700,00;CZK;;;;0;0;0;KBT0000000001;Pøíchozí úhrada;;Vrácení za veèeøi;;;
+05.06.2026;03.06.2026;;KAUFLAND 2110 PRAHA;-650,00;CZK;;;;0;0;0;KBT0000000002;Nákup bezkontaktní kartou;;;;;
+09.06.2026;08.06.2026;;HOTEL WIEN;-20,00;EUR;;;;0;0;0;KBT0000000003;Nákup na internetu;;;;;
+09.06.2026;08.06.2026;;;-495,00;CZK;;;;0;0;0;KBT0000000004;Vyrovnávací úhrada;;;;;
+15.06.2026;15.06.2026;2000000009/0300;O2 CZECH REPUBLIC A.S.;-499,50;CZK;;;;5500123;308;0;KBT0000000005;Odeslané inkaso;mobil;;;;
+30.06.2026;30.06.2026;;;-99,00;CZK;;;;0;0;0;KBT0000000006;Poplatek za tarif;;;;;

@@ -1,0 +1,22 @@
+From: Eva Malá <eva@example.org>
+To: ja@example.com
+Subject: =?UTF-8?Q?Re=3A_V=C3=BDlet?=
+Date: Thu, 17 Dec 2026 11:00:00 +0100
+Message-ID: <h8@example.org>
+In-Reply-To: <p1@example.com>
+References: <p0@example.com> <p1@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="000000000000abc"
+
+--000000000000abc
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: base64
+
+SmVkZW1lIHYgc29ib3R1LiBWZXptaSBwcm9zw61tIG1hcHUuDQoNCk9kZXNsw6FubyB6IGlQaG9u
+dQ0KDQrEjXQgMTcuIDEyLiAyMDI2IHYgOToxNSBvZGVzw61sYXRlbCBWZWxtaSBEbG91aMOpIEpt
+w6lubw0KPGphQGV4YW1wbGUuY29tPiBuYXBzYWw6DQoNCj4gS2R5IGplZGVtZT8NCj4gSsOhDQo=
+--000000000000abc
+Content-Type: text/html; charset="UTF-8"
+
+<div dir="ltr">Jedeme v sobotu. Vezmi pros&iacute;m mapu.</div>
+--000000000000abc--

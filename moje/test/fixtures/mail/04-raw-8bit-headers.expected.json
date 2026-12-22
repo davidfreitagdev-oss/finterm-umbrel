@@ -1,0 +1,18 @@
+{
+  "subject": "Faktura č. 12 – prosinec",
+  "from": {
+    "name": "Účtárna",
+    "address": "ucet@example.net"
+  },
+  "text": "Text bez deklarované sady: příště platí šest týdnů.",
+  "attachments": [],
+  "notes": [
+    "charset-guess:windows-1250"
+  ],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

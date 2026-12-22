@@ -1,0 +1,7 @@
+# Dočasně pustí Ollamu na internet, aby si stáhla model. Po stažení Ollamu spusťte znovu bez tohoto souboru.
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.stahovani.yml up -d ollama
+#   docker compose -f docker/docker-compose.yml exec ollama ollama pull gemma4:e4b-it-q4_K_M
+#   docker compose -f docker/docker-compose.yml up -d --force-recreate ollama
+services:
+  ollama:
+    networks: [llm, ven]

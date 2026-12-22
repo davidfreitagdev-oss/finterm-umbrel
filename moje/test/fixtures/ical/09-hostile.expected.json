@@ -1,0 +1,59 @@
+{
+ "from": "2027-01-01T00:00:00Z",
+ "to": "2027-01-05T00:00:00Z",
+ "warnings": [
+  "nepodporované pravidlo FREQ=SECONDLY",
+  "událost bez DTSTART"
+ ],
+ "events": [
+  {
+   "summary": "Každou sekundu",
+   "start": "2027-01-01T00:00:00Z",
+   "end": "2027-01-01T00:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Konec před začátkem",
+   "start": "2027-01-02T10:00:00Z",
+   "end": "2027-01-02T10:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Denně navždy",
+   "start": "2027-01-01",
+   "end": "2027-01-02",
+   "allDay": true
+  },
+  {
+   "summary": "Denně navždy",
+   "start": "2027-01-02",
+   "end": "2027-01-03",
+   "allDay": true
+  },
+  {
+   "summary": "Denně navždy",
+   "start": "2027-01-03",
+   "end": "2027-01-04",
+   "allDay": true
+  },
+  {
+   "summary": "Denně navždy",
+   "start": "2027-01-04",
+   "end": "2027-01-05",
+   "allDay": true
+  },
+  {
+   "summary": "<img src=x onerror=alert(1)>",
+   "start": "2027-01-03",
+   "end": "2027-01-04",
+   "allDay": true
+  },
+  {
+   "summary": "Bez UID a bez END",
+   "start": "2027-01-04",
+   "end": "2027-01-05",
+   "allDay": true
+  }
+ ],
+ "comment": "jen LF; soubor uříznutý; nic nesmí shodit proces ani běžet dlouho"
+}

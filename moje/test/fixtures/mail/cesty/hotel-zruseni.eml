@@ -1,0 +1,28 @@
+From: Vzorovy hotel <info@hotel.example>
+To: jana@vzorova.example
+Subject: =?UTF-8?B?UmV6ZXJ2YWNlIHpydcWhZW5h?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <hotel-zruseni@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+UG90dnJ6ZW7DrSBqZSB2IEhUTUwgxI3DoXN0aS4=
+--hranice-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48
+Ym9keT48c2NyaXB0IHR5cGU9ImFwcGxpY2F0aW9uL2xkK2pzb24iPnsKICJAY29udGV4dCI6ICJo
+dHRwOi8vc2NoZW1hLm9yZyIsCiAiQHR5cGUiOiAiTG9kZ2luZ1Jlc2VydmF0aW9uIiwKICJyZXNl
+cnZhdGlvbk51bWJlciI6ICJhYmM0NTYiLAogInVuZGVyTmFtZSI6IHsKICAiQHR5cGUiOiAiUGVy
+c29uIiwKICAibmFtZSI6ICJKYW5hIFZ6b3JvdsOhIgogfSwKICJyZXNlcnZhdGlvblN0YXR1cyI6
+ICJodHRwOi8vc2NoZW1hLm9yZy9SZXNlcnZhdGlvbkNhbmNlbGxlZCIsCiAicmVzZXJ2YXRpb25G
+b3IiOiB7CiAgIkB0eXBlIjogIkxvZGdpbmdCdXNpbmVzcyIsCiAgIm5hbWUiOiAiSG90ZWwgVSBW
+em9ydSIKIH0sCiAiY2hlY2tpblRpbWUiOiAiMjAyNy0wMy0wNFQxNTowMDowMCswMDowMCIsCiAi
+Y2hlY2tvdXRUaW1lIjogIjIwMjctMDMtMTFUMTE6MDA6MDArMDA6MDAiCn08L3NjcmlwdD48aDE+
+WnJ1xaFlbm88L2gxPjwvYm9keT48L2h0bWw+
+--hranice-alt--

@@ -1,0 +1,27 @@
+{
+ "mesic": "2026-06",
+ "vlastniUcty": [
+  "2900000001/2010",
+  "1110000002/5500"
+ ],
+ "soubory": [
+  "fio-vypis.csv",
+  "rb-pohyby.csv"
+ ],
+ "podleKategorii": {
+  "mzda": 4500000,
+  "potraviny": -169600,
+  "predplatne": -25120,
+  "bydleni": -1250000,
+  "prevod": 0,
+  "hotovost": -300000,
+  "nakupy": 150000,
+  "ostatni": -30000,
+  "uroky": 1234,
+  "poplatky": -4085,
+  "restaurace": -61875
+ },
+ "vydaje": 1690680,
+ "prijmy": 4501234,
+ "prevodySoucet": 0
+}

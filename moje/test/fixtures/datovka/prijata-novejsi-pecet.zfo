@@ -1,0 +1,97 @@
+0Ä	*ÜHÜ˜†Ä0Ä10	`ÜHe0Ä	*ÜHÜ˜†Ä$ÄÇË<q:MessageDownloadResponse xmlns:q="http://isds.czechpoint.cz/v20/message" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><q:dmReturnedMessage><p:dmDm xmlns:p="http://isds.czechpoint.cz/v20"><p:dmID>9900000001</p:dmID><p:dbIDSender>vzorek1</p:dbIDSender><p:dmSender>Mƒõstsk√Ω √∫≈ôad Vzorov &amp; okol√≠</p:dmSender><p:dmSenderAddress>N√°mƒõst√≠ M√≠ru 1, 99999 Vzorov, CZ</p:dmSenderAddress><p:dmSenderType>10</p:dmSenderType><p:dmRecipient>Jana Vzorov√°</p:dmRecipient><p:dmRecipientAddress>Zku≈°ebn√≠ 12, 99999 Vzorov, CZ</p:dmRecipientAddress><p:dmAmbiguousRecipient>false</p:dmAmbiguousRecipient><p:dmSenderOrgUnit xsi:nil="true"></p:dmSenderOrgUnit><p:dmSenderOrgUnitNum xsi:nil="true"></p:dmSenderOrgUnitNum><p:dbIDRecipient>vzorek2</p:dbIDRecipient><p:dmRecipientOrgUnit xsi:nil="true"></p:dmRecipientOrgUnit><p:dmRecipientOrgUnitNum xsi:nil="true"></p:dmRecipientOrgUnitNum><p:dmToHands xsi:nil="true"></p:dmToHands><p:dmAnnotation>Rozhodnut√≠ o m√≠stn√≠m poplatku ƒç. 1/2026</p:dmAnnotÇËation><p:dmRecipientRefNumber xsi:nil="true"></p:dmRecipientRefNumber><p:dmSenderRefNumber>MUVZ/00001/2026</p:dmSenderRefNumber><p:dmRecipientIdent xsi:nil="true"></p:dmRecipientIdent><p:dmSenderIdent>SPIS-VZ-1/2026</p:dmSenderIdent><p:dmLegalTitleLaw xsi:nil="true"></p:dmLegalTitleLaw><p:dmLegalTitleYear xsi:nil="true"></p:dmLegalTitleYear><p:dmLegalTitleSect xsi:nil="true"></p:dmLegalTitleSect><p:dmLegalTitlePar xsi:nil="true"></p:dmLegalTitlePar><p:dmLegalTitlePoint xsi:nil="true"></p:dmLegalTitlePoint><p:dmPersonalDelivery>false</p:dmPersonalDelivery><p:dmAllowSubstDelivery>true</p:dmAllowSubstDelivery><p:dmFiles><p:dmFile dmFormat="" dmMimeType="application/pdf" dmFileDescr="Rozhodnut√≠ ƒç.j. 1-2026.pdf" dmUpFileGuid="" dmFileMetaType="main" dmFileGuid=""><p:dmEncodedContent>JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAw
+IG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8
+PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCA1OÇËTUgODQyXS9Db250ZW50cyA0
+IDAgUi9SZXNvdXJjZXM8PC9Gb250PDwvRjEgNSAwIFI+Pj4+Pj4KZW5kb2JqCjQgMCBvYmoKPDwv
+TGVuZ3RoIDYxPj4Kc3RyZWFtCkJUIC9GMSAxMiBUZiA2MCA3ODAgVGQgKFNZTlRFVElDS1kgVlpP
+UkVLIC0gcm96aG9kbnV0aSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8L1R5cGUv
+Rm9udC9TdWJ0eXBlL1R5cGUxL0Jhc2VGb250L0hlbHZldGljYT4+CmVuZG9iagp4cmVmCjAgNgow
+MDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1NCAwMDAwMCBu
+IAowMDAwMDAwMTA1IDAwMDAwIG4gCjAwMDAwMDAyMTcgMDAwMDAgbiAKMDAwMDAwMDMyNiAwMDAw
+MCBuIAp0cmFpbGVyCjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjM4OQolJUVPRgo=
+</p:dmEncodedContent></p:dmFile><p:dmFile dmFormat="" dmMimeType="text/plain" dmFileDescr="p≈ô√≠loha.txt" dmUpFileGuid="" dmFileMetaType="enclosure" dmFileGuid=""><p:dmEncodedContent>UMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQ
+xZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDF
+mcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZ
+w61sacWhIMW+ÇËbHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnD
+rWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOt
+bGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61s
+acWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxp
+xaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnF
+oSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWh
+IMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEg
+xb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDF
+vmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+
+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5s
+dcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1
+xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXF
+pW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlÇË
+b3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVv
+dcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91
+xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XE
+jWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSN
+a8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1r
+w70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvD
+vSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9
+IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70g
+a8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBr
+xa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvF
+r8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8Wv
+xYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/F
+iCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcÇËSNa8O9IGvFr8WI
+IMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYgg
+w7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDD
+unDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6
+cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pw
+xJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDE
+m2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSb
+bCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJts
+IMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wg
+xI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDE
+j8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSP
+w6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/D
+oWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8Oh
+YmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rÇËw70ga8WvxYggw7pwxJtsIMSPw6Fi
+ZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJl
+bHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVs
+c2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxz
+a8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNr
+w6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vD
+qSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8Op
+IMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kg
+w7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDD
+s2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOz
+ZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7Nk
+eS4NClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5
+Lg0KUMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHku
+DQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvDvSÇËBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4N
+ClDFmcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0K
+UMWZw61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQ
+xZnDrWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDF
+mcOtbGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZ
+w61sacWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnD
+rWxpxaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOt
+bGnFoSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61s
+acWhIMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxp
+xaEgxb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnF
+oSDFvmx1xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWh
+IMW+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEg
+xb5sdcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDF
+vmx1xaVvdcSNa8O9IGvFÇËr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+
+bHXFpW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5s
+dcWlb3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1
+xaVvdcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXF
+pW91xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWl
+b3XEjWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVv
+dcSNa8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91
+xI1rw70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XE
+jWvDvSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NClDFmcOtbGnFoSDFvmx1xaVvdcSN
+a8O9IGvFr8WIIMO6cMSbbCDEj8OhYmVsc2vDqSDDs2R5Lg0KUMWZw61sacWhIMW+bHXFpW91xI1r
+w70ga8WvxYggw7pwxJtsIMSPw6FiZWxza8OpIMOzZHkuDQpQxZnDrWxpxaEgxb5sdcWlb3XEjWvD
+vSBrxa/FiCDDunDEm2wgxI/DoWJlbHNrw6kgw7NkeS4NCg==</p:dmEncodedContent></p:dmFile></p:dmFiles></p:dmDm><q:dmHash algorithm="SHA-256">Iks28sSDjj0+hl/ZZJTqq+O07IL/NapÇukx0qldjQq5vg=</q:dmHash><q:dmQTimestamp>U1lOVEVUSUNLRSBSQVpJVEtPIC0gbmVuaSBSRkMgMzE2MQ==</q:dmQTimestamp><q:dmDeliveryTime>2026-12-02T09:14:05.120+01:00</q:dmDeliveryTime><q:dmAcceptanceTime>2026-12-03T10:02:11.001+01:00</q:dmAcceptanceTime><q:dmMessageStatus>6</q:dmMessageStatus><q:dmAttachmentSize>7</q:dmAttachmentSize></q:dmReturnedMessage></q:MessageDownloadResponse>      †Çg0Çc0ÇK†Hó©»ˇU§¿>îÜ6FQ˜~0	*ÜHÜ˜ 0N10	UCZ10U
+SYNTETICKY VZOREK1#0!UTestovaci pecet - neplatna0261222002559Z361219002559Z0N10	UCZ10U
+SYNTETICKY VZOREK1#0!UTestovaci pecet - neplatna0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç í€∫p}ÌŸÒçq]pi_±≤ıç Á#,¿£Úı7ù/|ó≤ihFœ™Ìè—πr≠¢æeÕÿå?>§¬˚A⁄6ÿ®WS πyXyˇ(ß™Ò’Ω÷9G„ =AÉ≠8hù€M√∂°ŸπhN)ŸΩZ≈‚P˙«$¥&¨É	^æ⁄ëé˙k¸»Dˇ‡“)s•_√⁄ﬁ±ªR&ß†ùYP∂Êƒßˇûa3ç,=ùå§<^øA∆öBe˝`l#MÙ 	ã]Ãn1{A7⁄{ú"¶ÛÑØ_¡≠gD—u#ÄÔ~ËœŒ∆±8ÂŸ∫c7ÄÅR#r|ﬁ}a—Ñ€Â˚A`óSB[ß/î1Âîâ £9070	U0 0UÄ0UÜÙ{áC„‚≥9‡Ç-^tx⁄Ñp0	*ÜHÜ˜ Ç +É˜=ÛØ†#=\8”‡k0◊•%E°òŸ™ÅcHB®˜¨|∞mà£˘¢6øùgë^¯Z≠®ÛÔ˜LãÙ–q@óÖ˜R t;òÜÚT…ÃvÂÚÂ»•ì°@qòŒ|ÔåFê≠ŸoOfØX¬7Ôëí*»Æ¬sGˆ9˘áÏ'ûuëT%KÔÆ&$åjÙ¥ ◊‡åÚ˚7Àj+«=oﬁ¯+≠‹(˝Lyî¬A¡ ΩKböW'1˚ˇL!|4áÏ≥w~ã{QckÆã7I[pkMøt≤®-€C®î˘¥∂›í”ÌûÛÂ|p;i3A&Ë2ÕÔÓùÎo¿1Ç⁄0Ç÷0f0N10	UCZ10U
+SYNTETICKY VZOREK1#0!UTestovaci pecet - neplatnaHó©»ˇU§¿>îÜ6FQ˜~0	`ÜHe†Ç0	*ÜHÜ˜	1	*ÜHÜ˜0	*ÜHÜ˜	1261222002559Z0/	*ÜHÜ˜	1" ıgñ—MÚò“¥!R<?Ω2ê∞SQ€˛Ωë$™‹N0Åß*ÜHÜ˜	/1Åó0Åî0Åë0Åé £Øl,˝‘í÷‚ˇ√sjJèÃH®ïù«Ué÷ô^j0j0R§P0N10	UCZ10U
+SYNTETICKY VZOREK1#0!UTestovaci pecet - neplatnaHó©»ˇU§¿>îÜ6FQ˜~0A	*ÜHÜ˜
+04†0	`ÜHe °0	*ÜHÜ˜0	`ÜHe ¢ Ç 9Ä2N1å
+óL`p≠·»#Wàv +37ZÄïZåH⁄ñ]q0˝ÍÊÏa ∑7ü∑ÕÌGµ™Q€˘€O∞Ø£‹	⁄é⁄⁄ﬁy∞·\EÜ:~3_·¡5Êg;?¥ Té
+‚‡º Ú•Dä˘≥5ÖÉá#·ºy~^Fb,`ƒjá•Î˝Êª£áHémy*‚msÛ)!K|•ù5ßá¬hCí1[í8MJ§≥¥äHœˇÙøûkN‚ovâ€≤l…f≈_˙ö¨SJúdœm„„†«ÁÖ=KF‚µiÙŸÅ~¨á%∆∑ˇíﬂúFdâH°=C˘¸ÖfÅ±9p˝      

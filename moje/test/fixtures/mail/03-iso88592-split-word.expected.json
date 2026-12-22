@@ -1,0 +1,15 @@
+{
+  "subject": "Žádost o opravu č. 5",
+  "from": {
+    "name": "Jiří Novák",
+    "address": "jiri@example.net"
+  },
+  "text": "Čeština v ISO-8859-2: šťastné a žluté.\nDruhý řádek.",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

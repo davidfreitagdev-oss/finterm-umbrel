@@ -1,0 +1,15 @@
+{
+  "name": "Moje – osobní přehled",
+  "short_name": "Moje",
+  "description": "Soukromá osobní část FinTermu: zdraví, pošta, úkoly, doklady a výdaje na vašem zařízení",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "orientation": "any",
+  "background_color": "#090c10",
+  "theme_color": "#0c1016",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

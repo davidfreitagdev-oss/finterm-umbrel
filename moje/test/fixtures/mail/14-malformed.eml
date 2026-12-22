@@ -1,0 +1,21 @@
+Received: x
+Subject: Rozbitá =?x-neznama?Q?zpr=C3=A1va?=
+From: Kdosi (poznámka) <kdosi@example.net>
+To: undisclosed-recipients:;
+radek bez dvojtecky
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=b
+Content-Type: text/plain
+
+--b
+Content-Type: text/plain; charset=x-neznama
+Content-Transfer-Encoding: base64
+
+UHJ2bsOt
+IMSNw6FzdA==
+IGEgZHJ1aMOh*!
+--b
+Content-Type: text/plain
+
+--b-ne-toto
+Bez ukon=C4

@@ -1,0 +1,36 @@
+{
+  "subject": "Vaše karta byla zablokována",
+  "from": {
+    "name": "Vzorová banka podpora@banka.example",
+    "address": "x@evil.test"
+  },
+  "text": "Přihlaste se: www.banka.example <https://prihlaseni.evil.test/login>\n\nOvěřit <https://banka.example@203.0.113.9/x> zde <https://xn--bnka-53d.example/> klik <javascript:alert(1)>",
+  "attachments": [
+    {
+      "path": "2",
+      "type": "text/html",
+      "filename": "faktura.pdf.html",
+      "size": 13,
+      "inline": false
+    }
+  ],
+  "notes": [
+    "hidden-text"
+  ],
+  "auth": {
+    "spf": "softfail",
+    "dmarc": "fail"
+  },
+  "hints": [
+    "name-address",
+    "reply-to",
+    "dmarc-fail",
+    "link-mismatch",
+    "link-userinfo",
+    "link-ip",
+    "homograph",
+    "link-scheme",
+    "attachment-risk",
+    "hidden-text"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+ "from": "2026-01-01T00:00:00Z",
+ "to": "2029-01-01T00:00:00Z",
+ "events": [
+  {
+   "summary": "Narozeniny",
+   "start": "2026-03-09",
+   "end": "2026-03-10",
+   "allDay": true
+  },
+  {
+   "summary": "Narozeniny",
+   "start": "2027-03-09",
+   "end": "2027-03-10",
+   "allDay": true
+  },
+  {
+   "summary": "Narozeniny",
+   "start": "2028-03-09",
+   "end": "2028-03-10",
+   "allDay": true
+  },
+  {
+   "summary": "Přestupné",
+   "start": "2028-02-29",
+   "end": "2028-03-01",
+   "allDay": true
+  },
+  {
+   "summary": "Víkend na horách",
+   "start": "2026-03-06",
+   "end": "2026-03-09",
+   "allDay": true
+  },
+  {
+   "summary": "Víkend na horách",
+   "start": "2026-05-01",
+   "end": "2026-05-04",
+   "allDay": true
+  },
+  {
+   "summary": "Bez DTEND",
+   "start": "2026-03-15",
+   "end": "2026-03-16",
+   "allDay": true
+  }
+ ],
+ "comment": "DTEND je vylučující; 29. 2. jen v přestupných letech; UNTIL typu DATE je včetně"
+}

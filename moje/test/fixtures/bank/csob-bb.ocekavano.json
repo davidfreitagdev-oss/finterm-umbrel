@@ -1,0 +1,49 @@
+[
+ {
+  "ucet": "4440000005/0300",
+  "mena": "CZK",
+  "pocatek": 100000,
+  "konec": 52000,
+  "vynechano": 1,
+  "pohyby": [
+   {
+    "id": "T1",
+    "zauctovano": "2026-06-05",
+    "provedeno": null,
+    "castka": 50000,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "19-5500000001/0100",
+    "protistrana": "KAREL ZKUŠEBNÍ",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": "1111111111",
+    "ks": "558",
+    "ss": null,
+    "zprava": "Za lístky",
+    "typBanky": "Příchozí úhrada"
+   },
+   {
+    "id": "T2",
+    "zauctovano": "2026-06-10",
+    "provedeno": "2026-06-08",
+    "castka": -98000,
+    "mena": "CZK",
+    "puvCastka": 4000,
+    "puvMena": "EUR",
+    "druh": "karta",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": "HOTEL BEISPIEL",
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "Transakce platební kartou"
+   }
+  ]
+ }
+]

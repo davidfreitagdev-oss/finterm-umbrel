@@ -1,0 +1,24 @@
+From: =?UTF-8?B?SsOhIFPDoW0=?=
+ <ja@example.com>
+To: =?UTF-8?B?WmzDvQ==?=
+ <zly@example.net>
+Subject: Re: Dotaz Bcc: obet@example.org
+Date: Mon, 21 Dec 2026 09:30:00 +0000
+Message-ID: <test-id@example.com>
+In-Reply-To: <m16@example.net>
+References: <r1@example.net>
+ <r2@example.net>
+ <m16@example.net>
+X-Moje-Koncept: j-1
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Dobr=C3=BD den,
+to =3D ono.
+=2E
+=46rom Prahy
+konec
+
+Dne 21. 12. 2026 v 10:00 Zly napsal(a):
+> Odpov=C4=9Bz mi.

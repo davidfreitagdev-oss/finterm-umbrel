@@ -1,0 +1,75 @@
+[
+ {
+  "ucet": "1230000001/0100",
+  "pocatek": 500000,
+  "konec": 555000,
+  "vnitrniCisla": true,
+  "pohyby": [
+   {
+    "id": "602000000001",
+    "zauctovano": "2026-06-02",
+    "provedeno": "2026-06-01",
+    "castka": 70000,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "5500000002/0300",
+    "protistrana": "KAREL ZKUSEBNI",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "kod 2"
+   },
+   {
+    "id": "602000000002",
+    "zauctovano": "2026-06-02",
+    "provedeno": null,
+    "castka": -15000,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "35-4000000002/0800",
+    "protistrana": "UKAZKOVA ENERGIE",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": "123456",
+    "ks": "308",
+    "ss": null,
+    "zprava": null,
+    "typBanky": "kod 1"
+   }
+  ]
+ },
+ {
+  "ucet": "1230000001/0100",
+  "pocatek": 555000,
+  "konec": 545100,
+  "vnitrniCisla": true,
+  "pohyby": [
+   {
+    "id": "630000000001",
+    "zauctovano": "2026-06-30",
+    "provedeno": null,
+    "castka": -9900,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "poplatek",
+    "protiucet": null,
+    "protistrana": "POPLATEK ZA TARIF",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": null,
+    "ks": "898",
+    "ss": null,
+    "zprava": null,
+    "typBanky": "kod 1"
+   }
+  ]
+ }
+]

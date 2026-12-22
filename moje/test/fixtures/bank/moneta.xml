@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<statement>
+  <acc_no_int>8880000009</acc_no_int>
+  <header>
+    <account currency="CZK" iban="CZ0006000000008880000009" number="8880000009/0600">
+      <stm-bgn-bal>1000.00</stm-bgn-bal>
+    </account>
+    <stmt attachment-type="XML" date="2026-06-30" date-previous="2026-05-31" number="6" periodicity-description="monthly" trn-cnt="3"/>
+  </header>
+  <transactions>
+    <transaction amount="-125.50" con-sym="0308" contactless="0" date-action="" date-eff="2026-06-03" date-post="2026-06-04" id="000001A000000000001" mobile="0" mobile-payment="0" orig-ref="" other-account-number="BENU LEKARNA" spec-sym="" var-sym="1234567890">
+      <trn-messages type="description">
+        <trn-message position="1">Platba kartou - Příbram</trn-message>
+      </trn-messages>
+    </transaction>
+    <transaction amount="25000.00" con-sym="" contactless="0" date-action="" date-eff="2026-06-10" date-post="2026-06-10" id="000002A000000000002" mobile="0" mobile-payment="0" orig-ref="" other-account-number="5500000001/0100" spec-sym="" var-sym="">
+      <trn-messages type="description">
+        <trn-message position="1">Příchozí úhrada</trn-message>
+        <trn-message position="2">Výplata květen</trn-message>
+      </trn-messages>
+    </transaction>
+    <transaction amount="-12000.00" con-sym="0558" contactless="0" date-action="" date-eff="2026-06-15" date-post="2026-06-15" id="000003A000000000003" mobile="0" mobile-payment="0" orig-ref="" other-account-number="19-4000000001/0100" spec-sym="" var-sym="9">
+      <trn-messages type="description">
+        <trn-message position="1">Trvalý příkaz</trn-message>
+        <trn-message position="2">nájem červen</trn-message>
+      </trn-messages>
+    </transaction>
+  </transactions>
+</statement>

@@ -1,0 +1,127 @@
+{
+ "from": "2026-01-01T00:00:00Z",
+ "to": "2027-01-01T00:00:00Z",
+ "events": [
+  {
+   "summary": "Poslední pátek",
+   "start": "2026-01-30T15:00:00Z",
+   "end": "2026-01-30T16:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Poslední pátek",
+   "start": "2026-02-27T15:00:00Z",
+   "end": "2026-02-27T16:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Poslední pátek",
+   "start": "2026-03-27T15:00:00Z",
+   "end": "2026-03-27T16:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Poslední pátek",
+   "start": "2026-04-24T14:00:00Z",
+   "end": "2026-04-24T15:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Druhé úterý",
+   "start": "2026-01-13T07:00:00Z",
+   "end": "2026-01-13T07:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Druhé úterý",
+   "start": "2026-02-10T07:00:00Z",
+   "end": "2026-02-10T07:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Druhé úterý",
+   "start": "2026-03-10T07:00:00Z",
+   "end": "2026-03-10T07:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Druhé úterý",
+   "start": "2026-04-14T06:00:00Z",
+   "end": "2026-04-14T06:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Poslední pracovní den",
+   "start": "2026-01-30",
+   "end": "2026-01-31",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední pracovní den",
+   "start": "2026-02-27",
+   "end": "2026-02-28",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední pracovní den",
+   "start": "2026-03-31",
+   "end": "2026-04-01",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední pracovní den",
+   "start": "2026-04-30",
+   "end": "2026-05-01",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední pracovní den",
+   "start": "2026-05-29",
+   "end": "2026-05-30",
+   "allDay": true
+  },
+  {
+   "summary": "Třicátého prvního",
+   "start": "2026-01-31",
+   "end": "2026-02-01",
+   "allDay": true
+  },
+  {
+   "summary": "Třicátého prvního",
+   "start": "2026-03-31",
+   "end": "2026-04-01",
+   "allDay": true
+  },
+  {
+   "summary": "Třicátého prvního",
+   "start": "2026-05-31",
+   "end": "2026-06-01",
+   "allDay": true
+  },
+  {
+   "summary": "Třicátého prvního",
+   "start": "2026-07-31",
+   "end": "2026-08-01",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední den",
+   "start": "2026-01-31",
+   "end": "2026-02-01",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední den",
+   "start": "2026-02-28",
+   "end": "2026-03-01",
+   "allDay": true
+  },
+  {
+   "summary": "Poslední den",
+   "start": "2026-03-31",
+   "end": "2026-04-01",
+   "allDay": true
+  }
+ ],
+ "comment": "neexistující 31. 2. a 31. 4. se přeskočí a do COUNT se nepočítají"
+}

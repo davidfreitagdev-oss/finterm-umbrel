@@ -1,0 +1,46 @@
+[
+ {
+  "ucet": "7770000008/2700",
+  "mena": "CZK",
+  "pohyby": [
+   {
+    "id": "UC26060400001",
+    "zauctovano": "2026-06-04",
+    "provedeno": "2026-06-02",
+    "castka": -129900,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "karta",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": "IKEA PRAHA ZLICIN",
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": "516800XXXXXX0000 | IKEA PRAHA ZLICIN",
+    "typBanky": "PLATBA PLATEBNÍ KARTOU"
+   },
+   {
+    "id": "UC26061500002",
+    "zauctovano": "2026-06-15",
+    "provedeno": null,
+    "castka": -345000,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "4000000002/0800",
+    "protistrana": "Ukázkové SVJ",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": "1204",
+    "ks": null,
+    "ss": null,
+    "zprava": "Fond oprav",
+    "typBanky": "ODCHOZÍ ÚHRADA"
+   }
+  ]
+ }
+]

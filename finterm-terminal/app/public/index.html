@@ -58,6 +58,12 @@ small{font-size:.72em}
 .brand{font-family:var(--mono);font-weight:800;letter-spacing:.1em;font-size:1.12rem;display:flex;align-items:center;gap:9px;white-space:nowrap;cursor:pointer;user-select:none}
 .brand b{color:var(--accent2)}
 .brand svg{width:1.75rem;height:1.75rem}
+/* switch between the two parts of the app, shown whenever the server reports Moje */
+.appsw{display:inline-flex;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:2px;gap:2px;flex-shrink:0}
+.appsw a,.appsw span{padding:.36rem .8rem;border-radius:6px;font-size:.86rem;font-weight:650;color:var(--muted);white-space:nowrap;line-height:1.2}
+.appsw a:hover{color:var(--text);background:var(--hover);text-decoration:none}
+.appsw .on{background:var(--accent-bg);color:#fff}
+.appsw a.off{opacity:.55}
 #cmdwrap{position:relative;flex:1;max-width:660px;min-width:160px;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);height:2.45rem}
 #cmdwrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(41,98,255,.2)}
 .cmd-p{color:var(--amber);font-family:var(--mono);padding:0 8px 0 12px;font-weight:800}
@@ -123,7 +129,7 @@ body.lite #tape{overflow-x:auto}
 .card-b.np{padding:0}
 .grid{display:grid;gap:var(--gap)}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
-.auto{grid-template-columns:repeat(auto-fill,minmax(var(--min,280px),1fr))}
+.auto{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min,280px)),1fr))}
 .mb{margin-bottom:var(--gap)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .col{display:flex;flex-direction:column;gap:var(--gap)}
@@ -395,6 +401,17 @@ tr.nowline td{padding:0!important;height:2px;background:var(--accent)!important;
 .res{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .res .k{font-size:.74rem;color:var(--dim);font-weight:600}
 .res .v{font-family:var(--mono);font-size:1.1rem;font-weight:800}
+/* taxes: every uncertain item carries a visible "k ověření" badge with its reason (no tooltip only: phones have no hover) */
+.tax-ctl{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:var(--gap)}
+.tax-ctl .lbl{font-size:.8rem;color:var(--muted);font-weight:600;margin-right:-6px}
+.t td.kv{white-space:normal;text-align:left;font-family:var(--sans);min-width:15rem;max-width:26rem;font-size:.8rem}
+.kov{display:block;font-size:.78rem;color:var(--amber);line-height:1.4;margin-top:3px;font-family:var(--sans);white-space:normal}
+.tax-list{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--text2);line-height:1.5}
+.tax-list li::marker{color:var(--dim)}
+.card.tax-err{border-color:var(--down)}
+#tax-body .mini .k{white-space:normal}
+#tax-body .rt{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.tax-disc{font-size:.8rem;color:var(--dim);line-height:1.5;margin-top:10px;border-top:1px solid var(--sep);padding-top:8px}
 
 /* ── modal, toasts, statusbar ── */
 #modal-root .ov{position:fixed;inset:0;background:rgba(3,5,8,.76);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
@@ -443,6 +460,10 @@ kbd{font-family:var(--mono);font-size:.76rem;background:var(--bg);border:1px sol
   .fa-mt th.c-n,.fa-mt td.c-n{display:none}.fa-mt .mt-n2{display:block}.fa-mt th.c-m{width:auto}
   .news-cols{--cols:1!important}
   .tb .hide-m{display:none}
+  .appsw a,.appsw span{padding:.45rem .6rem}
+  body.has-moje .brand,body.has-moje #btn-size,body.has-moje .go{display:none}
+  body.has-moje #topbar{gap:10px;padding:0 10px}
+  body.has-moje #cmdwrap{min-width:84px}
   .ff{--ffl:7.5rem;--ffv:4.8rem}
   .ff-r .vv span{display:none}
   .ff-r .l1 .badge{display:none}
@@ -458,6 +479,7 @@ kbd{font-family:var(--mono);font-size:.76rem;background:var(--bg);border:1px sol
     <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#11161d" stroke="#283241" stroke-width="2"/><path d="M10 44 L22 32 L31 38 L44 20 L54 26" fill="none" stroke="#2962ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="26" r="4.5" fill="#f0a92e"/></svg>
     <span>FIN<b>TERM</b></span>
   </div>
+  <nav class="appsw" id="appsw" aria-label="Části aplikace" hidden></nav>
   <div id="cmdwrap">
     <span class="cmd-p">&gt;</span>
     <input id="cmd" autocomplete="off" spellcheck="false" placeholder="Symbol nebo příkaz…  AAPL · BTC · CEZ DES · CAL · NEWS · HEAT · PORT · HELP   [ / ]">
@@ -584,7 +606,7 @@ const API = {
       const j = await r.json().catch(e => { if (r.ok) throw e; return null; }); // an OK response with an unreadable body is a failure, never "empty"
       if (!r.ok) {
         if (r.status === 423) Pin.denied();
-        throw Object.assign(new Error((j && j.error) || 'HTTP ' + r.status), { status: r.status });
+        throw Object.assign(new Error((j && j.error) || 'HTTP ' + r.status), { status: r.status, code: j && j.code });
       }
       return j;
     } catch (e) {
@@ -848,6 +870,7 @@ const Store = {
       const s = await API.get('api/state', 8000);
       this.server = true;
       this.writable = s._server ? s._server.writable !== false : true;
+      Apps.set((s._server && s._server.apps) || {});
       Pin.set(s._pin);
       const locked = Pin.locked(), stored = (s._pin && s._pin.stored) || []; // when locked, a private key is missing because of the lock, not because it does not exist
       delete s._server; delete s._pin; delete s.notes; delete this.legacy.notes; // notes: PIN-gated on the server, the UI has never written them
@@ -1683,6 +1706,7 @@ const CMDS = [
   { k: ['MEMP', 'MEMPOOL', 'ONCHAIN'], d: 'Bitcoin síť (mempool, poplatky)', go: ['crypto'] },
   { k: ['PORT', 'PRT', 'PF'], d: 'Portfolio – přehled, výkonnost, alokace', go: ['portfolio', 'overview'] },
   { k: ['TX', 'TRAN'], d: 'Transakce a propojení s Ghostfoliem', go: ['portfolio', 'tx'] },
+  { k: ['DANE', 'TAX'], d: 'Daně z investic – časový test, limity, dividendy', go: ['portfolio', 'tax'] },
   { k: ['WL', 'WATCH'], d: 'Můj watchlist', go: ['portfolio', 'watch'] },
   { k: ['ALRT', 'ALERT'], d: 'Cenové alerty', go: ['portfolio', 'alerts'] },
   { k: ['NOTE', 'JRNL', 'DENIK'], d: 'Obchodní deník', go: ['portfolio', 'journal'] },
@@ -1858,6 +1882,66 @@ function addToWatchlist(x) {
   Bus.emit('watchlist');
 }
 
+/* ───────── the two parts of the app (Finance | Moje) ───────── */
+// Moje listens on its own port, which the Umbrel login does not cover. The server therefore hands out a one-time ticket (60 s) to a
+// request that came through that login and the browser carries it to Moje in the fragment of the address. The link itself leads to
+// #moje, so the middle button and "open in a new tab" work too: FinTerm opened with #moje does the same as a click.
+// The last known state is kept in localStorage and drawn before the first request, so a reload does not shift the top bar.
+const Apps = {
+  key: '', busy: false,
+  cached() { try { return JSON.parse(localStorage.getItem('finterm.apps') || 'null'); } catch { return null; } },
+  set(a) {
+    const m = a && a.moje, el = $('#appsw'), key = JSON.stringify(m || null);
+    if (key === this.key) return;
+    this.key = key;
+    try { localStorage.setItem('finterm.apps', JSON.stringify(m ? { moje: m } : {})); } catch {}
+    el.hidden = !m;
+    document.body.classList.toggle('has-moje', !!m);
+    el.innerHTML = m ? `<span class="on" aria-current="page">Finance</span><a href="#moje" class="${m.online ? '' : 'off'}" title="${m.online ? 'Přepnout do soukromé části Moje' : 'Část Moje teď neběží, FinTerm funguje dál'}">Moje</a>` : '';
+  },
+  // Always http: Umbrel serves https only on the port of FinTerm. The host comes from the browser (Tailscale IP, umbrel.local…), the
+  // server knows only its docker name; location.hostname has an IPv6 address in brackets already and never contains the port.
+  url(port) {
+    const h = location.hostname, n = Number(port);
+    return `http://${h.includes(':') && h[0] !== '[' ? `[${h}]` : h}:${Number.isInteger(n) && n > 0 && n < 65536 ? n : 8421}/`;
+  },
+  // #moje is a command, not a page: it leaves the address and the history, so Back from Moje returns to FinTerm and not to Moje again
+  fromHash() {
+    if (location.hash !== '#moje') return false;
+    history.replaceState(null, '', App.page ? '#' + App.page : location.pathname + location.search);
+    this.open();
+    return true;
+  },
+  async open({ force = false } = {}) {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      if (!force) {
+        const st = await API.get('api/status', 8000);
+        this.set(st.apps || {});
+        const m = st.apps && st.apps.moje;
+        if (!m) throw Object.assign(new Error(), { code: 'NENI' });
+        if (!m.online) {
+          toast('<b>Část Moje teď neběží.</b><br>Po aktualizaci nebo restartu se spustí do pár minut. Když ne, restartujte FinTerm v Umbrelu; data v Moje zůstanou. FinTerm funguje dál.<br><a href="#moje" data-moje-force>Přesto zkusit otevřít</a>', 'warn', { ms: 20000 });
+          return;
+        }
+      }
+      const r = await API.post('api/moje/vstup', {}, 10000);
+      if (!r || typeof r.listek !== 'string') throw new Error();
+      location.assign(this.url(r.port) + '#vstup=' + encodeURIComponent(r.listek));
+    } catch (e) { toast('<b>Moje se nepodařilo otevřít.</b><br>' + esc(this.why(e)), 'err', { ms: 15000 }); }
+    finally { this.busy = false; }
+  },
+  why(e) {
+    return {
+      ORIGIN: 'Požadavek přišel z jiné adresy, než na které FinTerm běží. Obnovte stránku a zkuste to znovu.',
+      VYPNUTO: 'FinTerm nedostal od Umbrelu tajný klíč, bez kterého do Moje nepustí. Restartujte FinTerm v Umbrelu.',
+      NENI: 'Tato instalace FinTermu část Moje nemá. Aktualizujte FinTerm v Umbrelu.',
+    }[e.code] || (e.status === 404 ? 'Server FinTermu běží ve starší verzi než tato stránka. Restartujte FinTerm v Umbrelu.'
+      : e.status ? e.message.replace(/\.?$/, '.') : 'FinTerm neodpovídá, nebo vypršelo přihlášení do Umbrelu. Obnovte stránku a zkuste to znovu.');
+  },
+};
+
 /* ───────── router ───────── */
 const App = { page: null, lastInput: Date.now() };
 const Pages = {};
@@ -1880,6 +1964,7 @@ function go(page, sub) {
   if (location.hash !== h) location.hash = h; else route();
 }
 function route() {
+  if (Apps.fromHash() && App.page) return;
   const [p0, s0] = decodeURIComponent(location.hash.slice(1)).split('/');
   const p = Pages[p0] ? p0 : 'market';
   if (App.page !== p) {
@@ -2793,11 +2878,25 @@ function downloadFile(name, content, type = 'text/plain') {
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-// CSV for spreadsheets: text starting with = + - @, a tab or CR gets a leading ' (no formula injection); numbers stay numbers
+// copying on a plain http address (no navigator.clipboard outside a secure context): a hidden textarea and execCommand,
+// called right in the click handler; false = the text has to be copied by hand
+async function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) { try { await navigator.clipboard.writeText(t); return true; } catch {} }
+  const host = $('#modal-root .modal') || document.body, act = document.activeElement, ta = document.createElement('textarea');
+  ta.value = t; ta.readOnly = true; ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+  host.appendChild(ta); ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  if (act && act.focus) act.focus({ preventScroll: true });
+  return ok;
+}
+// CSV for spreadsheets: text starting with = + - @ (also after leading spaces), a tab or CR gets a leading ' (no formula
+// injection); numbers stay numbers
 const csvCell = v => {
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
   let s = String(v ?? '');
-  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(?:[.,]\d+)?$/.test(s)) s = "'" + s;
+  if (/^\s*[=+\-@]|^[\t\r]/.test(s) && !/^[+-]?\d+(?:[.,]\d+)?$/.test(s)) s = "'" + s;
   return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 function parseCSV(txt) {
@@ -2852,10 +2951,10 @@ Pages.portfolio = {
     this.bench = Store.d.portfolio.bench || '^GSPC';
     this.mode = 'value'; this.range = 'MAX'; this.allocKey = 'holding'; this.fa = {};
     $('#page-portfolio').innerHTML = `
-      <div class="subnav"><div class="tabs" data-g="pf"><button class="tab" data-t="overview">Přehled</button><button class="tab" data-t="holdings">Pozice</button><button class="tab" data-t="tx">Transakce & zdroje</button><button class="tab" data-t="watch">Watchlist</button><button class="tab" data-t="alerts">Alerty</button><button class="tab" data-t="journal">Obchodní deník</button><button class="tab" data-t="apps">Umbrel aplikace</button></div>
+      <div class="subnav"><div class="tabs" data-g="pf"><button class="tab" data-t="overview">Přehled</button><button class="tab" data-t="holdings">Pozice</button><button class="tab" data-t="tx">Transakce & zdroje</button><button class="tab" data-t="tax">Daně</button><button class="tab" data-t="watch">Watchlist</button><button class="tab" data-t="alerts">Alerty</button><button class="tab" data-t="journal">Obchodní deník</button><button class="tab" data-t="apps">Umbrel aplikace</button></div>
         <span class="sp"></span><span class="card-s mono" id="pf-pin-st"></span><button class="btn sm" id="pf-lock" title="Okamžitě zamknout portfolio">Zamknout</button>
         <div class="row pf-ctl" style="gap:8px"><span class="card-s" id="pf-src"></span><div class="seg" id="pf-base">${['CZK', 'USD', 'EUR'].map(c => `<button data-v="${c}" class="${c === this.base ? 'active' : ''}">${c}</button>`).join('')}</div>
-          <select class="in" id="pf-bench" style="height:2.05rem;width:auto" title="Srovnávací index">${this.BENCH.map(([v, l]) => `<option value="${v}">vs ${l}</option>`).join('')}</select>
+          <select class="in" id="pf-bench" style="height:2.05rem;width:auto;padding-block:0" title="Srovnávací index">${this.BENCH.map(([v, l]) => `<option value="${v}">vs ${l}</option>`).join('')}</select>
           <button class="btn sm" id="pf-sync" title="Načíst znovu / synchronizovat s Ghostfoliem">⟳</button></div></div>
       <div data-g="pf" data-p="overview"><div id="pf-ov">
         <div id="pf-warn"></div>
@@ -2884,6 +2983,7 @@ Pages.portfolio = {
             <div class="row"><label class="btn pri">Vybrat Ghostfolio export (.json)<input type="file" id="gf-file" accept="application/json,.json" hidden></label><button class="btn" id="tx-exp">Export transakcí (CSV)</button></div>
             <div class="note" id="gf-file-st" style="margin-top:10px"></div></div></div></div>
         <div class="card mb"><div class="card-h"><span class="card-t">Transakce</span><span class="card-s" id="tx-count"></span><span class="sp"></span><input class="in" id="tx-q" placeholder="Filtrovat…" style="width:12rem;height:2.05rem"><button class="btn sm pri" data-pf="add">+ Přidat transakci</button></div><div class="card-b np" id="tx-table"></div></div></div>
+      <div data-g="pf" data-p="tax"><div id="tax-body"></div></div>
       <div data-g="pf" data-p="watch"><div class="card"><div class="card-h"><span class="card-t">Můj watchlist</span><span class="sp"></span><div><input class="in" id="wl-in" placeholder="Přidat symbol (AAPL, CEZ.PR, BTC-USD…)" style="width:18rem;height:2.05rem"></div><button class="btn sm pri" id="wl-add">Přidat</button></div><div class="card-b np" id="wl-table"></div></div></div>
       <div data-g="pf" data-p="alerts">
         <div class="card mb"><div class="card-h"><span class="card-t">Nový alert</span><span class="sp"></span><span class="card-s">vyhodnocuje server každou minutu 24/7 · push přes ntfy / Telegram / webhook (Nastavení)</span></div>
@@ -2996,6 +3096,9 @@ Pages.portfolio = {
     // apps
     $('#ap-check').onclick = () => this.checkApps();
     $('#ap-edit').onclick = () => this.editApps();
+    // taxes: the controls and rows are redrawn with every report, the handlers live on the container
+    $('#tax-body').addEventListener('click', e => this.taxClick(e));
+    $('#tax-body').addEventListener('change', e => this.taxChange(e));
     this.mounted = true;
   },
   // destroys everything that holds portfolio data; the epoch stops async work still running for the old page
@@ -3005,7 +3108,7 @@ Pages.portfolio = {
     closePickers('pf'); // an open choice of an instrument for an alert or a transaction goes with the page (lock)
     [...this.txMs].forEach(m => m.close());
     if (this.ch) { this.ch.destroy(); this.ch = null; }
-    this.an = this.acts = this.fa = this.view = this.tabs = this.editJ = this._key = null;
+    this.an = this.acts = this.fa = this.view = this.tabs = this.editJ = this._key = this.tax = null;
     $('#page-portfolio').innerHTML = '';
     this.gateMode = null;
     this.mounted = false;
@@ -3059,6 +3162,7 @@ Pages.portfolio = {
     if (t === 'alerts') { Store.refresh('alerts').then(() => { if (this.view === 'alerts') this.renderAlerts(); }); this.renderAlerts(); }
     if (t === 'journal') this.renderJournal();
     if (t === 'apps') { this.renderApps(); this.checkApps(); }
+    if (t === 'tax') this.renderTax();
   },
   onQuotes() { if (App.page === 'portfolio' && this.view === 'alerts') this.paintAlertDist(); },
   async refresh() {
@@ -3722,6 +3826,222 @@ Pages.portfolio = {
       const pl = this.jPL(j), pct = pl != null && j.entry ? ((j.exit / j.entry - 1) * 100 * (j.side === 'short' ? -1 : 1)) : null;
       return `<tr data-id="${esc(j.id)}"><td>${esc(j.date || '')}</td><td><span class="sym">${esc(j.symbol)}</span></td><td class="l"><span class="badge ${j.side === 'short' ? 'err' : 'live'}">${j.side === 'short' ? 'SHORT' : 'LONG'}</span></td><td>${F.p(j.entry)}</td><td>${isNum(j.exit) ? F.p(j.exit) : '<span class="badge warn">otevřený</span>'}</td><td>${F.n(j.qty, 4).replace(/[,.]?0+$/, '')}</td><td class="${F.cls(pl)}">${pl == null ? '' : F.chg(pl, 2) + ' ' + esc(j.currency || '')}</td><td class="${F.cls(pct)}">${pct == null ? '' : F.pct(pct)}</td><td class="l tdn">${esc(j.setup || '')}</td><td class="l amber">${'★'.repeat(+j.rating || 0)}</td><td class="l" style="white-space:normal;font-family:var(--sans);font-size:.8rem;max-width:22rem">${esc((j.notes || '').slice(0, 200))}</td><td class="nowrap"><button class="btn sm ghost" data-act="edit">✎</button><button class="btn sm ghost danger" data-act="del">✕</button></td></tr>`;
     }).join('')}</tbody></table>` : '<div class="empty">Deník je prázdný. Zapisujte vstupy, výstupy, teze a ponaučení – statistiky se počítají automaticky.</div>';
+  },
+  // ───── taxes (Daně): the server computes the report, the page shows it; the settings live in the portfolio (portfolio.tax) ─────
+  TAX_T: { t: 'limit 100 000 Kč, § 4/1/t', u: 'časový test, § 4/1/u', zj: 'limit kryptoaktiv, § 4/1/zj', zk: 'časový test kryptoaktiv, § 4/1/zk' },
+  TAX_DRUH: { D: 'Cenné papíry (příloha 2, označení D)', C: 'Kryptoaktiva (příloha 2, označení C)', F: 'Jiné ostatní příjmy (příloha 2, označení F)' },
+  taxCfg() {
+    const pf = Store.d.portfolio;
+    if (!isObj(pf.tax)) pf.tax = {};
+    for (const k of ['years', 'acts', 'symbols']) if (!isObj(pf.tax[k])) pf.tax[k] = {};
+    return pf.tax;
+  },
+  // saves the tax settings with the portfolio; false when they did not reach the server or the page was locked meanwhile
+  async taxSave() {
+    const g = this.gen;
+    Store.set('portfolio');
+    const bad = await Store.flush();
+    return g === this.gen && this.mounted && !bad;
+  },
+  async renderTax() {
+    if (!this.mounted) return;
+    const el = $('#tax-body'), g = this.gen, my = this._taxSeq = (this._taxSeq || 0) + 1;
+    if (!this.tax) el.innerHTML = '<div class="loading">Počítám daňový přehled (kurzy ČNB se stahují po celých rocích)</div>';
+    else { const st = $('#tax-st'); if (st) st.innerHTML = '<span class="loading">Počítám</span>'; }
+    let r;
+    try { r = await API.get('api/portfolio/tax' + (this.taxYear ? '?year=' + encodeURIComponent(this.taxYear) : ''), 90000); }
+    catch (e) { if (g === this.gen && my === this._taxSeq && this.mounted) el.innerHTML = `<div class="empty">Daňový přehled se nepodařilo spočítat: ${esc(e.message)}</div>`; return; }
+    if (g !== this.gen || my !== this._taxSeq || !this.mounted) return;
+    this.tax = r; this.taxYear = r.year;
+    this.paintTax();
+    if (!L().taxAck) this.taxIntro(r);
+  },
+  // the longer notice at the first opening; it comes back until it is confirmed
+  taxIntro(r) {
+    if (this._taxIntro && this._taxIntro.el.isConnected) return;
+    const text = r.disclaimer.long.replace('{datum}', F.date(Date.parse(r.verified + 'T12:00:00'))).replace('{rok}', r.year);
+    const m = this._taxIntro = modal('Daně z investic', `<p style="line-height:1.6">${esc(text)}</p><p class="note" style="margin-top:10px">${esc(r.disclaimer.short)}</p>
+      <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn pri" data-x="ok">Rozumím</button></div>`, { size: 'narrow' });
+    this.txMs.add(m); m.cleanup.push(() => this.txMs.delete(m));
+    $('[data-x="ok"]', m.body).onclick = () => { L().taxAck = 1; saveLayout(); m.close(); };
+  },
+  paintTax() {
+    const r = this.tax, R = r.rules, el = $('#tax-body');
+    const d = iso => (iso ? F.date(Date.parse(iso + 'T12:00:00')) : '—');
+    const kc = (v, dd = 2) => (isNum(v) ? F.n(v, dd) + ' Kč' : '—');
+    const qn = v => F.n(v, 8).replace(/[,.]?0+$/, '');
+    const kov = c => (c && c.length ? `<span class="badge warn">k ověření</span><span class="kov">${c.map(esc).join(' ')}</span>` : '');
+    const who = x => `<span class="sym">${esc(pfLabel(x))}</span>${x.account ? `<span class="nm">${esc(x.account)}</span>` : ''}`;
+    const res = x => (x.title && x.taxable < 1 ? `<span class="badge live">${x.taxable > 0 ? 'částečně osvobozeno' : 'osvobozeno'}</span><span class="nm">${esc(this.TAX_T[x.title])}</span>` : '<span class="badge err">zdanitelné</span>');
+    const edit = (attrs, t = 'Upravit údaje pro daně') => `<button class="btn sm ghost" ${attrs} title="${t}">✎</button>`;
+    const disc = `<p class="tax-disc">${esc(r.disclaimer.short)}</p>`;
+    const scopeL = r.scope === 'all' ? 'za všechny účty dohromady' : 'po účtech';
+    const lim = (x, name) => `<div class="kpi"><span class="k">${name}</span><span class="v ${x.over ? 'b' : 'g'}">${x.over ? 'překročen' : 'zbývá ' + F.n(x.left, 0)}</span><span class="s">prodeje ${F.n(x.used, 0)} z ${F.n(x.limit, 0)} Kč</span></div>`;
+    const dv = r.dividends, p4 = dv.p4;
+    // the uncertain items in one list: the same reason once, with the titles it concerns
+    const grouped = new Map();
+    for (const c of r.checks) { const g = grouped.get(c.text) || grouped.set(c.text, new Set()).get(c.text); if (c.symbol) g.add(c.symbol); }
+    el.innerHTML = `
+      <div class="tax-ctl">
+        <span class="lbl">Rok</span><div class="seg" data-tax="year">${r.years.map(y => `<button data-v="${y}" class="${y === r.year ? 'active' : ''}">${y}</button>`).join('')}</div>
+        <span class="lbl">Přepočet měn</span><div class="seg" data-tax="fx"><button data-v="daily" class="${r.method === 'daily' ? 'active' : ''}">Denní kurz ČNB</button><button data-v="uniform" class="${r.method === 'uniform' ? 'active' : ''}">Jednotný kurz</button></div>
+        <span class="lbl">Párování</span><select class="in" data-tax="scope" style="height:2.05rem;width:auto;padding-block:0"><option value="account" ${r.scope === 'all' ? '' : 'selected'}>FIFO po účtech</option><option value="all" ${r.scope === 'all' ? 'selected' : ''}>FIFO za všechny účty</option></select>
+        <span class="sp"></span><span class="card-s" id="tax-st">${R.predbezne ? '<span class="badge warn">pravidla předběžná</span> ' : ''}pravidla ověřena ${esc(d(r.verified))}</span>
+        <button class="btn sm" data-tax="csv">Export CSV</button><button class="btn sm" data-tax="reload" title="Přepočítat">⟳</button>
+      </div>
+      ${r.errors.length ? `<div class="card mb tax-err"><div class="card-h"><span class="card-t">Součty nejsou konečné</span><span class="badge err">${r.errors.length}</span></div><div class="card-b"><ul class="tax-list">${r.errors.map(e => `<li>${esc(e.text)}</li>`).join('')}</ul><p class="note" style="margin-top:8px">Dokud tyto chyby trvají, jsou čísla níže neúplná a nejde je brát jako výsledek.</p></div></div>` : ''}
+      <div class="grid g6 mb">
+        <div class="kpi"><span class="k">Zdanitelné příjmy (ř. 207)</span><span class="v">${F.n(r.r207, 0)}</span><span class="s">výdaje ř. 208: ${F.n(r.r208, 0)} Kč</span></div>
+        <div class="kpi"><span class="k">Základ § 10 (ř. 209)</span><span class="v ${r.r209 > 0 ? 'm' : ''}">${F.n(r.r209, 0)}</span><span class="s">orientačně daň ${F.n(r.tax15, 0)} Kč</span></div>
+        ${lim(r.limits.cp, 'Limit cenných papírů')}${lim(r.limits.krypto, 'Limit kryptoaktiv')}
+        <div class="kpi"><span class="k">Dividendy: doplatek (ř. 414)</span><span class="v">${F.n(p4.r414, 0)}</span><span class="s">hrubé ze zahraničí ${F.n(p4.r401a, 0)} Kč</span></div>
+        <div class="kpi"><span class="k">K ověření</span><span class="v ${r.checks.length ? 'm' : 'g'}">${r.checks.length}</span><span class="s">${r.final ? 'součty jsou úplné' : 'součty nejsou konečné'}</span></div>
+      </div>
+      ${grouped.size ? `<div class="card mb"><div class="card-h"><span class="card-t">Položky k ověření</span><span class="card-s">důvody jsou i u jednotlivých řádků</span></div><div class="card-b"><ul class="tax-list">${[...grouped].map(([t, s]) => `<li>${s.size ? `<b class="mono">${esc([...s].map(x => x.replace(/^(MANUAL|CG):/, '')).join(', '))}</b>: ` : ''}${esc(t)}</li>`).join('')}</ul></div></div>` : ''}
+      <div class="card mb"><div class="card-h"><span class="card-t">Prodeje ${r.year} podle druhů</span><span class="card-s">příloha č. 2</span></div><div class="card-b np">
+        <table class="t"><thead><tr><th class="l">Druh</th><th>Příjmy celkem</th><th>Osvobozeno</th><th>Zdanitelné příjmy</th><th>Výdaje</th><th>Základ</th><th>Nevyužitá ztráta</th></tr></thead><tbody>${Object.keys(r.druhy).length ? ['D', 'C', 'F'].filter(k => r.druhy[k]).map(k => { const x = r.druhy[k]; return `<tr><td class="l" style="font-family:var(--sans)">${esc(this.TAX_DRUH[k])}</td><td>${F.n(x.celkem, 2)}</td><td>${F.n(x.osvobozeno, 2)}</td><td>${F.n(x.prijem, 2)}</td><td>${F.n(x.vydaj, 2)}</td><td>${F.n(x.zaklad, 2)}</td><td class="${x.nevyuzitaZtrata ? 'dn' : ''}">${F.n(x.nevyuzitaZtrata, 2)}</td></tr>`; }).join('') : `<tr><td class="l" colspan="7" style="font-family:var(--sans)">V roce ${r.year} nejsou žádné prodeje.</td></tr>`}
+          <tr class="sec"><td colspan="7">Řádky přiznání</td></tr>
+          <tr><td class="l" style="font-family:var(--sans)">Celkem: ř. 207 příjmy, ř. 208 výdaje (u druhu nejvýše do výše příjmů), ř. 209 základ</td><td>${F.n(Object.values(r.druhy).reduce((a, x) => a + x.celkem, 0), 2)}</td><td>${F.n(Object.values(r.druhy).reduce((a, x) => a + x.osvobozeno, 0), 2)}</td><td><b>${F.n(r.r207, 2)}</b></td><td><b>${F.n(r.r208, 2)}</b></td><td><b>${F.n(r.r209, 2)}</b></td><td></td></tr></tbody></table>
+        <div style="padding:0 var(--pad) var(--pad)"><p class="note" style="margin-top:10px">Párování: <b>FIFO po dávkách ${scopeL}</b>, přepočet: <b>${r.method === 'uniform' ? 'jednotný kurz' : 'denní kurz ČNB'}</b>. Pro srovnání vážený průměr (jen u dávek, které časový test neosvobodil): základ ř. 209 by byl <b>${kc(r.avg.r209)}</b> (rozdíl ${kc(r.avg.r209 - r.r209)}). Výpočet ani přiznání průměr nepoužívají.</p>
+          <p class="note" style="margin-top:6px">Do limitu 100 000 Kč se počítají i prodeje osvobozené časovým testem – je to výklad, viz Výklady a rizika. Ztráta jednoho druhu nesnižuje zisk jiného a do dalších let se nepřenáší.${r.cap.share > 0 ? ` <span class="amber">Překročen strop 40 mil. Kč (${kc(r.cap.sum, 0)}): zdaňuje se ${F.n(r.cap.share * 100, 2)} % těchto příjmů.</span>` : ''}</p>${disc}</div></div></div>
+      <div class="card mb"><div class="card-h"><span class="card-t">Prodeje po dávkách (FIFO)</span><span class="card-s">${r.parts.length} částí · časový test ode dne nabytí do dne obchodu</span></div><div class="card-b np">
+        ${r.parts.length ? `<table class="t"><thead><tr><th class="l">Prodej</th><th class="l">Titul</th><th>Kusů</th><th>Nabyto</th><th>Osvobozeno od</th><th class="l">Výsledek</th><th>Příjem Kč</th><th>Výdaj Kč</th><th>Zisk Kč</th><th class="l">K ověření</th><th></th></tr></thead><tbody>${r.parts.map(p => `<tr><td class="l">${esc(d(p.sold))}<span class="nm">vypořádání ${p.settleEst ? '≈ ' : ''}${esc(d(p.incomeDate))}</span></td><td class="l">${who(p)}</td><td>${qn(p.qty)}</td><td>${p.acqEst ? '≈ ' : ''}${esc(d(p.acq))}${p.bought !== p.acq ? `<span class="nm">obchod ${esc(d(p.bought))}</span>` : ''}</td><td>${esc(d(p.exemptFrom))}</td><td class="l">${res(p)}</td><td>${F.n(p.income, 2)}${p.cur !== 'CZK' ? `<span class="nm">kurz ${F.n(p.kInc, 3)} ${esc(p.cur)}</span>` : ''}</td><td>${F.n(p.cost, 2)}${p.lotCur !== 'CZK' ? `<span class="nm">kurz ${F.n(p.kCost, 3)} ${esc(p.lotCur)}</span>` : ''}</td><td class="${F.cls(p.gain)}">${F.chg(p.gain, 2)}</td><td class="kv">${kov(p.checks)}</td><td>${edit(`data-tax-edit="part" data-sale="${esc(p.saleId)}" data-lot="${esc(p.lotId)}"`)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">V roce ${r.year} žádné prodeje nejsou.</div>`}
+        <div style="padding:0 var(--pad) var(--pad)"><p class="note" style="margin-top:10px">Znak ≈ označuje odhad data vypořádání (připsání na účet) z data obchodu. Rok a kurz příjmu se řídí dnem vypořádání prodeje, časový test dnem nabytí a dnem obchodu při prodeji. Přesná data z výpisu doplníte tlačítkem ✎.</p>${disc}</div></div></div>
+      <div class="card mb"><div class="card-h"><span class="card-t">Časový test – držené dávky</span><span class="card-s">stav k ${esc(d(r.today))}</span></div><div class="card-b np">
+        ${r.openBySymbol.length ? `<table class="t"><thead><tr><th class="l">Titul</th><th>Drženo ks</th><th>Už osvobozeno</th><th>Do 30 dnů</th><th>Do 90 dnů</th><th>Nejbližší osvobození</th></tr></thead><tbody>${r.openBySymbol.map(o => `<tr><td class="l">${who(o)}</td><td>${qn(o.qty)}</td><td class="${o.exempt ? 'up' : ''}">${qn(o.exempt)}</td><td>${o.d30 ? qn(o.d30) : '—'}</td><td>${o.d90 ? qn(o.d90) : '—'}</td><td>${esc(d(o.next))}</td></tr>`).join('')}
+          <tr class="sec"><td colspan="6">Jednotlivé dávky</td></tr>${r.open.map(o => `<tr><td class="l">${who(o)}${o.checks.length ? `<span class="badge warn">k ověření</span><span class="kov" style="min-width:14rem">${o.checks.map(esc).join(' ')}</span>` : ''}</td><td>${qn(o.qty)}</td><td>${o.acqEst ? '≈ ' : ''}${esc(d(o.acq))}<span class="nm">nabyto</span></td><td>${esc(d(o.exemptFrom))}<span class="nm">osvobozeno od</span></td><td>${o.exempt ? '<span class="badge live">osvobozeno</span>' : `za ${o.days} d`}</td><td>${edit(`data-tax-edit="lot" data-lot="${esc(o.id)}"`)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Žádné držené cenné papíry ani kryptoaktiva.</div>'}
+        <div style="padding:0 var(--pad) var(--pad)"><p class="note" style="margin-top:10px">Osvobozeno je až den po uplynutí 3 let od nabytí (29. 2. se posouvá na 28. 2.). Prodej se ztrátou po 3 letech je osvobozený, takže ztrátu nejde započíst proti jiným ziskům.</p>${disc}</div></div></div>
+      <div class="card mb"><div class="card-h"><span class="card-t">Dividendy a úroky ${r.year}</span><span class="card-s">příloha č. 4, samostatný základ § 16a</span></div><div class="card-b np">
+        ${dv.byCountry.length ? `<table class="t"><thead><tr><th class="l">Stát zdroje</th><th class="l">Smlouva</th><th>Max. srážka</th><th>Hrubé příjmy</th><th>Sraženo</th><th>Započitatelné</th><th>Nad smlouvu</th></tr></thead><tbody>${dv.byCountry.map(c => `<tr><td class="l" style="font-family:var(--sans)">${esc(c.name)}${c.country ? ` <span class="dim">${esc(c.country)}</span>` : ''}</td><td class="l dim">${esc(c.treatySrc || 'není v datech')}</td><td>${c.treatySrc ? F.n(c.treaty * 100, 0) + ' %' : '—'}</td><td>${F.n(c.gross, 2)}</td><td>${F.n(c.withheld, 2)}</td><td>${F.n(c.creditable, 2)}</td><td class="${c.excess > 0.005 ? 'amber' : ''}">${F.n(c.excess, 2)}</td></tr>`).join('')}</tbody></table>` : ''}
+        <div style="padding:var(--pad)">
+          <div class="rt">${[['401a', 'Úhrn hrubých příjmů ze zahraničí', p4.r401a], ['409', 'Základ zaokrouhlený na celá sta dolů', p4.r409], ['410', 'Daň 15 %', p4.r410], ['411', 'Příjmy, u nichž se uplatňuje zápočet', p4.r411], ['412', 'Daň zaplacená v zahraničí do výše smlouvy', p4.r412], ['413', 'Zápočet (nejvýše 15 % z ř. 411)', p4.r413], ['414', 'Daň k doplacení (přenáší se na ř. 74a)', p4.r414]].map(([n, l, v]) => `<div class="mini"><span class="k">ř. ${n} · ${l}</span><span class="v">${F.n(v, n === '414' ? 0 : 2)}</span></div>`).join('')}
+            <div class="mini"><span class="k">České dividendy (srážka 15 % u zdroje, do přiznání se neuvádějí)</span><span class="v">${F.n(dv.cz, 2)}</span></div>
+            <div class="mini"><span class="k">Úroky z Česka (srážka 15 % u zdroje, do přiznání se neuvádějí)</span><span class="v">${F.n(dv.interestCz, 2)}</span></div>
+            <div class="mini"><span class="k">Úroky ze zahraničí a bez zadaného státu (mimo přílohu č. 4, k ověření)</span><span class="v">${F.n(dv.interest, 2)}</span></div>
+            <div class="mini"><span class="k">Výnosy kryptoaktiv: staking, airdrop, lending (k ověření)</span><span class="v">${F.n(dv.other, 2)}</span></div></div>
+          <p class="note" style="margin-top:10px">Samostatný základ (§ 16a) je volba pro všechny zahraniční dividendy roku. Obecný základ (příloha č. 3) může být výhodnější při nízkých příjmech, protože slevy na dani snižují jen daň z obecného základu; aplikace ho nepočítá, protože nezná vaše ostatní příjmy. Srážku nad smluvní sazbu nejde započíst, žádá se ve státě zdroje. ${esc(r.treatyNote)}</p></div>
+        ${dv.rows.length ? `<table class="t"><thead><tr><th class="l">Datum</th><th class="l">Titul</th><th class="l">Stát</th><th>Hrubě</th><th>Sraženo</th><th>Hrubě Kč</th><th>Sraženo Kč</th><th>Započitatelné</th><th class="l">K ověření</th><th></th></tr></thead><tbody>${dv.rows.map(x => `<tr><td class="l">${esc(d(x.date))}<span class="nm">${x.type === 'INTEREST' ? 'úrok' : 'dividenda'}</span></td><td class="l">${who(x)}</td><td class="l">${esc(x.country || '?')}${x.countryUser ? '' : '<span class="nm">odhad</span>'}</td><td>${F.n(x.grossCur, 2)} <span class="dim">${esc(x.cur)}</span></td><td>${x.whSet ? F.n(x.whCur, 2) : '—'}</td><td>${F.n(x.gross, 2)}</td><td>${F.n(x.withheld, 2)}</td><td>${F.n(x.creditable, 2)}</td><td class="kv">${kov(x.checks)}</td><td>${edit(`data-tax-edit="div" data-div="${esc(x.id)}"`)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">V roce ${r.year} žádné dividendy ani úroky nejsou.</div>`}
+        <div style="padding:0 var(--pad) var(--pad)">${disc}</div></div></div>
+      <div class="grid g2 mb">
+        <div class="card"><div class="card-h"><span class="card-t">Přiznání a lhůty</span></div><div class="card-b">
+          <div class="mini"><span class="k">Příjmy z investic bez osvobozených a bez zdaněných srážkou</span><span class="v">${kc(r.filing.income)}</span></div>
+          ${r.filing.other > 0 ? `<div class="mini"><span class="k">Navíc výnosy kryptoaktiv, v součtu nejsou (k ověření)</span><span class="v amber">${kc(r.filing.other)}</span></div>` : ''}
+          <div class="mini"><span class="k">Limit pro povinné přiznání</span><span class="v ${r.filing.over ? 'amber' : ''}">${kc(r.filing.limit, 0)} · ${r.filing.over ? 'překročen' : 'nepřekročen'}</span></div>
+          <div class="mini"><span class="k">Zaměstnanec s prohlášením: limit ostatních příjmů</span><span class="v ${r.filing.overZam ? 'amber' : ''}">${kc(r.filing.limitZam, 0)} · ${r.filing.overZam ? 'překročen' : 'nepřekročen'}</span></div>
+          ${[['papírově', 0], ['elektronicky', 1], ['s daňovým poradcem', 2]].map(([l, i]) => `<div class="mini"><span class="k">Lhůta pro přiznání za rok ${r.year} – ${l}</span><span class="v">${esc(d(R.lhuty[i]))}</span></div>`).join('')}
+          ${R.lhutyOverene ? '' : `<p class="kov">Lhůty za rok ${r.year} jsou dopočtené podle daňového řádu (posun z víkendu a svátku), finanční správa je zatím nezveřejnila.</p>`}
+          ${r.notice.map(n => `<p class="kov">${esc(n.text)}</p>`).join('')}
+          <p class="note" style="margin-top:8px">Povinnost se posuzuje podle příjmů, ne zisku, a aplikace nezná vaše ostatní příjmy. Osvobozené příjmy a příjmy zdaněné srážkou (české dividendy a úroky) do přiznání nepatří; jednotlivý osvobozený příjem nad ${kc(R.oznameni, 0)} se oznamuje podle § 38v.</p>${disc}</div></div>
+        <div class="card"><div class="card-h"><span class="card-t">Kurzy ČNB</span><span class="card-s">${r.method === 'uniform' ? 'jednotný kurz' : 'denní kurz'}</span></div><div class="card-b">
+          ${r.fx.rates.length ? `<table class="t compact"><thead><tr><th class="l">Měna</th><th class="l">Rok</th><th>Kurz</th><th class="l">Zdroj</th></tr></thead><tbody>${r.fx.rates.map(x => (x.daily ? `<tr><td class="l">${esc(x.cur)}</td><td class="l">denní</td><td>${x.n}×</td><td class="l" style="font-family:var(--sans)">kurz ČNB ke dni příjmu nebo výdaje</td></tr>` : `<tr><td class="l">${esc(x.cur)}</td><td class="l">${x.year}</td><td>${F.n(x.k, 4)}</td><td class="l" style="font-family:var(--sans)">${esc(x.src)}${x.prelim ? ' <span class="badge warn">předběžný</span>' : x.official ? '' : ' <span class="badge warn">dopočet</span>'}</td></tr>`)).join('')}</tbody></table>` : '<p class="note">V tomto roce nebylo potřeba přepočítávat cizí měny.</p>'}
+          ${r.cnb.length ? `<div class="grp-h">Stažené kurzové lístky (celé roky)</div>${r.cnb.map(c => `<div class="mini"><span class="k">${c.year} · ${c.days} dnů, poslední ${esc(d(c.last))}</span><span class="v">${c.complete ? 'úplný' : 'průběžný, staženo ' + esc(F.dt(c.fetched))}</span></div>`).join('')}` : ''}
+          <p class="note" style="margin-top:8px">Pro celý rok platí jedna metoda (§ 38 odst. 7). Denní kurz platí i pro následující víkend a svátek; nákup z dřívějšího roku se při jednotném kurzu přepočte kurzem roku nákupu. Jednotné kurzy z pokynů GFŘ ověřeny ${esc(d(r.verified))}.</p>${disc}</div></div>
+      </div>
+      <div class="card mb"><div class="card-h"><span class="card-t">Pravidla roku ${r.year} a výklady</span><span class="card-s">ověřeno ${esc(d(r.verified))}</span></div><div class="card-b">
+        <div class="rt">${[['Limit hrubých příjmů z prodeje cenných papírů', kc(R.cpLimit, 0)], ['Limit hrubých příjmů z prodeje kryptoaktiv (bez EMT)', kc(R.kryptoLimit, 0)], ['Časový test cenných papírů a kryptoaktiv', 'přes 3 roky'], ['Kryptoaktiva osvobozena u příjmů od', R.kryptoOd ? d(R.kryptoOd) : 'celý rok'], ['Strop 40 mil. Kč platí pro', R.stropDruhy.map(x => (x === 'cp' ? 'cenné papíry' : 'kryptoaktiva')).join(' a ')], ['Hranice sazby 23 %', kc(R.prah23, 0)], ['Přiznání povinné od příjmů nad', kc(R.priznani, 0)], ['Zaměstnanec: ostatní příjmy nad', kc(R.priznaniZam, 0)], ['Oznámení osvobozeného příjmu nad', kc(R.oznameni, 0)]].map(([k, v]) => `<div class="mini"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>
+        <p class="note" style="margin-top:10px">${esc(R.stav)} Podklad: ${esc(r.basis)}.</p>
+        <div class="grp-h">Výklady a rizika, na kterých výsledek závisí</div>
+        <ul class="tax-list">${r.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="tax-disc">${esc(r.disclaimer.long.replace('{datum}', d(r.verified)).replace('{rok}', r.year))}</p></div></div>`;
+  },
+  async taxClick(e) {
+    const b = e.target.closest('[data-tax] button, button[data-tax], [data-tax-edit]');
+    if (!b || !this.tax) return;
+    if (b.dataset.taxEdit) return this.taxEdit(b.dataset);
+    const what = b.dataset.tax || b.parentElement.dataset.tax, t = this.taxCfg();
+    if (what === 'year') { this.taxYear = +b.dataset.v; return this.renderTax(); }
+    if (what === 'fx') { t.years[this.tax.year] = { fx: b.dataset.v }; if (await this.taxSave()) this.renderTax(); return; }
+    if (what === 'csv') return this.taxCsv();
+    if (what === 'reload') return this.renderTax();
+  },
+  async taxChange(e) {
+    if (e.target.dataset.tax !== 'scope') return;
+    this.taxCfg().scope = e.target.value === 'all' ? 'all' : 'account';
+    if (await this.taxSave()) this.renderTax();
+  },
+  // per title (kind, country, withholding) and per transaction (settlement, acquisition, withheld tax)
+  taxEdit(ds) {
+    const r = this.tax, t = this.taxCfg();
+    const part = ds.taxEdit === 'part' ? r.parts.find(p => p.saleId === ds.sale && p.lotId === ds.lot) : null;
+    const lot = ds.taxEdit === 'lot' ? r.open.find(o => o.id === ds.lot) : null;
+    const div = ds.taxEdit === 'div' ? r.dividends.rows.find(x => x.id === ds.div) : null;
+    const row = part || lot || div;
+    if (!row) return;
+    const sym = row.symbol, sc = t.symbols[sym] || {}, lotId = part ? part.lotId : lot ? lot.id : null, lo = lotId ? t.acts[lotId] || {} : {};
+    const so = part ? t.acts[part.saleId] || {} : {}, dvo = div ? t.acts[div.id] || {} : {};
+    const gf = [part && part.source, part && part.lotSource, lot && lot.source, div && div.source].some(s => s && s !== 'manual');
+    const dateF = (k, label, v, hint) => `<label class="f">${label}<input class="in" type="date" data-e="${k}" value="${esc(v || '')}">${hint ? `<span class="dim" style="font-weight:400">${hint}</span>` : ''}</label>`;
+    const m = modal(`Údaje pro daně: ${esc(pfLabel(row))}`, `
+      <div class="grp-h" style="margin-top:0">Titul (platí pro všechny jeho transakce)</div>
+      <div class="form" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+        <label class="f">Druh<select class="in" data-e="kind"><option value="">automaticky (teď ${esc(r.kinds[row.kind] || row.kind)})</option>${Object.entries(r.kinds).map(([k, l]) => `<option value="${esc(k)}" ${sc.kind === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="f">Stát sídla emitenta<select class="in" data-e="country"><option value="">automaticky (odhad)</option>${Object.entries(r.countries).map(([c, n]) => `<option value="${esc(c)}" ${sc.country === c ? 'selected' : ''}>${esc(n)} (${esc(c)})</option>`).join('')}</select></label>
+        <label class="f">Srážka u dividend v %<input class="in" data-e="wh" inputmode="decimal" placeholder="např. 15" value="${sc.wh != null ? esc(F.n(sc.wh * 100, 4).replace(/[,.]?0+$/, '')) : ''}"></label>
+      </div>
+      ${part ? `<div class="grp-h">Prodej ze dne ${esc(F.date(Date.parse(part.sold + 'T12:00:00')))}</div><div class="form">${dateF('ssettle', 'Datum vypořádání prodeje', so.settle, part.settleEst ? 'odhad ' + esc(part.incomeDate) : '')}</div>` : ''}
+      ${lotId ? `<div class="grp-h">Nákup (dávka) ze dne ${esc(F.date(Date.parse((part ? part.bought : lot.bought) + 'T12:00:00')))}</div><div class="form" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${dateF('lsettle', 'Datum vypořádání nákupu', lo.settle, '')}${dateF('acq', 'Ruční datum nabytí', lo.acquired, 'dědictví, korporátní akce')}<label class="f">Důvod ručního data<input class="in" data-e="why" value="${esc(lo.acquiredWhy || '')}" placeholder="např. dědictví po rodiči"></label></div>` : ''}
+      ${div ? `<div class="grp-h">${div.type === 'INTEREST' ? 'Úrok' : 'Dividenda'} ze dne ${esc(F.date(Date.parse(div.date + 'T12:00:00')))}</div><div class="form"><label class="f">Sražená daň v ${esc(div.cur)}<input class="in" data-e="wd" inputmode="decimal" value="${dvo.withheld != null ? esc(String(dvo.withheld)) : ''}" placeholder="z výpisu brokera"></label></div>` : ''}
+      <p class="note" style="margin-top:10px">Datum vypořádání (připsání na majetkový účet) najdete na výpisu brokera. Ruční datum nabytí použijte jen tam, kde se nabytí liší od nákupu; položka pak zůstane označená k ověření.${gf ? ' <span class="amber">Transakce pochází z Ghostfolia: údaje jsou navázané na její id a ztratí se, když transakci v Ghostfoliu upravíte.</span>' : ''}</p>
+      <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-e="cancel">Zrušit</button><button class="btn pri" data-e="save">Uložit</button></div>`, { size: 'narrow' });
+    this.txMs.add(m); m.cleanup.push(() => this.txMs.delete(m));
+    const b = m.body, v = k => $(`[data-e="${k}"]`, b);
+    const setAct = (id, patch) => {
+      const o = { ...(t.acts[id] || {}) };
+      for (const [k, x] of Object.entries(patch)) { if (x === '' || x == null) delete o[k]; else o[k] = x; }
+      if (Object.keys(o).length) t.acts[id] = o; else delete t.acts[id];
+    };
+    v('cancel').onclick = m.close;
+    v('save').onclick = async () => {
+      const ns = {};
+      if (v('kind').value) ns.kind = v('kind').value;
+      if (v('country').value) ns.country = v('country').value;
+      const whs = v('wh').value.trim();
+      if (whs) { const w = numIn(whs); if (!isNum(w) || w < 0 || w > 100) { toast('Srážka musí být 0 až 100 %.', 'warn'); return; } ns.wh = w / 100; }
+      if (part && v('ssettle').value && v('ssettle').value < part.sold) { toast('Vypořádání prodeje nemůže být dřív než obchod.', 'warn'); return; }
+      if (lotId && v('acq').value && !v('why').value.trim()) { toast('U ručního data nabytí uveďte důvod.', 'warn'); return; }
+      let wd = null;
+      if (div && v('wd').value.trim()) { wd = numIn(v('wd').value); if (!isNum(wd) || wd < 0) { toast('Sražená daň musí být nezáporné číslo.', 'warn'); return; } }
+      if (Object.keys(ns).length) t.symbols[sym] = ns; else delete t.symbols[sym];
+      if (part) setAct(part.saleId, { settle: v('ssettle').value });
+      if (lotId) setAct(lotId, { settle: v('lsettle').value, acquired: v('acq').value, acquiredWhy: v('acq').value ? v('why').value.trim() : '' });
+      if (div) setAct(div.id, { withheld: wd });
+      if (await this.taxSave()) { m.close(); this.renderTax(); }
+    };
+  },
+  taxCsv() {
+    const r = this.tax;
+    if (!r) return;
+    const out = [], row = a => out.push(a.map(csvCell).join(','));
+    const yes = v => (v ? 'ano' : 'ne'), res = x => (x.title && x.taxable < 1 ? `${x.taxable > 0 ? 'částečně osvobozeno' : 'osvobozeno'} (${this.TAX_T[x.title]})` : 'zdanitelné');
+    row([`FinTerm – daňový přehled za rok ${r.year}`]);
+    row([r.disclaimer.short]);
+    row([`Pravidla: stav k ${r.verified}. Přepočet měn: ${r.method === 'uniform' ? 'jednotný kurz' : 'denní kurz ČNB'}. Párování: FIFO ${r.scope === 'all' ? 'za všechny účty' : 'po účtech'}. Součty: ${r.final ? 'úplné' : 'NEJSOU KONEČNÉ'}.`]);
+    out.push('');
+    row(['Souhrn', 'Kč']);
+    [['ř. 207 zdanitelné příjmy § 10', r.r207], ['ř. 208 výdaje', r.r208], ['ř. 209 základ § 10', r.r209], ['základ při váženém průměru (jen srovnání)', r.avg.r209], ['orientační daň ze základu § 10', r.tax15],
+      ['limit cenných papírů: prodeje', r.limits.cp.used], ['limit cenných papírů: zbývá', r.limits.cp.left], ['limit kryptoaktiv: prodeje', r.limits.krypto.used], ['limit kryptoaktiv: zbývá', r.limits.krypto.left],
+      ['příloha 4 ř. 401a', r.dividends.p4.r401a], ['příloha 4 ř. 409', r.dividends.p4.r409], ['příloha 4 ř. 410', r.dividends.p4.r410], ['příloha 4 ř. 411', r.dividends.p4.r411], ['příloha 4 ř. 412', r.dividends.p4.r412], ['příloha 4 ř. 413', r.dividends.p4.r413], ['příloha 4 ř. 414', r.dividends.p4.r414],
+      ['české dividendy (srážka u zdroje)', r.dividends.cz], ['úroky z Česka (srážka u zdroje)', r.dividends.interestCz], ['úroky ze zahraničí a bez zadaného státu', r.dividends.interest],
+      ['výnosy kryptoaktiv (staking, airdrop, lending)', r.dividends.other], ['příjmy pro povinnost podat přiznání', r.filing.income]].forEach(row);
+    out.push('');
+    row(['Prodeje (FIFO po dávkách)']);
+    row(['prodej (obchod)', 'vypořádání', 'vypořádání je odhad', 'symbol', 'název', 'účet', 'druh', 'kusů', 'nabyto', 'nabyto je odhad', 'osvobozeno od', 'výsledek', 'zdaňovaný podíl', 'měna', 'kurz příjmu', 'kurz výdaje', 'příjem Kč', 'výdaj Kč', 'zisk Kč', 'k ověření']);
+    r.parts.forEach(p => row([p.sold, p.incomeDate, yes(p.settleEst), p.symbol, p.label || '', p.account || '', r.kinds[p.kind] || p.kind, p.qty, p.acq, yes(p.acqEst), p.exemptFrom, res(p), p.taxable, p.cur, p.kInc, p.kCost, p.income, p.cost, p.gain, p.checks.join(' ')]));
+    out.push('');
+    row(['Dividendy a úroky']);
+    row(['datum', 'typ', 'symbol', 'název', 'stát', 'stát je odhad', 'měna', 'hrubě v měně', 'sraženo v měně', 'kurz', 'hrubě Kč', 'sraženo Kč', 'smluvní sazba', 'započitatelné Kč', 'nad smlouvu Kč', 'k ověření']);
+    r.dividends.rows.forEach(x => row([x.date, x.type === 'INTEREST' ? 'úrok' : 'dividenda', x.symbol, x.label || '', x.country || '', yes(!x.countryUser), x.cur, x.grossCur, x.whSet ? x.whCur : '', x.k, x.gross, x.withheld, x.treaty, x.creditable, x.excess, x.checks.join(' ')]));
+    out.push('');
+    row([`Držené dávky (stav k ${r.today})`]);
+    row(['symbol', 'název', 'účet', 'druh', 'kusů', 'nabyto', 'nabyto je odhad', 'osvobozeno od', 'osvobozeno', 'dnů do osvobození', 'k ověření']);
+    r.open.forEach(o => row([o.symbol, o.label || '', o.account || '', r.kinds[o.kind] || o.kind, o.qty, o.acq, yes(o.acqEst), o.exemptFrom, yes(o.exempt), o.exempt ? 0 : o.days, o.checks.join(' ')]));
+    out.push('');
+    row(['Chyby (součty nejsou konečné)']); r.errors.forEach(e => row([e.text]));
+    out.push('');
+    row(['K ověření']); r.checks.forEach(c => row([c.symbol || '', c.text]));
+    out.push('');
+    row(['Výklady a rizika']); r.risks.forEach(x => row([x]));
+    downloadFile(`finterm-dane-${r.year}-${F.dayKey(Date.now())}.csv`, '﻿' + out.join('\r\n'), 'text/csv;charset=utf-8');
   },
   exportJournal() {
     const h = ['date', 'symbol', 'side', 'entry', 'exit', 'qty', 'fees', 'currency', 'setup', 'rating', 'notes', 'pl'];
@@ -5257,6 +5577,7 @@ async function pollStatus() {
     const st = await API.get('api/status', 8000);
     if (!Store.server) { location.reload(); return; }
     setSrc('server', true);
+    Apps.set(st.apps || {});
     $('#sb-ver').textContent = 'FinTerm ' + st.version;
     const sv = st.sources || {};
     if (sv.fred) setSrc('macro', sv.fred.status === 'ok', sv.fred.err);
@@ -5271,6 +5592,11 @@ function clock() {
 
 (async function boot() {
   buildNav();
+  // the top bar gets its final width before the first paint: the switch from the last answer, the market clocks (they need
+  // nothing from the server); otherwise the command line narrows while the page is already visible
+  Apps.set(Apps.cached());
+  Apps.fromHash(); // opened with #moje: do not wait for the rest of the page
+  renderSessionsHeader();
   await Store.load();
   const qp = new URLSearchParams(location.search);
   if (qp.has('lite')) S().lite = qp.get('lite') !== '0';
@@ -5314,6 +5640,13 @@ function clock() {
   $('#btn-full').onclick = toggleFull;
   $('#btn-settings').onclick = () => openSettings();
   $('#tape').addEventListener('click', e => { const t = e.target.closest('.ti'); if (t) showChart(resolveSym(t.dataset.k)); });
+  // a click with a modifier or the middle button opens #moje in a new tab, which then asks for its own ticket
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#moje"]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    Apps.open({ force: 'mojeForce' in a.dataset });
+  });
   document.addEventListener('click', e => { const s = e.target.closest('[data-open-set]'); if (s) { e.preventDefault(); openSettings(s.dataset.openSet); } });
   document.addEventListener('keydown', e => {
     App.lastInput = Date.now();

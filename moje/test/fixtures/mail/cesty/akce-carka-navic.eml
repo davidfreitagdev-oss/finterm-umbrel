@@ -1,0 +1,30 @@
+From: Vstupenky <info@vstupenky.example>
+To: jana@vzorova.example
+Subject: =?UTF-8?B?VmHFoWUgdnN0dXBlbmt5?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <akce-carka-navic@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+UG90dnJ6ZW7DrSBqZSB2IEhUTUwgxI3DoXN0aS4=
+--hranice-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48
+Ym9keT48c2NyaXB0IHR5cGU9ImFwcGxpY2F0aW9uL2xkK2pzb24iPnsiQGNvbnRleHQiOiJodHRw
+Oi8vc2NoZW1hLm9yZyIsIkB0eXBlIjoiRXZlbnRSZXNlcnZhdGlvbiIsInJlc2VydmF0aW9uTnVt
+YmVyIjoiRTEyMyIsInJlc2VydmF0aW9uU3RhdHVzIjoiaHR0cDovL3NjaGVtYS5vcmcvQ29uZmly
+bWVkIiwidW5kZXJOYW1lIjp7IkB0eXBlIjoiUGVyc29uIiwibmFtZSI6IkphbmEgVnpvcm92w6Ei
+fSwKInJlc2VydmF0aW9uRm9yIjp7IkB0eXBlIjoiRXZlbnQiLCJuYW1lIjoiS29uY2VydCBWem9y
+b3bDqWhvIG9yY2hlc3RydSIsCiJzdGFydERhdGUiOiIyMDI3LTA0LTEwVDE5OjMwOjAwKzAyOjAw
+IiwKImxvY2F0aW9uIjp7IkB0eXBlIjoiUGxhY2UiLCJuYW1lIjoiRMWvbSBrdWx0dXJ5IiwiYWRk
+cmVzcyI6eyJAdHlwZSI6IlBvc3RhbEFkZHJlc3MiLCJzdHJlZXRBZGRyZXNzIjoiSGxhdm7DrSA1
+IiwiYWRkcmVzc0xvY2FsaXR5IjoiVnpvcm92IiwicG9zdGFsQ29kZSI6Ijk5OTk5IiwiYWRkcmVz
+c0NvdW50cnkiOiJDWiJ9fSwKfQp9PC9zY3JpcHQ+PGgxPlBvdHZyemVuw60gcmV6ZXJ2YWNlPC9o
+MT48L2JvZHk+PC9odG1sPg==
+--hranice-alt--

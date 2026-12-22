@@ -1,6 +1,8 @@
 version: "3.7"
 
 services:
+  # Settings of the umbrelOS gateway (Umbrel login), no container is created from this.
+  # It serves a single port: 8420, the finance part.
   app_proxy:
     environment:
       APP_HOST: finterm-terminal_web_1
@@ -27,11 +29,66 @@ services:
       BITCOIN_RPC_PORT: ${APP_BITCOIN_RPC_PORT}
       BITCOIN_RPC_USER: ${APP_BITCOIN_RPC_USER}
       BITCOIN_RPC_PASS: ${APP_BITCOIN_RPC_PASS}
+      # private part "Moje" (service below); FINTERM_SEED signs the tickets that let the user in
+      MOJE_URL: http://finterm-terminal_moje_1:8421
+      FINTERM_SEED: ${APP_SEED}
     volumes:
       - ${APP_DATA_DIR}/app:/app:ro
       - ${APP_DATA_DIR}/data:/data
+    # the server writes to /data only; /tmp is a small in-memory reserve for Node.js
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8420/api/status"]
       interval: 60s
       timeout: 5s
       retries: 3
+
+  # Private part "Moje": calendar, mail, health, documents, expenses. A separate container, because the
+  # finance pages load third-party scripts: neither container can read the other one's data.
+  # No depends_on in either direction – when one part is down, the other one keeps running.
+  moje:
+    image: node:22-alpine
+    restart: on-failure
+    # the server finishes on its own within 9.5 s (writes pending data and closes the vault)
+    stop_grace_period: 20s
+    init: true
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      PORT: 8421
+      DATA_DIR: /data
+      TZ: Europe/Prague
+      NODE_ENV: production
+      # without the pass derived from this seed the server answers no /api/* request
+      FINTERM_SEED: ${APP_SEED}
+    # Published directly: not behind the Umbrel login, plain http. The pass issued by FinTerm
+    # replaces the login, the data itself is protected by the vault password.
+    ports:
+      - "8421:8421"
+    volumes:
+      # in hooks/, because umbrelOS copies that folder on every update
+      - ${APP_DATA_DIR}/hooks/moje:/app:ro
+      # created by hooks/pre-start for uid 1000 (Docker would create it as root)
+      - ${APP_DATA_DIR}/moje-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # No memory limit on purpose: deriving the key from the password takes 128 MB and parsing a large file
+    # up to 1 GB. A limit would kill the process halfway and lock the vault.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8421/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

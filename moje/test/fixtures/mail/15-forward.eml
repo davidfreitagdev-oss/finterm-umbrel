@@ -1,0 +1,30 @@
+From: Hana <hana@example.org>
+To: ja@example.com
+Subject: Fwd: Recept
+Date: Mon, 14 Dec 2026 10:00:00 +0100
+Message-ID: <o15@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=q
+
+--q
+Content-Type: text/plain; charset=utf-8
+
+Posílám dál.
+
+---------- Forwarded message ---------
+Od: Babička <babicka@example.org>
+Date: ne 13. 12. 2026 v 18:00
+Subject: Recept
+To: Hana <hana@example.org>
+
+1 kg mouky
+--q
+Content-Type: message/rfc822
+Content-Disposition: attachment; filename="puvodni.eml"
+
+From: babicka@example.org
+Subject: =?utf-8?Q?P=C5=AFvodn=C3=AD?=
+Content-Type: text/plain; charset=utf-8
+
+Vnořená zpráva.
+--q--

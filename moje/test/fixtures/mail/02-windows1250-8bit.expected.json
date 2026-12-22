@@ -1,0 +1,15 @@
+{
+  "subject": "Příloha k vyúčtování",
+  "from": {
+    "name": "Šimon Železný",
+    "address": "simon@example.net"
+  },
+  "text": "Příliš žluťoučký kůň úpěl „ďábelské ódy“ – 100 €.",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

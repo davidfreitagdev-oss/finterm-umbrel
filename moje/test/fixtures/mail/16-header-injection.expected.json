@@ -1,0 +1,26 @@
+{
+  "subject": "Re: RE[2]: Dotaz Bcc: obet@example.org",
+  "from": {
+    "name": "Zly, Odesilatel",
+    "address": "zly@example.net"
+  },
+  "text": "Odpověz mi.",
+  "attachments": [],
+  "reply": {
+    "to": "zly@example.net",
+    "subject": "Re: Dotaz Bcc: obet@example.org",
+    "inReplyTo": "<m16@example.net>",
+    "references": [
+      "<r1@example.net>",
+      "<r2@example.net>",
+      "<m16@example.net>"
+    ],
+    "noBcc": true
+  },
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

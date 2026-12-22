@@ -1,0 +1,19 @@
+{
+  "subject": "Slevy",
+  "from": {
+    "name": "Obchod",
+    "address": "news@shop.example"
+  },
+  "text": "Zákazník & sleva\n\nDobrý den,\nnabízíme letáky <https://shop.example/akce?a=1&b=2> a další.\n\nZboží | Cena\nKáva | 89 Kč\n\n- první\n- druhý bod\n[obrázek: Banner]\n\n<https://shop.example/odhlasit> 3 < 5 &neznama; –",
+  "attachments": [],
+  "notes": [
+    "hidden-text"
+  ],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown",
+    "hidden-text"
+  ]
+}

@@ -1,0 +1,6 @@
+﻿Transakční historie
+Účet: 7770000008
+
+Číslo účtu;Částka;Měna;Datum rezervace;Datum;Kód banky protistrany;Název banky protistrany 1;Banka příjemce 2;Číslo účtu protistrany;Příjemce;Adresa 1;Adresa 2;Adresa 3;Detaily transakce 1;Detaily transakce 2;Detaily transakce 3;Detaily transakce 4;Detaily transakce 5;Detaily transakce 6;KS;VS;SS;Směnný kurz;Referenční číslo;Status;Datum zamítnutí;Detail zamítnutí;Registrační číslo TPP;Název TPP;Reference příkazu TPP;Země registrace;Kód národní autority
+7770000008;-1.299,00;CZK;2026-06-04;2026-06-02;;;;;;;;;PLATBA PLATEBNÍ KARTOU;516800XXXXXX0000;IKEA PRAHA ZLICIN;;;;;;;;UC26060400001;Zaúčtováno;;;;;;;
+7770000008;-3.450,00;CZK;2026-06-15;2026-06-15;0800;;;4000000002;Ukázkové SVJ;;;;ODCHOZÍ ÚHRADA;Fond oprav;;;;;;1204;;;UC26061500002;Zaúčtováno;;;;;;;

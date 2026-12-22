@@ -1,0 +1,15 @@
+{
+  "subject": "",
+  "from": {
+    "name": "",
+    "address": "a@example.org"
+  },
+  "text": "",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

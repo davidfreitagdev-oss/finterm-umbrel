@@ -1,10 +1,15 @@
-# FinTerm – self-hosted finanční terminál pro Umbrel / Raspberry Pi 5
+# FinTerm – finanční terminál a osobní přehled pro Umbrel / Raspberry Pi 5
 
-Bloomberg-style terminál v prohlížeči: trhy, ekonomický kalendář, zprávy (Česko · USA · Svět), heatmapy a analytika, krypto & on-chain, portfolio s alerty 24/7. Běží jako aplikace v **Umbrel OS** na vlastním portu **8420**. Žádné API klíče.
+Repozitář je komunitní obchod aplikací pro **umbrelOS** s jednou aplikací, **FinTerm**. Ta má dvě části a mezi nimi přepínač **Finance | Moje** v horní liště:
 
-```
-http://umbrel.local:8420
-```
+| Část | K čemu je | Port |
+|---|---|---|
+| [**Finance**](#co-obsahuje) | trhy, ekonomický kalendář, zprávy (Česko · USA · Svět), heatmapy a analytika, krypto & on-chain, portfolio s alerty 24/7 a daně z investic; žádné API klíče | 8420 |
+| [**Moje**](#moje) | soukromý osobní přehled: kalendář, pošta, zdraví, dokumenty, výdaje, majetek a cesty; data šifrovaná vlastním heslem | 8421 |
+
+Aplikaci otevřete na `http://umbrel.local:8420`, přes Tailscale na adrese Umbrelu v Tailscale a portu 8420. Část Moje se otevírá přes Tailscale, z `umbrel.local` je ve výchozím nastavení zavřená. Na port 8421 se nechodí přímo, vede tam přepínač.
+
+**Potřebujete umbrelOS 2.0 nebo novější.** Na umbrelOS 1.x není verze 1.6.0 vyzkoušená a část Moje se tam nejspíš neotevře.
 
 ## Co obsahuje
 
@@ -16,7 +21,7 @@ http://umbrel.local:8420
 | **4 · Zprávy** | 65 RSS zdrojů: **Česko** (ČT24, iRozhlas, Seznam Zprávy, HN, E15, iDNES, Aktuálně, Kurzy.cz, Peníze.cz…), **USA** (CNBC, NYT, Fed, SEC, MarketWatch, Axios…), **Svět** (BBC, FT, Bloomberg, Al Jazeera, DW, Guardian…). Pohledy *Témata* / *Regiony* / *LIVE feed*, breaking ticker, štítky (FED, INFLACE, VÁLKA, SANKCE…), skóre důležitosti, překlad do češtiny jedním klikem |
 | **5 · Analýza** | Heatmapa akcií (S&P 500, Nasdaq 100, Dow…), krypto treemap + dominance, síla měn vč. CZK/PLN/HUF, sektory & trhy (1D–1R), korelační matice, výnosová křivka + spready, screener |
 | **6 · Krypto** | Real-time ceny (Binance WebSocket), top 100, **vlastní Bitcoin uzel** (synchronizace, peery, mempool, odhady poplatků přímo z bitcoind), Bitcoin síť z **vlastního mempoolu** na Umbrelu (jinak mempool.space), halving, sats/CZK, sentiment |
-| **7 · Portfolio** | Portfolio ve stylu **Ghostfolia**: přímá synchronizace s vaším Ghostfoliem přes API (Security Token, automaticky každých 30 min) nebo import exportu, ruční transakce. Hodnota a výkonnost v čase (TWR, ROAI, XIRR) v CZK/USD/EUR, srovnání s indexem i „stejné vklady do S&P 500“, alokace podle pozic, tříd, sektorů (vč. rozpadu ETF), zemí, měn a účtů, **X-ray** kontrola rizik (koncentrace, krypto, měnové riziko, transakce s cenou mimo trh…), dividendy, ohodnocení akcií v portfoliu férovou cenou a skóre. Dále watchlist, **cenové alerty 24/7** s push (ntfy / Telegram / webhook), obchodní deník, rozcestník Umbrel aplikací |
+| **7 · Portfolio** | Portfolio ve stylu **Ghostfolia**: přímá synchronizace s vaším Ghostfoliem přes API (Security Token, automaticky každých 30 min) nebo import exportu, ruční transakce. Hodnota a výkonnost v čase (TWR, ROAI, XIRR) v CZK/USD/EUR, srovnání s indexem i „stejné vklady do S&P 500“, alokace podle pozic, tříd, sektorů (vč. rozpadu ETF), zemí, měn a účtů, **X-ray** kontrola rizik (koncentrace, krypto, měnové riziko, transakce s cenou mimo trh…), dividendy, ohodnocení akcií v portfoliu férovou cenou a skóre. **Daně** z investic pro soukromou osobu v Česku (orientačně, viz [Daně](#daně)). Dále watchlist, **cenové alerty 24/7** s push (ntfy / Telegram / webhook), obchodní deník, rozcestník Umbrel aplikací |
 | **8 · Nástroje** | Velikost pozice, R:R & Kelly, převodník měn, pivoty & Fibonacci, složené úročení, DCA backtest, hypotéka |
 
 **Příkazová řádka** (`/` nebo začněte psát): `AAPL` (akcie → rovnou analýza a férová cena), `CEZ.PR`, `KO FA`, `CEZ DES`, `BTC GP`, `NVDA ALRT`, `CAL`, `CB`, `MACRO`, `NEWS`, `NCZ`, `HEAT`, `FX`, `CORR`, `YC`, `PORT`, `HELP`…
@@ -25,22 +30,57 @@ http://umbrel.local:8420
 
 Audit požadavků a architektura: [AUDIT.md](AUDIT.md).
 
+## Moje
+
+Soukromá osobní část. Běží v odděleném kontejneru a má vlastní data, ke kterým se finanční stránky nedostanou.
+
+- **Dnes, kalendář, úkoly** – Kalendář Google, kalendáře iCal i vlastní události, opakované úkoly, poznámky a hlídač termínů (doklady, smlouvy, záruky, prohlídky).
+- **Pošta** – čte Gmail nebo schránku přes IMAP, ukáže, kdo čeká na odpověď, a upozorní na podezřelé zprávy. E-maily nikdy neodesílá.
+- **Zdraví a zařízení** – léky, výsledky, očkování, prevence, deník, podklady k lékaři, nouzová karta a data z hodinek přes Google Health. Přehled záznamů, ne lékařské hodnocení.
+- **Dokumenty** – PDF a fotky dokladů, ručně nahrané datové zprávy, obálka pro blízké.
+- **Výdaje** – import výpisů z českých bank, kategorie, limity, hlídač zdražení, účty k úhradě. Nikdy neplatí.
+- **Majetek, cesty, domácnost** – záruky a servis, rezervace, hodnoty z Home Assistanta jen pro čtení.
+- **Volitelný AI počítač** – vlastní počítač s Ubuntu a Ollamou čte dokumenty, přepisuje hlasové poznámky a navrhuje shrnutí a odpovědi. Návod je v [moje/worker/CTIMNE.md](moje/worker/CTIMNE.md).
+
+**První otevření:** otevřete FinTerm přes **Tailscale**, přepněte na **Moje** a zvolte si heslo. Z domácí sítě (`umbrel.local`) je Moje ve výchozím nastavení zavřená. Při založení dostanete záchranný klíč; uložte si ho mimo Umbrel. **Když ztratíte heslo i záchranný klíč, data nejde obnovit**, ani ze zálohy. Po každém restartu je potřeba Moje heslem odemknout.
+
+**Port 8421 není za přihlášením Umbrelu** a jede přes obyčejné `http` (přes Tailscale je spojení šifrované). Přihlášení nahrazuje propustka, kterou prohlížeč dostane při přepnutí z FinTermu; bez ní Moje nevydá žádná data. Hlavní ochranou je heslo.
+
+- Návod krok za krokem: [moje/docs/NAVOD.md](moje/docs/NAVOD.md)
+- Bezpečnost, co aplikace chrání a co ne: [moje/docs/BEZPECNOST.md](moje/docs/BEZPECNOST.md)
+
 ## Struktura
 
 ```
 umbrel-app-store.yml           ← manifest komunitního Umbrel App Store
-finterm-terminal/              ← Umbrel aplikace (id: finterm-terminal)
+finterm-terminal/              ← jediná aplikace (id: finterm-terminal)
   umbrel-app.yml
-  docker-compose.yml           ← node:22-alpine + app_proxy (přihlášení Umbrelem)
-  hooks/pre-start              ← při aktualizaci nasadí nový kód z app/
-  data/                        ← persistentní data (state.json, archiv kalendáře)
-  app/
+  docker-compose.yml           ← služby web (Finance, 8420) a moje (Moje, 8421), obě node:22-alpine;
+                                 app_proxy = nastavení brány s přihlášením do Umbrelu
+  app/                         ← část Finance
     server.js                  ← backend, Node.js, 0 závislostí
     public/index.html          ← celý front-end v jednom souboru
     Dockerfile                 ← volitelné vlastní image
-docker-compose.standalone.yml  ← provoz bez Umbrel App Store
+  hooks/
+    pre-start                  ← před startem založí moje-data/ a při aktualizaci nasadí nový kód z app/
+    moje/                      ← část Moje (umbrelOS složku hooks/ kopíruje i při aktualizaci)
+      server.js, lib/          ← backend, Node.js, 0 závislostí
+      public/                  ← rozhraní, moduly ES bez sestavení
+  data/                        ← data části Finance (state.json, archiv kalendáře)
+  test/                        ← testy FinTermu a háčku pre-start
+moje/                          ← vývoj části Moje, na Umbrel se nekopíruje
+  docs/                        ← návod, bezpečnost, specifikace
+  test/, tools/                ← testy a pomocné skripty
+  worker/                      ← volitelný AI počítač (Python, systemd nebo Docker)
+docker-compose.standalone.yml  ← jen část Finance, bez Umbrel App Store
 configure-store.ps1            ← doplní GitHub adresu do manifestu
 ```
+
+Na Umbrelu k tomu ve složce aplikace přibude `moje-data/` se šifrovanými daty části Moje.
+
+## Aktualizace z verze 1.5.0
+
+Nejdřív v nastavení Umbrelu zkontrolujte verzi umbrelOS: máte-li 1.x, aktualizujte ji na 2.0 nebo novější. Potom klikněte u FinTermu na **Aktualizovat**. Část Moje je součástí aktualizace, nic dalšího se neinstaluje. Portfolio, alerty a nastavení zůstávají.
 
 ## Instalace na Umbrel (doporučeno – komunitní App Store)
 
@@ -50,14 +90,14 @@ configure-store.ps1            ← doplní GitHub adresu do manifestu
    .\configure-store.ps1 -User vas-github-ucet -Repo finterm-umbrel
    ```
    (případně ručně nahraďte `GITHUB_USER` a `GITHUB_REPO` v `finterm-terminal/umbrel-app.yml`)
-3. V Umbrelu: **App Store → ⋯ (vpravo nahoře) → Community App Stores** → vložte URL repozitáře → **Add**.
-4. Otevřete obchod **FinTerm** → **Install** (vyžaduje aplikaci **Bitcoin Node**). Aplikace poběží na `http://umbrel.local:8420` a je chráněná přihlášením do Umbrelu.
+3. V Umbrelu (umbrelOS 2.0 nebo novější): **App Store → ⋯ (vpravo nahoře) → Community App Stores** → vložte URL repozitáře → **Add**.
+4. Otevřete obchod **FinTerm** a u aplikace **FinTerm** klikněte na **Install** (vyžaduje aplikaci **Bitcoin Node**). Poběží na `http://umbrel.local:8420` a je chráněná přihlášením do Umbrelu. Část **Moje** se nainstaluje s ní.
 
-Aktualizace: změny pushněte na GitHub (se zvýšenou `version` v `umbrel-app.yml`) a v Umbrelu klikněte na *Update*. Data v `finterm-terminal/data` zůstávají.
+Aktualizace: změny pushněte na GitHub se zvýšenou verzí a v Umbrelu klikněte na *Update*. Verze musí být stejná na třech místech: `version` v `finterm-terminal/umbrel-app.yml`, `VERSION` v `finterm-terminal/app/server.js` a `version` v `finterm-terminal/hooks/moje/package.json`. Data v `data/` a `moje-data/` zůstávají. **Odinstalováním aplikace se smažou data obou částí**, tedy i osobní data; předtím si stáhněte zálohu.
 
-> umbrelOS při aktualizaci kopíruje jen `umbrel-app.yml`, `docker-compose.yml`, `exports.sh`, `*.template` a `hooks/`, ne složku `app/`. Kód proto při každém startu dorovná `hooks/pre-start` z kopie obchodu, ale jen pokud verze v obchodě odpovídá nainstalované verzi. Běžný restart tedy nikdy nenasadí aktualizaci, kterou jste ještě nepotvrdili.
+> umbrelOS při aktualizaci kopíruje jen `umbrel-app.yml`, `docker-compose.yml`, `exports.sh`, `*.template` a `hooks/`, ne složku `app/`. Část Moje má proto kód v `hooks/moje`. Složku `app/` při každém startu dorovná `hooks/pre-start` z kopie obchodu, ale jen pokud verze v obchodě odpovídá nainstalované verzi. Běžný restart tedy nikdy nenasadí aktualizaci, kterou jste ještě nepotvrdili.
 
-> Umbrel při instalaci zkopíruje složku aplikace do `~/umbrel/app-data/finterm-terminal/` a kód z `app/` připojí read-only do oficiálního image `node:22-alpine` (multi-arch, arm64 pro RPi 5). Není potřeba buildovat vlastní Docker image.
+> Umbrel při instalaci zkopíruje složku aplikace do `~/umbrel/app-data/` a kód připojí read-only do oficiálního image `node:22-alpine` (multi-arch, arm64 pro RPi 5). Není potřeba buildovat vlastní Docker image.
 
 ## Alternativa: přes SSH bez App Store (Umbrel nebo jakýkoli Pi s Dockerem)
 
@@ -67,7 +107,7 @@ git clone https://github.com/vas-github-ucet/finterm-umbrel.git ~/finterm && cd 
 docker compose -f docker-compose.standalone.yml up -d
 ```
 
-Aplikace pak není za přihlášením Umbrelu – odkomentujte `BASIC_AUTH` v `docker-compose.standalone.yml`.
+Spustí se jen část Finance. Aplikace pak není za přihlášením Umbrelu – odkomentujte `BASIC_AUTH` v `docker-compose.standalone.yml`.
 
 ## Lokální spuštění (vývoj, Windows/macOS/Linux)
 
@@ -119,6 +159,8 @@ Notifikace alertu uvádí i název instrumentu a burzu. Když změníte server n
 |---|---|---|
 | `PORT` | `8420` | port serveru |
 | `DATA_DIR` | `finterm-terminal/data` | kam se ukládá `state.json` a archiv kalendáře |
+| `MOJE_URL` | – | vnitřní adresa části Moje; na Umbrelu ji nastavuje `docker-compose.yml`, bez ní se přepínač neukáže |
+| `FINTERM_SEED` | – | tajný základ, ze kterého obě části odvozují klíče pro vstup do Moje; na Umbrelu ho dodá systém (`APP_SEED`) |
 | `BASIC_AUTH` | – | `uzivatel:heslo` – HTTP Basic auth (jen mimo Umbrel) |
 | `MEMPOOL_URL` | `https://mempool.space` | výchozí mempool API (lze změnit i v Nastavení) |
 | `ALLOW_PRIVATE_FEEDS` | – | `1` povolí vlastní RSS z lokální sítě (jinak blokováno kvůli SSRF) |
@@ -153,8 +195,23 @@ Stránka **Portfolio** (klávesa `7`) se otevře jen po zadání PINu (4–8 č�
 
 **Zapomenutý PIN:** smažte soubor `~/umbrel/app-data/finterm-terminal/data/pin.json` a restartujte FinTerm. Data portfolia zůstanou zachována a při příštím otevření stránky nastavíte nový PIN. Poškozený `pin.json` portfolio nechá zamčené a řeší se stejně.
 
-**Data na disku nejsou šifrovaná.** PIN chrání přístup přes aplikaci, ne soubory: kdo má přístup k Umbrelu (SSH, záloha `app-data`), přečte `state.json` i bez PINu.
+**Data části Finance na disku nejsou šifrovaná.** PIN chrání přístup přes aplikaci, ne soubory: kdo má přístup k Umbrelu (SSH, záloha `app-data`), přečte `state.json` i bez PINu.
+
+## Daně
+
+**Portfolio → Daně** je orientační přehled daně z investic pro soukromou osobu v Česku. Počítá z transakcí v portfoliu, pravidla má pro roky 2025, 2026 a 2027 (rok 2027 předběžně). **Není to daňové poradenství ani podklad pro finanční úřad**, výsledek zkontrolujte podle výpisů od brokera a nejasnosti proberte s daňovým poradcem.
+
+- Páruje nákupy a prodeje metodou FIFO (po účtech, nebo za všechny účty dohromady) a pro srovnání ukáže vážený průměr.
+- Časový test po jednotlivých nákupech: co už je osvobozené a co se osvobodí do 30 a 90 dnů. Zbývající limity 100 000 Kč pro cenné papíry a kryptoaktiva.
+- Dividendy podle států se zápočtem zahraniční daně, denní nebo jednotné kurzy ČNB, limity a lhůty pro přiznání, export CSV.
+- Nejisté položky označí „k ověření“ a vypíše výklady, na kterých výsledek závisí. Ostatní příjmy, obchodní majetek ani společné jmění manželů nezná.
+
+## Propojení Finance a Moje
+
+Přepínač **Finance | Moje** je na Umbrelu v horní liště vždy; když část Moje neběží, je zašedlý a zbytek FinTermu funguje dál. Ranní přehled v Moje může ukázat denní pohyb portfolia. Nic se kvůli tomu nenastavuje a Finance předává jen změnu v procentech, nikdy hodnotu, pozice ani transakce.
 
 ## Záloha
 
-Nastavení → **Data & systém** → Export JSON. Na serveru: `finterm-terminal/data/state.json` (+ automatická záloha `state.json.bak` každých 12 h).
+**Finance:** Nastavení → **Data & systém** → Export JSON. Na serveru: `finterm-terminal/data/state.json` (+ automatická záloha `state.json.bak` každých 12 h).
+
+**Moje** má vlastní šifrovanou zálohu, export z Finance ji neobsahuje. Postup je v [návodu](moje/docs/NAVOD.md#10-zálohy-a-obnova).

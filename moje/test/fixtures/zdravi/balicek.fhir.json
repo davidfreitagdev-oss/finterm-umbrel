@@ -1,0 +1,10 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    { "resource": { "resourceType": "Encounter", "id": "enc-1", "status": "finished", "period": { "start": "2026-06-20T08:30:00+02:00" }, "serviceProvider": { "display": "Poliklinika Ukázka" }, "serviceType": { "text": "Interní ambulance" } } },
+    { "resource": { "resourceType": "Immunization", "id": "imm-1", "status": "completed", "occurrenceDateTime": "2025-04-10", "vaccineCode": { "text": "Encepur pro dospělé" }, "lotNumber": "TEST123", "protocolApplied": [{ "doseNumberPositiveInt": 1, "targetDisease": [{ "text": "Klíšťová encefalitida" }] }] } },
+    { "resource": { "resourceType": "Observation", "id": "obs-1", "status": "final", "effectiveDateTime": "2026-06-20T08:00:00+02:00", "code": { "text": "Glukóza" }, "valueQuantity": { "value": 5.4, "unit": "mmol/L" }, "referenceRange": [{ "low": { "value": 3.9 }, "high": { "value": 5.6 } }] } },
+    { "resource": { "resourceType": "Patient", "id": "pat-1" } }
+  ]
+}

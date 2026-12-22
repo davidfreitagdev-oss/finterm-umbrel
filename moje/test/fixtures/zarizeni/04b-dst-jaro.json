@@ -1,0 +1,32 @@
+{
+ "timestamp": "2026-03-30T08:00:00.123+02:00",
+ "app_version": "1.9.36",
+ "timezone": "Europe/Prague",
+ "steps": [
+  {
+   "count": 5000,
+   "start_time": "2026-03-29T00:00:00+01:00",
+   "end_time": "2026-03-30T00:00:00+02:00"
+  }
+ ],
+ "sleep": [
+  {
+   "session_end_time": "2026-03-29T07:00:00+02:00",
+   "duration_seconds": 25200,
+   "stages": [],
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000031",
+    "last_modified_time": "2026-03-29T07:10:00+02:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 7200,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ]
+}

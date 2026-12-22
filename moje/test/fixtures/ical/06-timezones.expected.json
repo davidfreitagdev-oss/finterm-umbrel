@@ -1,0 +1,45 @@
+{
+ "from": "2026-07-01T00:00:00Z",
+ "to": "2027-01-01T00:00:00Z",
+ "warnings": [
+  "neznámé pásmo Neexistuje"
+ ],
+ "events": [
+  {
+   "summary": "Outlook",
+   "start": "2026-07-15T07:00:00Z",
+   "end": "2026-07-15T08:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Vlastní pásmo léto",
+   "start": "2026-07-16T07:00:00Z",
+   "end": "2026-07-16T08:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Vlastní pásmo zima",
+   "start": "2026-12-16T08:00:00Z",
+   "end": "2026-12-16T09:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Prefix",
+   "start": "2026-07-17T13:00:00Z",
+   "end": "2026-07-17T13:45:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Plovoucí",
+   "start": "2026-07-18T07:00:00Z",
+   "end": "2026-07-18T08:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Neznámé pásmo",
+   "start": "2026-07-19T07:00:00Z",
+   "end": "2026-07-19T08:00:00Z",
+   "allDay": false
+  }
+ ]
+}

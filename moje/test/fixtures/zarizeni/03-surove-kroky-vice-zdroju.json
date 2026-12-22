@@ -1,0 +1,79 @@
+{
+ "timestamp": "2026-12-15T21:00:00.5+01:00",
+ "app_version": "1.9.36",
+ "timezone": "Europe/Prague",
+ "steps": [
+  {
+   "count": 1000,
+   "start_time": "2026-12-14T23:30:00+01:00",
+   "end_time": "2026-12-15T00:30:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000026",
+    "last_modified_time": "2026-12-15T00:40:00+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "count": 4000,
+   "start_time": "2026-12-15T08:00:00+01:00",
+   "end_time": "2026-12-15T09:00:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000027",
+    "last_modified_time": "2026-12-15T09:10:00+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "count": 3500,
+   "start_time": "2026-12-15T08:05:00+01:00",
+   "end_time": "2026-12-15T09:05:00+01:00",
+   "metadata": {
+    "data_origin": "com.sec.android.app.shealth",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000028",
+    "last_modified_time": "2026-12-15T09:10:00+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Samsung",
+     "model": "SM-L330",
+     "type": 1
+    }
+   }
+  },
+  {
+   "count": 200,
+   "start_time": "2026-12-15T12:00:00+01:00",
+   "end_time": "2026-12-15T12:15:00+01:00",
+   "metadata": {
+    "data_origin": "com.sec.android.app.shealth",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000029",
+    "last_modified_time": "2026-12-15T12:20:00+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Samsung",
+     "model": "SM-L330",
+     "type": 1
+    }
+   }
+  }
+ ]
+}

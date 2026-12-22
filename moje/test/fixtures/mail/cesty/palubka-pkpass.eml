@@ -1,0 +1,50 @@
+From: Vzorove aerolinky <rezervace@aerolinky.example>
+To: jana@vzorova.example
+Subject: =?UTF-8?B?UGFsdWJuw60gdnN0dXBlbmth?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <palubka-pkpass@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="hranice-mix"
+
+--hranice-mix
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+UG90dnJ6ZW7DrSBqZSB2IEhUTUwgxI3DoXN0aS4=
+--hranice-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48
+Ym9keT5Wc3R1cGVua2EgamUgdiBwxZnDrWxvemUuPGgxPlBvdHZyemVuw60gcmV6ZXJ2YWNlPC9o
+MT48L2JvZHk+PC9odG1sPg==
+--hranice-alt--
+--hranice-mix
+Content-Type: application/vnd.apple.pkpass; name="palubka.pkpass"
+Content-Disposition: attachment; filename="palubka.pkpass"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAgIAAAAAAACczGlWQIAAHgEAAAJAAAAcGFzcy5qc29ubVTLUtswFP0Vz91WATm8vTMl
+MEAKachkKB0WN/GN0USWPJKcIcnkS7rqsot+Bf2wjuQ4hCFe2efq3MfRuV7CRJsC3ZCMFVpBEjMo
+0drBvKTrjJQTE0EGkgDu0SsWpaS92UIbmgIDR1h8ODZ8uu93bjnnHBhYMgLlXVWMQiwGBtrkqMQC
+ndDqDgvylIU2evb2J0IyWgo1nQODjOzYiNKFnqCHshqpt7/RzLqqJDVFYDBCM9YZWUh+LtdT+KO3
+5zV+GZDvfWBQkLWY+1rfYt/g/TDdv0nv0mj9dDx42I56/avu9cPjMOJxzCN+fPCD87OU87gdxWGg
+daKOGutMqBwSEFa3Tk+PzloxrJ4ZjDQaH+mhtZAswRlUVjivZuht8P6dCgMMXggzMpeCZFYPMqU5
+JJCjI2AgcUQSErhKBx1gMENZ+TznJ6FYaUSBZv6JrI3Ihdqi9wy+4Ba/17+CFWuOZ2SdUOFGtjhd
+YXEUkIbVvX4IZbF6FVLsKmwJ3VaKh0462OKfpbB6XjEwJGmGyl34GRNo8/ZJix+0+OGAHyUHPOH8
+C4+TtYEKVE6Mg5YojBSKvurM0x6HwGAiRf7iNkgUx3yDNraLY+7tVKJxlfGql9o0FC/E5+Dal0G1
+qF8t5urfr9qSjU4fs3hhdoXXed6VrC8G5UVTcIcEx0l8tC1Bw0mNETOUOxinyWHN4DVjM05Xj0M7
+A1HQk1ae16mMLmm/ZzCvvMHGWk2E3xO/js2e1tsA9Y+AVE6mnmQJuZhRs7Y3qLynJlgIOf+4yr9h
+xYIZanP4t03y2gWr/1BLAwQUAAAICAAAAAAA2QlnPAcAAAAFAAAACAAAAGljb24ucG5ny8zOz0sE
+AFBLAwQUAAAICAAAAAAAl0czDF0AAABuAAAADQAAAG1hbmlmZXN0Lmpzb24FwcENwzAIAMBdeFcR
+NpiQbIPBRO3DieRn1d1794XH1to+655wglIlKiKFpHlaLY4eVJ1xN0nU1BiMeMAL3n7P7ZkXnCDS
+FZul7pGpI6hx79GzcNWi7DGsV+MDfn9QSwMEFAAACAgAAAAAALkYaN4TAAAAEQAAAAkAAABzaWdu
+YXR1cmULjvQLcQ3xdPZ2VPB19HYNcQQAUEsBAhQAFAAACAgAAAAAAAJzMaVZAgAAeAQAAAkAAAAA
+AAAAAAAAAAAAAAAAAHBhc3MuanNvblBLAQIUABQAAAgIAAAAAADZCWc8BwAAAAUAAAAIAAAAAAAA
+AAAAAAAAAIACAABpY29uLnBuZ1BLAQIUABQAAAgIAAAAAACXRzMMXQAAAG4AAAANAAAAAAAAAAAA
+AAAAAK0CAABtYW5pZmVzdC5qc29uUEsBAhQAFAAACAgAAAAAALkYaN4TAAAAEQAAAAkAAAAAAAAA
+AAAAAAAANQMAAHNpZ25hdHVyZVBLBQYAAAAABAAEAN8AAABvAwAAAAA=
+--hranice-mix--

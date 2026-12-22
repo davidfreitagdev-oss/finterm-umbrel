@@ -1,0 +1,21 @@
+{
+  "subject": "Rozbitá zpráva",
+  "from": {
+    "name": "Kdosi",
+    "address": "kdosi@example.net"
+  },
+  "text": "První část a druhá\n\n--b-ne-toto\nBez ukon=C4",
+  "attachments": [],
+  "notes": [
+    "unterminated",
+    "charset:x-neznama",
+    "charset-guess:utf-8"
+  ],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ],
+  "comment": "jen LF; neuzavřený boundary; base64 ze dvou slepených úseků a s cizími znaky; druhé Content-Type se ignoruje; řádek „--b-ne-toto“ není oddělovač, patří do textu"
+}

@@ -1,0 +1,16 @@
+{
+  "subject": "AW: „Angebot“",
+  "from": {
+    "name": "Jörg Müller",
+    "address": "joerg@example.org"
+  },
+  "visible": "Guten Tag,\ndas „Angebot“ über 250 € – gültig bis Freitag…\n\nMit freundlichen Grüßen\nJörg Müller",
+  "mode": "top",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

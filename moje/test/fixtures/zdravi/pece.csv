@@ -1,0 +1,14 @@
+Přehled vykázané péče (vymyšlená ukázka pro testy);;;;;;;;
+Pojištěnec;Jan Příklad;;;;;;;
+Číslo pojištěnce;0000000000;;;;;;;
+Datum;IČP;Poskytovatel;Odbornost;Kód výkonu;Název výkonu;Počet;Body;Druh péče
+03.11.2026;12345678;Ordinace Příklad s.r.o.;001 Všeobecné praktické lékařství;01022;Komplexní vyšetření a preventivní prohlídka;1;850;Ambulantní péče
+03.11.2026;12345678;Ordinace Příklad s.r.o.;001 Všeobecné praktické lékařství;09127;EKG;1;120;Ambulantní péče
+03.11.2026;12345678;Ordinace Příklad s.r.o.;001 Všeobecné praktické lékařství;81471;Cholesterol;1;30;Ambulantní péče
+15.09.2026;87654321;Zubní ordinace Ukázka;014 Stomatologie;00901;Preventivní prohlídka;1;600;Stomatologie
+15.09.2026;87654321;Zubní ordinace Ukázka;014 Stomatologie;00930;Ošetření zubního kazu;2;1200;Stomatologie
+20.06.2026;11223344;Laboratoř Vymyšlená;801 Klinická biochemie;81439;Glukóza;1;25;Laboratoř
+01.06.2026;12345678;Ordinace Příklad s.r.o.;001;;Kapitační platba;1;0;Kapitace
+10.05.2026;11223344;Laboratoř Vymyšlená;801;81471;Cholesterol;1;30;Laboratoř
+10.05.2026;11223344;Laboratoř Vymyšlená;801;81471;Cholesterol – oprava;-1;-30;Laboratoř
+02.02.2025;55667788;Gynekologie Ukázková;603 Gynekologie;63050;Preventivní gynekologická prohlídka;1;700;Ambulantní péče

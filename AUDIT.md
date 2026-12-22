@@ -41,7 +41,7 @@
 6. **ForexFactory nepokrývá CZK.** → Termíny bankovní rady ČNB jsou v aplikaci, repo sazba ČNB se stahuje přímo z cnb.cz, CZ inflace (HICP) a nezaměstnanost z FRED/Eurostatu, TradingView kalendář s filtrem `cz`.
 7. **Sazby FED/ČNB/ECB nejsou „kotace“** – je potřeba zdroj: FRED (`DFEDTARU/DFEDTARL`, `ECBDFR`), ČNB (`vyvoj_repo_historie.txt`).
 8. **Výkon RPi 5:** Pi jen servíruje data; renderování dělá prohlížeč klienta. Pokud běží kiosk přímo na Pi, je nutný lazy-loading widgetů, pozastavení pollingu na skrytých stránkách, žádné těžké efekty → „Lite mode“.
-9. **Bezpečnost:** Umbrel `app_proxy` vynucuje přihlášení do Umbrelu. Proxy pro vlastní RSS má ochranu proti SSRF (blokuje privátní IP), limity velikosti, timeouty.
+9. **Bezpečnost:** Přihlášení do Umbrelu vynucuje brána, která je součástí umbrelOS a běží na hostiteli (služba `app_proxy` v `docker-compose.yml` je jen její nastavení, kontejner z ní nevzniká). Proxy pro vlastní RSS má ochranu proti SSRF (blokuje privátní IP), limity velikosti, timeouty.
 10. **Odolnost:** cache se „stale-on-error“ (při výpadku zdroje se zobrazí poslední platná data s příznakem), deduplikace souběžných požadavků, rate-limit friendly batchování (Yahoo až 50 symbolů/požadavek).
 
 ## 3. Ověřené datové zdroje (otestováno 18. 10. 2026, vše bez API klíče)
@@ -70,7 +70,7 @@
 │  └─ fetch /api/*  ───────────────┐                           │
 └──────────────────────────────────┼───────────────────────────┘
                                    ▼
-┌──────── Umbrel app_proxy (auth) :8420 ────────┐
+┌──────── brána umbrelOS (přihlášení) :8420 ────┐
 │  finterm-terminal_web_1  (node:22-alpine)      │
 │  server.js – 0 závislostí                       │
 │   ├─ /api/quotes  chart  spark  search (Yahoo)  │

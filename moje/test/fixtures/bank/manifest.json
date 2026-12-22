@@ -1,0 +1,194 @@
+{
+ "poznamka": "Vsechna data jsou smyslena. Castky v .ocekavano.json jsou cela cisla v setinach meny. Pole vynechano je pocet vynechanych radku.",
+ "soubory": [
+  {
+   "soubor": "fio-vypis.csv",
+   "banka": "Fio",
+   "format": "CSV výpis",
+   "kodovani": "UTF-8 BOM",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno",
+   "zkousi": "blok před hlavičkou, dvakrát sloupec Poznámka, uvozovky a středník v poli, cizí měna, bankomat, vratka"
+  },
+  {
+   "soubor": "fio-pohyby-a.csv",
+   "banka": "Fio",
+   "format": "CSV pohyby",
+   "kodovani": "UTF-8 BOM",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno",
+   "zkousi": "bez ID, částky bez koncových nul, tři stejné jízdenky v jednom dni"
+  },
+  {
+   "soubor": "fio-pohyby-b.csv",
+   "banka": "Fio",
+   "format": "CSV pohyby",
+   "kodovani": "UTF-8 BOM",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno",
+   "zkousi": "překryv s fio-pohyby-a.csv: po sloučení smí přibýt jen SHELL"
+  },
+  {
+   "soubor": "csas-george.csv",
+   "banka": "Česká spořitelna",
+   "format": "CSV George",
+   "kodovani": "UTF-16LE BOM",
+   "oddelovac": ",",
+   "rozvrzeni": "ověřeno (10 sloupců), pole si volí klient",
+   "zkousi": "UTF-16, tisíce oddělené pevnou mezerou, čárka v názvu, bez typu pohybu i bez ID"
+  },
+  {
+   "soubor": "kb-plus.csv",
+   "banka": "Komerční banka",
+   "format": "CSV KB+",
+   "kodovani": "windows-1250",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno",
+   "zkousi": "metadata nad hlavičkou, hlavička bez diakritiky, nulové symboly, cizoměnový řádek plus Vyrovnávací úhrada (počítat jen jednou)"
+  },
+  {
+   "soubor": "rb-pohyby.csv",
+   "banka": "Raiffeisenbank",
+   "format": "CSV pohyby",
+   "kodovani": "UTF-8 BOM",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno",
+   "zkousi": "datum s časem, středníky v uvozovkách, maska karty ve sloupci protiúčtu, poplatek ve vlastním sloupci"
+  },
+  {
+   "soubor": "airbank-strednik.csv",
+   "banka": "Air Bank",
+   "format": "CSV historie",
+   "rozvrzeni": "názvy klíčových sloupců ověřeny, úplný seznam a pořadí jsou předpoklad",
+   "kodovani": "windows-1250",
+   "oddelovac": ";",
+   "zkousi": "dd/mm/rrrr, poplatek ve sloupci, nezaúčtovaný řádek se vynechá, v souboru chybí číslo vlastního účtu"
+  },
+  {
+   "soubor": "airbank-carka.csv",
+   "banka": "Air Bank",
+   "format": "CSV historie",
+   "rozvrzeni": "názvy klíčových sloupců ověřeny, úplný seznam a pořadí jsou předpoklad",
+   "kodovani": "UTF-8",
+   "oddelovac": ",",
+   "zkousi": "stejná data při jiném nastavení exportu, musí dát totožný výsledek"
+  },
+  {
+   "soubor": "mbank.csv",
+   "banka": "mBank",
+   "format": "CSV výpis operací",
+   "kodovani": "windows-1250",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřen začátek hlavičky \"#Datum operace\", datum RRRR-MM-DD, sedm polí v řádku a částka s \" CZK\"; ostatní názvy sloupců a texty popisu jsou předpoklad",
+   "zkousi": "měna v buňce s částkou, datum nákupu v popisu, řádky delší než hlavička"
+  },
+  {
+   "soubor": "unicredit.csv",
+   "banka": "UniCredit Bank",
+   "format": "CSV historie plateb",
+   "kodovani": "UTF-8 (BOM je předpoklad)",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřeno 32 sloupců, hlavička na 4. řádku; text prvních tří řádků je předpoklad",
+   "zkousi": "tečka jako oddělovač tisíců, ISO datum, obchodník v posledním neprázdném detailu"
+  },
+  {
+   "soubor": "partners.csv",
+   "banka": "Partners Banka",
+   "format": "CSV z mobilní aplikace",
+   "kodovani": "UTF-8 BOM",
+   "oddelovac": ";",
+   "rozvrzeni": "ověřené názvy sloupců, pořadí je předpoklad",
+   "zkousi": "částka bez znaménka se sloupcem Směr, datum \"1. 6. 2026\", nezúčtovaný řádek"
+  },
+  {
+   "soubor": "revolut-en.csv",
+   "banka": "Revolut",
+   "oddelovac": ",",
+   "format": "CSV výpis",
+   "kodovani": "UTF-8",
+   "rozvrzeni": "ověřeno; název typu CARD_REFUND je předpoklad",
+   "zkousi": "poplatek mimo částku, stav REVERTED, dobití a směna nejsou útrata"
+  },
+  {
+   "soubor": "revolut-cz.csv",
+   "banka": "Revolut",
+   "oddelovac": ",",
+   "format": "CSV výpis česky",
+   "kodovani": "UTF-8",
+   "rozvrzeni": "ověřeno; název typu vratky je předpoklad",
+   "zkousi": "česká hlavička se sloupcem State anglicky"
+  },
+  {
+   "soubor": "revolut.xlsx",
+   "banka": "Revolut",
+   "oddelovac": null,
+   "format": "XLSX",
+   "kodovani": "ZIP + XML",
+   "rozvrzeni": "předpoklad: stejné sloupce jako CSV",
+   "zkousi": "čtení XLSX jen přes node:zlib, sériová data, sdílené řetězce"
+  },
+  {
+   "soubor": "wise.csv",
+   "banka": "Wise",
+   "format": "CSV výpis zůstatku",
+   "kodovani": "UTF-8",
+   "oddelovac": ",",
+   "rozvrzeni": "ověřené názvy 19 sloupců a datum DD-MM-RRRR, texty Description jsou předpoklad",
+   "zkousi": "účet v EUR, směna mezi vlastními zůstatky, den první"
+  },
+  {
+   "soubor": "abo-edicni.gpc",
+   "banka": "Raiffeisenbank, Fio a další",
+   "format": "ABO/GPC, ediční čísla účtů",
+   "kodovani": "windows-1250",
+   "oddelovac": null,
+   "rozvrzeni": "ověřeno",
+   "zkousi": "věty 074, 075, 078, 079, storno kód 4 = storno debetu (plus)"
+  },
+  {
+   "soubor": "abo-airbank.gpc",
+   "banka": "Air Bank",
+   "format": "ABO/GPC, odchylky Air Bank",
+   "kodovani": "windows-1250 (předpoklad, dokument kódování výpisu neuvádí)",
+   "oddelovac": null,
+   "rozvrzeni": "ověřeno",
+   "zkousi": "pole KS v pořadí KSYM+BANKA+00, storno kód 4 = storno kreditu (minus), IBAN a BIC ve větě 078"
+  },
+  {
+   "soubor": "abo-kb-vnitrni.gpc",
+   "banka": "Komerční banka",
+   "format": "KM/GPC, vnitřní čísla účtů",
+   "kodovani": "windows-1250",
+   "oddelovac": null,
+   "rozvrzeni": "ověřeno",
+   "zkousi": "permutovaná čísla účtů, více vět 074 v souboru, část IBAN ve výplni, valuta 000000"
+  },
+  {
+   "soubor": "camt053-cba.xml",
+   "banka": "ČSOB, KB, Air Bank, Fio (standard ČBA)",
+   "format": "camt.053.001.02",
+   "kodovani": "UTF-8",
+   "oddelovac": null,
+   "rozvrzeni": "ověřeno",
+   "zkousi": "symboly ve Strd i v EndToEndId, karta s cizí měnou, bankomat v Prtry, storno, záporný konečný zůstatek, nezaúčtovaná položka, entity"
+  },
+  {
+   "soubor": "moneta.xml",
+   "banka": "MONETA",
+   "format": "XML výpis",
+   "kodovani": "UTF-8",
+   "oddelovac": null,
+   "rozvrzeni": "ověřeno proti parseru storgall/finance-tracker, ne proti dokumentu banky",
+   "zkousi": "data v atributech, obchodník v poli protiúčtu"
+  },
+  {
+   "soubor": "csob-bb.txt",
+   "banka": "ČSOB",
+   "format": "BB TXT (služba CEB)",
+   "kodovani": "windows-1250",
+   "oddelovac": "|",
+   "rozvrzeni": "ověřeno; umístění obchodníka u karty je předpoklad",
+   "zkousi": "řádky HLAVA, UC_POLOZKA, NEUC_POLOZKA"
+  }
+ ]
+}

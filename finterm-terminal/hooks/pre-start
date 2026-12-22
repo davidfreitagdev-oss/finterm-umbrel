@@ -5,7 +5,7 @@ set -euo pipefail
 # hooks/ when an app is updated – FinTerm's code in app/ is copied on the first install
 # only. Bring app/ in line with the app store checkout before every start, but only when
 # that checkout is the installed version: a plain restart must never deploy code from an
-# update the user hasn't confirmed yet.
+# update the user hasn't confirmed yet. (The private part, hooks/moje, needs no sync: hooks/ is copied.)
 
 APP_ROOT_DIR="${APP_DATA_DIR:-$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")}"
 SRC_DIR="${SCRIPT_APP_REPO_DIR:-}"
@@ -17,6 +17,29 @@ log() {
 version_of() {
   sed -nE 's/^version:[[:space:]]*"?([^"[:space:]]+)"?.*$/\1/p' "$1" 2>/dev/null | head -n 1
 }
+
+# Data folder of the private part ("moje" service). Docker creates a missing bind-mount folder as root
+# and the container (uid 1000) could not write to it, so it is prepared here – also when Docker was
+# faster. Only the folder itself is touched, never its content.
+prepare_moje_data() {
+  local dir="${APP_ROOT_DIR}/moje-data" result=0
+  if [[ -L "${dir}" ]]; then
+    log "moje-data is a link; leaving it as it is"
+    return 0
+  fi
+  if [[ ! -d "${dir}" ]]; then
+    (umask 077 && mkdir "${dir}") || return 1
+    log "created moje-data"
+  fi
+  if [[ "$(id -u)" == "0" ]]; then
+    chown 1000:1000 "${dir}" || result=1
+  fi
+  chmod 0700 "${dir}" || result=1
+  return "${result}"
+}
+
+# Before every early exit below; a failure must not stop the code sync.
+prepare_moje_data || log "moje-data could not be prepared; the Moje part may not be able to store data"
 
 if [[ -z "${SRC_DIR}" || ! -f "${SRC_DIR}/app/server.js" ]]; then
   log "app store checkout not found; keeping installed code"

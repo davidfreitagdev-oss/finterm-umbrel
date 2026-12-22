@@ -1,0 +1,18 @@
+{
+  "subject": "Test",
+  "from": {
+    "name": "Banka",
+    "address": "info@banka.example"
+  },
+  "text": "Nedůvěryhodná hlavička ověření.",
+  "attachments": [],
+  "notes": [
+    "charset-guess:utf-8"
+  ],
+  "auth": {
+    "state": "untrusted"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

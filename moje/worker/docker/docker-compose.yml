@@ -1,0 +1,77 @@
+# Worker pro Moje v Dockeru: síťová role, role nástrojů bez sítě a Ollama na vnitřní síti.
+#
+# OMEZENÍ (proto je doporučená varianta se systemd):
+#   Docker neumí omezit, kam smí kontejner „worker“ posílat data. Služba systemd to dělá pravidlem
+#   IPAddressAllow (jen Umbrel a místní model). Tady to hlídá jen pravidlo v Tailscale (worker smí jen
+#   na tcp 8421 Umbrelu) a firewall počítače. Napadený worker by se tu dostal i do domácí sítě.
+#   Kontejnery navíc spravuje démon Dockeru s právy správce.
+#
+# Použití ze složky worker (podrobně CTIMNE.md, kapitola Docker):
+#   cp docker/worker.conf.priklad docker/worker.conf      a doplňte adresu Umbrelu
+#   docker compose -f docker/docker-compose.yml build
+#   docker compose -f docker/docker-compose.yml run --rm worker spoj
+#   docker compose -f docker/docker-compose.yml up -d
+name: moje-worker
+
+x-spolecne: &spolecne
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  image: moje-worker:1.0.0
+  # Malý init jako proces číslo 1: sklízí osiřelé procesy (jinak by zaplnily pids_limit) a předá SIGTERM.
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  restart: unless-stopped
+
+services:
+  worker:
+    <<: *spolecne
+    command: ["bez"]
+    volumes:
+      - ./worker.conf:/etc/moje-worker/worker.conf:ro
+      - stav:/var/lib/moje-worker
+      - nastroje:/run/moje-nastroje
+    tmpfs: ["/tmp:size=16m"]
+    networks: [ven, llm]
+    mem_limit: 1g
+    memswap_limit: 1g
+    depends_on: [nastroje, ollama]
+
+  nastroje:
+    <<: *spolecne
+    command: ["nastroj", "--poslouchej", "/run/moje-nastroje/nastroje.sock"]
+    network_mode: none
+    volumes:
+      - ./worker.conf:/etc/moje-worker/worker.conf:ro
+      - nastroje:/run/moje-nastroje
+      # Model whisper.cpp pro přepis řeči (whisper-cli v obrazu není, viz CTIMNE.md):
+      # - ./modely:/opt/moje-worker/modely:ro
+    tmpfs: ["/tmp:size=2g,mode=1777"]
+    mem_limit: 4g
+    memswap_limit: 4g
+
+  ollama:
+    # Doplňte konkrétní verzi, ideálně i s otiskem (ollama/ollama:<verze>@sha256:…).
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "10m"
+    volumes: ["modely:/root/.ollama"]
+    networks: [llm]
+    restart: unless-stopped
+
+networks:
+  ven: {}
+  # Vnitřní síť: Ollama nemá cestu ven. Model se stahuje jednorázově přes docker-compose.stahovani.yml.
+  llm:
+    internal: true
+
+volumes:
+  stav: {}
+  nastroje: {}
+  modely: {}

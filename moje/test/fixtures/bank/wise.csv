@@ -1,0 +1,4 @@
+TransferWise ID,Date,Amount,Currency,Description,Payment Reference,Running Balance,Exchange From,Exchange To,Exchange Rate,Payer Name,Payee Name,Payee Account Number,Merchant,Card Last Four Digits,Card Holder Full Name,Attachment,Note,Total fees
+CARD-100000003,12-06-2026,-24.10,EUR,Card transaction of 595.00 CZK issued by Ukazkova Restaurace PRAHA,,175.90,EUR,CZK,24.688797,,,,Ukazkova Restaurace,0000,,,,0.10
+TRANSFER-100000002,05-06-2026,-50.00,EUR,"Sent money to Beispiel, Anna",Geschenk,200.00,,,,,"Beispiel, Anna",DE00000000000000000000,,,,,,0.00
+BALANCE-100000001,01-06-2026,250.00,EUR,Converted 6172.00 CZK to 250.00 EUR,,250.00,CZK,EUR,0.040506,,,,,,,,,0.00

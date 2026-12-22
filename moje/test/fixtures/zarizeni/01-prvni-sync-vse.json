@@ -1,0 +1,623 @@
+{
+ "timestamp": "2026-12-21T07:40:12.345+01:00",
+ "app_version": "1.9.36",
+ "timezone": "Europe/Prague",
+ "steps": [
+  {
+   "count": 6120,
+   "start_time": "2026-12-19T07:40:12.301+01:00",
+   "end_time": "2026-12-20T00:00:00+01:00"
+  },
+  {
+   "count": 8420,
+   "start_time": "2026-12-20T00:00:00+01:00",
+   "end_time": "2026-12-21T00:00:00+01:00"
+  },
+  {
+   "count": 312,
+   "start_time": "2026-12-21T00:00:00+01:00",
+   "end_time": "2026-12-21T07:40:12.301+01:00"
+  }
+ ],
+ "sleep": [
+  {
+   "session_end_time": "2026-12-21T06:31:00+01:00",
+   "duration_seconds": 27150,
+   "stages": [
+    {
+     "stage": "1",
+     "start_time": "2026-12-20T22:58:30+01:00",
+     "end_time": "2026-12-20T23:09:30+01:00",
+     "duration_seconds": 660
+    },
+    {
+     "stage": "4",
+     "start_time": "2026-12-20T23:09:30+01:00",
+     "end_time": "2026-12-20T23:58:00+01:00",
+     "duration_seconds": 2910
+    },
+    {
+     "stage": "5",
+     "start_time": "2026-12-20T23:58:00+01:00",
+     "end_time": "2026-12-21T00:52:00+01:00",
+     "duration_seconds": 3240
+    },
+    {
+     "stage": "4",
+     "start_time": "2026-12-21T00:52:00+01:00",
+     "end_time": "2026-12-21T01:40:00+01:00",
+     "duration_seconds": 2880
+    },
+    {
+     "stage": "6",
+     "start_time": "2026-12-21T01:40:00+01:00",
+     "end_time": "2026-12-21T02:05:00+01:00",
+     "duration_seconds": 1500
+    },
+    {
+     "stage": "1",
+     "start_time": "2026-12-21T02:05:00+01:00",
+     "end_time": "2026-12-21T02:11:00+01:00",
+     "duration_seconds": 360
+    },
+    {
+     "stage": "4",
+     "start_time": "2026-12-21T02:11:00+01:00",
+     "end_time": "2026-12-21T03:40:00+01:00",
+     "duration_seconds": 5340
+    },
+    {
+     "stage": "5",
+     "start_time": "2026-12-21T03:40:00+01:00",
+     "end_time": "2026-12-21T04:12:00+01:00",
+     "duration_seconds": 1920
+    },
+    {
+     "stage": "6",
+     "start_time": "2026-12-21T04:12:00+01:00",
+     "end_time": "2026-12-21T05:00:00+01:00",
+     "duration_seconds": 2880
+    },
+    {
+     "stage": "4",
+     "start_time": "2026-12-21T05:00:00+01:00",
+     "end_time": "2026-12-21T06:20:00+01:00",
+     "duration_seconds": 4800
+    },
+    {
+     "stage": "1",
+     "start_time": "2026-12-21T06:20:00+01:00",
+     "end_time": "2026-12-21T06:31:00+01:00",
+     "duration_seconds": 660
+    }
+   ],
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    },
+    "client_record_id": "sleep-demo-1",
+    "client_record_version": 1
+   }
+  }
+ ],
+ "heart_rate": [
+  {
+   "time": "2026-12-21T03:10:00+01:00",
+   "avg": 52,
+   "min": 50,
+   "max": 55,
+   "bpm": 52,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000002",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T03:11:00+01:00",
+   "avg": 53,
+   "min": 51,
+   "max": 56,
+   "bpm": 53,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000003",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T03:16:00+01:00",
+   "avg": 51,
+   "min": 49,
+   "max": 53,
+   "bpm": 51,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000004",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T07:39:00+01:00",
+   "avg": 84,
+   "min": 78,
+   "max": 91,
+   "bpm": 84,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000005",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T07:40:00+01:00",
+   "avg": 88,
+   "min": 86,
+   "max": 90,
+   "bpm": 88,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000006",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "heart_rate_variability": [
+  {
+   "time": "2026-12-20T23:35:00+01:00",
+   "avg": 41.2,
+   "min": 41.2,
+   "max": 41.2,
+   "rmssd_millis": 41.2,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000007",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T03:10:00+01:00",
+   "avg": 48.6,
+   "min": 48.6,
+   "max": 48.6,
+   "rmssd_millis": 48.6,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000008",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T05:30:00+01:00",
+   "avg": 44,
+   "min": 44,
+   "max": 44,
+   "rmssd_millis": 44,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000009",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "distance": [
+  {
+   "meters": 4410.2,
+   "start_time": "2026-12-19T07:40:12.301+01:00",
+   "end_time": "2026-12-20T00:00:00+01:00"
+  },
+  {
+   "meters": 6105.75,
+   "start_time": "2026-12-20T00:00:00+01:00",
+   "end_time": "2026-12-21T00:00:00+01:00"
+  },
+  {
+   "meters": 214.9,
+   "start_time": "2026-12-21T00:00:00+01:00",
+   "end_time": "2026-12-21T07:40:12.301+01:00"
+  }
+ ],
+ "active_calories": [
+  {
+   "calories": 402.5,
+   "start_time": "2026-12-20T00:00:00+01:00",
+   "end_time": "2026-12-21T00:00:00+01:00"
+  },
+  {
+   "calories": 21.4,
+   "start_time": "2026-12-21T00:00:00+01:00",
+   "end_time": "2026-12-21T07:40:12.301+01:00"
+  }
+ ],
+ "total_calories": [
+  {
+   "calories": 2384,
+   "start_time": "2026-12-20T00:00:00+01:00",
+   "end_time": "2026-12-21T00:00:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000010",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "calories": 1890.5,
+   "start_time": "2026-12-21T00:00:00+01:00",
+   "end_time": "2026-12-22T00:00:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000011",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "weight": [
+  {
+   "kilograms": 78.4,
+   "time": "2026-12-21T07:02:11+01:00",
+   "metadata": {
+    "data_origin": "com.withings.wiscale2",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000012",
+    "last_modified_time": "2026-12-21T07:03:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Withings",
+     "model": "Body Comp",
+     "type": 3
+    }
+   }
+  }
+ ],
+ "height": [
+  {
+   "meters": 1.82,
+   "time": "2026-12-21T07:02:11+01:00",
+   "metadata": {
+    "data_origin": "com.withings.wiscale2",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000013",
+    "last_modified_time": "2026-12-21T07:03:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Withings",
+     "model": "Body Comp",
+     "type": 3
+    }
+   }
+  }
+ ],
+ "blood_pressure": [
+  {
+   "systolic": 124,
+   "diastolic": 81,
+   "time": "2026-12-21T07:06:00+01:00",
+   "metadata": {
+    "data_origin": "com.withings.wiscale2",
+    "recording_method": "actively_recorded",
+    "id": "00000000-0000-4000-8000-000000000014",
+    "last_modified_time": "2026-12-21T07:07:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Withings",
+     "model": "BPM Connect",
+     "type": 0
+    }
+   }
+  },
+  {
+   "systolic": 120,
+   "diastolic": 79,
+   "time": "2026-12-21T07:08:00+01:00",
+   "metadata": {
+    "data_origin": "com.withings.wiscale2",
+    "recording_method": "actively_recorded",
+    "id": "00000000-0000-4000-8000-000000000015",
+    "last_modified_time": "2026-12-21T07:09:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Withings",
+     "model": "BPM Connect",
+     "type": 0
+    }
+   }
+  }
+ ],
+ "oxygen_saturation": [
+  {
+   "time": "2026-12-21T02:30:00+01:00",
+   "avg": 96,
+   "min": 95,
+   "max": 97,
+   "percentage": 96,
+   "metadata": {
+    "data_origin": "com.sec.android.app.shealth",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000016",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Samsung",
+     "model": "SM-L330",
+     "type": 1
+    }
+   }
+  },
+  {
+   "time": "2026-12-21T04:30:00+01:00",
+   "avg": 95,
+   "min": 93,
+   "max": 96,
+   "percentage": 95,
+   "metadata": {
+    "data_origin": "com.sec.android.app.shealth",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000017",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Samsung",
+     "model": "SM-L330",
+     "type": 1
+    }
+   }
+  }
+ ],
+ "body_temperature": [
+  {
+   "celsius": 36.6,
+   "time": "2026-12-21T07:10:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "manual_entry",
+    "id": "00000000-0000-4000-8000-000000000018",
+    "last_modified_time": "2026-12-21T07:10:05+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "skin_temperature": [
+  {
+   "time": "2026-12-21T03:00:00+01:00",
+   "avg_delta_celsius": -0.12,
+   "min_delta_celsius": -0.2,
+   "max_delta_celsius": -0.05,
+   "delta_celsius": -0.12,
+   "baseline_celsius": 34.1,
+   "measurement_location": 3,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000019",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "respiratory_rate": [
+  {
+   "time": "2026-12-21T03:00:00+01:00",
+   "avg": 14.6,
+   "min": 14.6,
+   "max": 14.6,
+   "rate": 14.6,
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000020",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "resting_heart_rate": [
+  {
+   "bpm": 57,
+   "time": "2026-12-20T12:00:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000021",
+    "last_modified_time": "2026-12-20T22:10:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  },
+  {
+   "bpm": 56,
+   "time": "2026-12-21T06:31:00+01:00",
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000022",
+    "last_modified_time": "2026-12-21T07:05:10.120+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "exercise": [
+  {
+   "type": "56",
+   "title": "Večerní běh",
+   "start_time": "2026-12-20T17:30:00+01:00",
+   "end_time": "2026-12-20T18:04:30+01:00",
+   "duration_seconds": 2070,
+   "distance_meters": 5230.4,
+   "steps": 5480,
+   "avg_cadence_spm": 158.8,
+   "max_cadence_spm": 176,
+   "stride_length_m": 0.9544,
+   "avg_heart_rate_bpm": 148,
+   "max_heart_rate_bpm": 171,
+   "laps": [
+    {
+     "start_time": "2026-12-20T17:30:00+01:00",
+     "end_time": "2026-12-20T17:36:35+01:00",
+     "length_meters": 1000,
+     "distance_meters": 1003.1,
+     "steps": 1046,
+     "avg_cadence_spm": 158.9,
+     "avg_heart_rate_bpm": 139,
+     "max_heart_rate_bpm": 151
+    }
+   ],
+   "segments": [
+    {
+     "start_time": "2026-12-20T17:30:00+01:00",
+     "end_time": "2026-12-20T18:04:30+01:00",
+     "segment_type": "46",
+     "repetitions": 0
+    }
+   ],
+   "metadata": {
+    "data_origin": "com.fitbit.FitbitMobile",
+    "recording_method": "actively_recorded",
+    "id": "00000000-0000-4000-8000-000000000023",
+    "last_modified_time": "2026-12-20T18:20:00+01:00",
+    "start_zone_offset_seconds": 3600,
+    "end_zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Google",
+     "model": "Fitbit Air",
+     "type": 6
+    }
+   }
+  }
+ ],
+ "body_fat": [
+  {
+   "percentage": 18.2,
+   "time": "2026-12-21T07:02:11+01:00",
+   "metadata": {
+    "data_origin": "com.withings.wiscale2",
+    "recording_method": "automatically_recorded",
+    "id": "00000000-0000-4000-8000-000000000024",
+    "last_modified_time": "2026-12-21T07:03:00+01:00",
+    "zone_offset_seconds": 3600,
+    "device": {
+     "manufacturer": "Withings",
+     "model": "Body Comp",
+     "type": 3
+    }
+   }
+  }
+ ],
+ "bmi": [
+  {
+   "value": 23.669,
+   "time": "2026-12-21T07:02:11+01:00",
+   "weight_kg": 78.4,
+   "height_meters": 1.82
+  }
+ ]
+}

@@ -1,0 +1,5043 @@
+{
+ "meta": {
+  "version": "2026-12-21",
+  "lang": "cs",
+  "rule": "Vždy má přednost referenční mez vytištěná na zprávě. Pole ref je jen orientační, nezobrazovat jako hodnocení výsledku a nikdy jím nepřepsat mez ze zprávy.",
+  "conversionRule": "hodnota_v_unit = hodnota * factor + (offset || 0). Koeficienty mg/dl apod. jsou spočtené z molárních hmotností (vlastní výpočet, ne citace), enzymy U/l na µkat/l děleno 60. HbA1c podle vztahu DCCT % = 0,09148 * IFCC + 2,152 (FNMH-LP-19).",
+  "systems": {
+   "S": "sérum",
+   "P": "plazma",
+   "B": "plná krev",
+   "HB(B)": "hemoglobin v krvi",
+   "ERC(B)": "erytrocyty",
+   "LKC(B)": "leukocyty",
+   "PLT(B)": "trombocyty",
+   "U": "moč",
+   "F": "stolice",
+   "PT(KIDN)": "pacient (ledviny)",
+   "TRF": "transferin"
+  },
+  "sources": {
+   "NCLP": {
+    "name": "Národní číselník laboratorních položek, národní škály NCLPSKAL (s4 až s5 = referenční interval)",
+    "url": "https://ciselniky.dasta.mzcr.cz/CD_DS4/nclp_data/ds_NCLP/aktual/nclpskal.xml",
+    "version": "ver_nclp 03.03.01, dat_gen 2026-12-06"
+   },
+   "FNMH-LP-19": {
+    "name": "FN Motol a Homolka, Laboratorní příručka verze 19, 1. 1. 2026",
+    "url": "https://www.fnmotol.cz/wp-content/uploads/2024/06/Priloha-2_Abecedni-seznam-vysetreni_Leden-2026_rev1-1.pdf"
+   },
+   "EUC-LP-9": {
+    "name": "EUC Klinika Ostrava, Laboratorní příručka, příloha 2, vydání 9 (změny do 30. 7. 2026)",
+    "url": "https://euc.cz/media/7180/p%C5%99%C3%ADloha-lp-seznam-vy%C5%A1et%C5%99en%C3%AD-2026-1.pdf"
+   },
+   "CNS-CKD-2024": {
+    "name": "Doporučený postup České nefrologické společnosti 2024 (přetisk Nemocnice Na Homolce)",
+    "url": "https://www.homolka.cz/media/2026/04/FNMH-OKBHI-Interpretace-laboratornich-vysledku-u-vysetreni-eGFR-a-ACR.pdf"
+   },
+   "MZD-CRC-2027": {
+    "name": "Program screeningu kolorektálního karcinomu, Věstník MZD 14/2026",
+    "url": "https://mzd.gov.cz/wp-content/uploads/2026/11/Vestnik-MZD_14-2026.pdf"
+   },
+   "LOINC": {
+    "name": "LOINC, názvy ověřeny přes NLM Clinical Tables API 21. 12. 2026. Užití zdarma, vyžaduje uvést autorské oznámení podle https://loinc.org/license.",
+    "url": "https://loinc.org/license"
+   }
+  },
+  "notes": [
+   "ageTo je horní mez vyjma, null = bez omezení",
+   "sex: * = obě pohlaví, F = žena, M = muž",
+   "low/high null = jednostranná mez",
+   "těhotenské a cyklové škály NČLP (atribut udal) jsou vynechány",
+   "nclpAll = aktuální klíče NČLP se stejnou komponentou, druhem veličiny a jednotkou; starší zprávy mohou nést i zrušené klíče (soubor all/nclppol.xml)",
+   "plausible = krajní meze md a mh z NČLP, vhodné jako kontrola chyb OCR (ztracená desetinná čárka)",
+   "znak mikro existuje jako U+00B5 a U+03BC, před porovnáním normalizovat (NFKC)",
+   "vykony = kódy podle vyhlášky 134/1998 Sb. pro spárování s přehledem vykázané péče"
+  ],
+  "loincNotice": "This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc."
+ },
+ "analytes": [
+  {
+   "code": "GLC",
+   "panel": "glykemie",
+   "name": "Glukóza",
+   "nclpName": "Glukóza (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "glukosa",
+    "glykemie",
+    "GLU",
+    "Glc",
+    "P_Glukóza",
+    "S_Glukóza",
+    "glukóza nalačno",
+    "FPG",
+    "cukr v krvi"
+   ],
+   "nclp": "01898",
+   "nclpAll": [
+    "01896",
+    "01898",
+    "03930",
+    "03931",
+    "03932",
+    "12352",
+    "12355",
+    "18199"
+   ],
+   "npu": "NPU02192",
+   "loinc": "14749-6",
+   "loincName": "Glucose [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81439",
+    "81155"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 60,
+     "low": 3.88,
+     "high": 5.59,
+     "source": "NCLP",
+     "validFrom": "2002-06-12"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 60,
+     "ageTo": 70,
+     "low": 4.44,
+     "high": 5.59,
+     "source": "NCLP",
+     "validFrom": "2002-06-12"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 70,
+     "ageTo": null,
+     "low": 4.61,
+     "high": 5.59,
+     "source": "NCLP",
+     "validFrom": "2002-06-12"
+    }
+   ],
+   "plausible": [
+    0.1,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.05551
+    }
+   ],
+   "note": "Lačná a náhodná hodnota nejsou totéž, ukládat příznak odběru, je-li na zprávě. Plazma 01896, plazma NaF 51801."
+  },
+  {
+   "code": "HBA1C",
+   "panel": "glykemie",
+   "name": "Glykovaný hemoglobin (HbA1c)",
+   "nclpName": "Hemoglobin A1c (DOF) (Hemoglobin(B); látkový podíl [mmol/mol] *)",
+   "system": "HB(B)",
+   "unit": "mmol/mol",
+   "unitAliases": [
+    "mmol/mol Hb"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "HbA1c",
+    "A1c",
+    "GHb",
+    "glykovaný Hb",
+    "B_HbA1c",
+    "Hb A1c",
+    "glykohemoglobin",
+    "B_Glykovaný hemoglobin"
+   ],
+   "nclp": "15193",
+   "nclpAll": [
+    "15193",
+    "15194",
+    "54481",
+    "54482",
+    "54483"
+   ],
+   "npu": null,
+   "loinc": "59261-8",
+   "loincName": "Hemoglobin A1c/Hemoglobin.total standardized per IFCC-RMP for CDT in Blood",
+   "vykony": [
+    "81449",
+    "01445"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 20,
+     "high": 42,
+     "source": "FNMH-LP-19"
+    }
+   ],
+   "plausible": [
+    0.0,
+    150.0
+   ],
+   "conversions": [
+    {
+     "from": "% (DCCT/NGSP)",
+     "factor": 10.9314,
+     "offset": -23.5242
+    },
+    {
+     "from": "% (IFCC)",
+     "factor": 10
+    },
+    {
+     "from": "1",
+     "factor": 1000
+    }
+   ],
+   "note": "Jednotka % je dvojznačná (DCCT/NGSP vs. starší IFCC %). Bez rozlišení nepřevádět."
+  },
+  {
+   "code": "CHOL",
+   "panel": "lipidy",
+   "name": "Cholesterol celkový",
+   "nclpName": "Cholesterol (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "cholesterol",
+    "CHOL",
+    "celkový cholesterol",
+    "TC",
+    "S_Cholesterol"
+   ],
+   "nclp": "01349",
+   "nclpAll": [
+    "01347",
+    "01348",
+    "01349",
+    "01350",
+    "03917"
+   ],
+   "npu": "NPU01549",
+   "loinc": "14647-2",
+   "loincName": "Cholesterol [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81471"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 2.9,
+     "high": 5.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.5,
+    50.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.02586
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "HDL",
+   "panel": "lipidy",
+   "name": "HDL cholesterol",
+   "nclpName": "Cholesterol HDL (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "HDL",
+    "HDL-C",
+    "HDL-cholesterol",
+    "cholesterol HDL",
+    "S_HDL cholesterol"
+   ],
+   "nclp": "02035",
+   "nclpAll": [
+    "02033",
+    "02034",
+    "02035",
+    "02036",
+    "03934",
+    "05318"
+   ],
+   "npu": null,
+   "loinc": "14646-4",
+   "loincName": "Cholesterol in HDL [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81473"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.2,
+     "high": 2.7,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.0,
+     "high": 2.1,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.05,
+    6.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.02586
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "LDL",
+   "panel": "lipidy",
+   "name": "LDL cholesterol",
+   "nclpName": "Cholesterol LDL (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "LDL",
+    "LDL-C",
+    "LDL-cholesterol",
+    "cholesterol LDL",
+    "LDL přímý",
+    "S_LDL cholesterol"
+   ],
+   "nclp": "02324",
+   "nclpAll": [
+    "02322",
+    "02323",
+    "02324",
+    "02325"
+   ],
+   "npu": null,
+   "loinc": "69419-0",
+   "loincName": "Cholesterol in LDL [Moles/volume] in Serum or Plasma by Direct assay",
+   "vykony": [
+    "81527"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.2,
+     "high": 3.0,
+     "source": "NCLP",
+     "validFrom": "1998-10-12"
+    }
+   ],
+   "plausible": [
+    0.5,
+    45.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.02586
+    }
+   ],
+   "note": "Cílové hodnoty LDL závisí na kardiovaskulárním riziku, mez ze zprávy není cílem léčby."
+  },
+  {
+   "code": "LDLCALC",
+   "panel": "lipidy",
+   "name": "LDL cholesterol výpočet",
+   "nclpName": "Cholesterol LDL - výpočet Friedewald (S; látková konc. [mmol/l] Výpočet)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "LDL výpočet",
+    "LDL vypočtený",
+    "LDL Friedewald",
+    "LDL kalkulace",
+    "S_LDL cholesterol výpočet"
+   ],
+   "nclp": "03380",
+   "nclpAll": [
+    "03379",
+    "03380"
+   ],
+   "npu": null,
+   "loinc": "39469-2",
+   "loincName": "Cholesterol in LDL [Moles/volume] in Serum or Plasma by calculation",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.2,
+     "high": 3.0,
+     "source": "NCLP",
+     "validFrom": "1998-10-12"
+    }
+   ],
+   "plausible": [
+    0.5,
+    45.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.02586
+    }
+   ],
+   "note": "Další klíče: 54911 (Martin/Hopkins), 58088 (Sampson)."
+  },
+  {
+   "code": "NONHDL",
+   "panel": "lipidy",
+   "name": "non-HDL cholesterol",
+   "nclpName": "Cholesterol non-HDL - výpočet (S; látková konc. [mmol/l] Výpočet)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "non HDL",
+    "nonHDL",
+    "non-HDL-C",
+    "S_non-HDL cholesterol"
+   ],
+   "nclp": "17357",
+   "nclpAll": [
+    "17357",
+    "18056"
+   ],
+   "npu": null,
+   "loinc": "70204-3",
+   "loincName": "Cholesterol non HDL [Moles/volume] in Serum or Plasma",
+   "vykony": [],
+   "ref": [],
+   "plausible": [
+    0.0,
+    20.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.02586
+    }
+   ],
+   "note": "Výpočet: celkový cholesterol minus HDL. Orientační mez z primárního zdroje nezjištěna."
+  },
+  {
+   "code": "TAG",
+   "panel": "lipidy",
+   "name": "Triacylglyceroly",
+   "nclpName": "Triacylglyceroly (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "TAG",
+    "TG",
+    "triglyceridy",
+    "TRIG",
+    "S_Triacylglyceroly",
+    "triglycerides"
+   ],
+   "nclp": "03025",
+   "nclpAll": [
+    "03023",
+    "03025",
+    "03954",
+    "12373",
+    "12374"
+   ],
+   "npu": "NPU03620",
+   "loinc": "14927-8",
+   "loincName": "Triglyceride [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81611"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.45,
+     "high": 1.7,
+     "source": "NCLP",
+     "validFrom": "2002-06-12"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.01129
+    }
+   ],
+   "note": "Pozor: kód S_TG v NČLP je tyreoglobulin, triacylglyceroly jsou S_TRIG."
+  },
+  {
+   "code": "LPA",
+   "panel": "lipidy",
+   "name": "Lipoprotein(a)",
+   "nclpName": "Lipoprotein a (S; látková konc. [nmol/l] *)",
+   "system": "S",
+   "unit": "nmol/l",
+   "unitAliases": [
+    "nmol/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "Lp(a)",
+    "lipoprotein a",
+    "LPA",
+    "S_Lipoprotein (a)"
+   ],
+   "nclp": "18004",
+   "nclpAll": [
+    "18002",
+    "18003",
+    "18004",
+    "18005"
+   ],
+   "npu": null,
+   "loinc": "43583-4",
+   "loincName": "Lipoprotein a [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81541"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 75,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1000.0
+   ],
+   "conversions": [],
+   "note": "Hmotnostní (g/l, klíč 02388) a látkovou (nmol/l) jednotku nelze spolehlivě převádět, ukládat odděleně."
+  },
+  {
+   "code": "APOB",
+   "panel": "lipidy",
+   "name": "Apolipoprotein B",
+   "nclpName": "Apolipoprotein B (S; hmot. konc. [g/l] *)",
+   "system": "S",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "ApoB",
+    "apo B",
+    "S_Apolipoprotein B"
+   ],
+   "nclp": "00762",
+   "nclpAll": [
+    "00760",
+    "00762",
+    "53457",
+    "53458"
+   ],
+   "npu": "NPU22299",
+   "loinc": "1884-6",
+   "loincName": "Apolipoprotein B [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81355"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 20,
+     "low": 0.45,
+     "high": 1.08,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 20,
+     "ageTo": 30,
+     "low": 0.51,
+     "high": 1.23,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "F",
+     "ageFrom": 30,
+     "ageTo": 50,
+     "low": 0.55,
+     "high": 1.21,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 30,
+     "ageTo": 50,
+     "low": 0.58,
+     "high": 1.36,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 50,
+     "ageTo": null,
+     "low": 0.68,
+     "high": 1.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.0,
+    6.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "CREA",
+   "panel": "ledviny",
+   "name": "Kreatinin",
+   "nclpName": "Kreatinin (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "KREA",
+    "CREA",
+    "kreatinin v séru",
+    "S_Kreatinin",
+    "kreatinin enzymaticky",
+    "S_Krea"
+   ],
+   "nclp": "01511",
+   "nclpAll": [
+    "01509",
+    "01510",
+    "01511",
+    "01512",
+    "03926"
+   ],
+   "npu": "NPU18016",
+   "loinc": "14682-9",
+   "loincName": "Creatinine [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81499",
+    "81169"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 53.0,
+     "high": 97.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 62.0,
+     "high": 115.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    10.0,
+    2500.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 88.42
+    }
+   ],
+   "note": "Enzymaticky: klíč 08573."
+  },
+  {
+   "code": "EGFR",
+   "panel": "ledviny",
+   "name": "eGFR (CKD-EPI, kreatinin)",
+   "nclpName": "eGFR (CKD-EPI kreat.) (Pt(ledviny); objemový tok [ml/s/1,73 m2] Výpočet)",
+   "system": "PT(KIDN)",
+   "unit": "ml/s/1,73 m2",
+   "unitAliases": [
+    "ml/s/1.73m2",
+    "ml/s/1,73m2",
+    "ml/s*1,73m2",
+    "ml/s/1.73 m^2",
+    "ml/s"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "eGFR",
+    "GF",
+    "eGF",
+    "CKD-EPI",
+    "odhad glomerulární filtrace",
+    "glomerulární filtrace",
+    "Pt_eGFR (CKD-EPI)",
+    "eGFR-CKD EPI",
+    "eGFR kreatinin"
+   ],
+   "nclp": "17339",
+   "nclpAll": [
+    "17339"
+   ],
+   "npu": null,
+   "loinc": "62238-1",
+   "loincName": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI)/1.73 sq M",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.0,
+     "high": null,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.0,
+    5.0
+   ],
+   "conversions": [
+    {
+     "from": "ml/min/1,73 m2",
+     "factor": 0.0166667
+    },
+    {
+     "from": "ml/min",
+     "factor": 0.0166667
+    }
+   ],
+   "note": "V ČR ml/s/1,73 m2, varianta ml/min má klíč 53286. Neplatí pro osoby pod 18 let a těhotné. LOINC 62238-1 = CKD-EPI bez roku, 98979-8 = CKD-EPI 2021."
+  },
+  {
+   "code": "CYSC",
+   "panel": "ledviny",
+   "name": "Cystatin C",
+   "nclpName": "Cystatin C (S; hmot. konc. [mg/l] *)",
+   "system": "S",
+   "unit": "mg/l",
+   "unitAliases": [
+    "mg/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "cystatin",
+    "CysC",
+    "S_Cystatin C"
+   ],
+   "nclp": "09511",
+   "nclpAll": [
+    "08241",
+    "09511",
+    "53495",
+    "53496"
+   ],
+   "npu": "NPU23745",
+   "loinc": "33863-2",
+   "loincName": "Cystatin C [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81703"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 50,
+     "low": 0.55,
+     "high": 1.15,
+     "source": "FNMH-LP-19"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 50,
+     "ageTo": null,
+     "low": 0.63,
+     "high": 1.44,
+     "source": "FNMH-LP-19"
+    }
+   ],
+   "plausible": [
+    0.0,
+    10.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "UREA",
+   "panel": "ledviny",
+   "name": "Urea (močovina)",
+   "nclpName": "Urea (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "močovina",
+    "UREA",
+    "S_Urea"
+   ],
+   "nclp": "03085",
+   "nclpAll": [
+    "03083",
+    "03084",
+    "03085",
+    "03086",
+    "03956"
+   ],
+   "npu": "NPU01459",
+   "loinc": "22664-7",
+   "loincName": "Urea [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81621",
+    "81137"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 60,
+     "low": 2.5,
+     "high": 6.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 60,
+     "ageTo": null,
+     "low": 2.9,
+     "high": 7.5,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.1,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl (urea)",
+     "factor": 0.1665
+    },
+    {
+     "from": "mg/dl (BUN)",
+     "factor": 0.357
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "URAT",
+   "panel": "ledviny",
+   "name": "Kyselina močová (urát)",
+   "nclpName": "Urát (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "kyselina močová",
+    "kys. močová",
+    "KM",
+    "urát",
+    "UA",
+    "S_Kyselina močová"
+   ],
+   "nclp": "03077",
+   "nclpAll": [
+    "03075",
+    "03076",
+    "03077",
+    "03078",
+    "03955"
+   ],
+   "npu": "NPU09356",
+   "loinc": "14933-6",
+   "loincName": "Urate [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81523"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 150.0,
+     "high": 350.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 210.0,
+     "high": 420.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    10.0,
+    2500.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 59.48
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "ACR",
+   "panel": "ledviny",
+   "name": "Albumin/kreatinin v moči (ACR)",
+   "nclpName": "Albumin/kreatinin (U; hmot./látk.množ. [g/mol] Vzorec 1)",
+   "system": "U",
+   "unit": "g/mol",
+   "unitAliases": [
+    "mg/mmol",
+    "g/mol kreat.",
+    "g/mol krea"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "ACR",
+    "uACR",
+    "albumin/kreatinin",
+    "U_Albumin/kreatinin",
+    "index albumin/kreatinin",
+    "AKR"
+   ],
+   "nclp": "11447",
+   "nclpAll": [
+    "11447"
+   ],
+   "npu": "NPU28842",
+   "loinc": "32294-1",
+   "loincName": "Albumin/Creatinine [Ratio] in Urine",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 3,
+     "source": "CNS-CKD-2024"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1000.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/mmol",
+     "factor": 1
+    },
+    {
+     "from": "mg/g",
+     "factor": 0.1131
+    }
+   ],
+   "note": "g/mol je číselně totéž co mg/mmol."
+  },
+  {
+   "code": "NA",
+   "panel": "minerály",
+   "name": "Sodík (Na)",
+   "nclpName": "Na (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "Na",
+    "Na+",
+    "natrium",
+    "S_Na",
+    "S_Sodík",
+    "sodný kation"
+   ],
+   "nclp": "02503",
+   "nclpAll": [
+    "02500",
+    "02501",
+    "02502",
+    "02503",
+    "02504",
+    "02505",
+    "03943",
+    "05271",
+    "05272"
+   ],
+   "npu": "NPU03429",
+   "loinc": "2951-2",
+   "loincName": "Sodium [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81593",
+    "81135"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 136.0,
+     "high": 145.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    80.0,
+    210.0
+   ],
+   "conversions": [
+    {
+     "from": "mEq/l",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "K",
+   "panel": "minerály",
+   "name": "Draslík (K)",
+   "nclpName": "K (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "K",
+    "K+",
+    "kalium",
+    "S_K",
+    "S_Draslík",
+    "draselný kation"
+   ],
+   "nclp": "02269",
+   "nclpAll": [
+    "02266",
+    "02267",
+    "02268",
+    "02269",
+    "02270",
+    "02271",
+    "03935",
+    "05253",
+    "05254",
+    "05320"
+   ],
+   "npu": "NPU03230",
+   "loinc": "2823-3",
+   "loincName": "Potassium [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81393",
+    "81145"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 3.8,
+     "high": 5.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.8,
+    9.9
+   ],
+   "conversions": [
+    {
+     "from": "mEq/l",
+     "factor": 1
+    }
+   ],
+   "note": "Jednopísmenný název: párovat jen spolu s jednotkou mmol/l nebo předponou S_/P_."
+  },
+  {
+   "code": "CL",
+   "panel": "minerály",
+   "name": "Chloridy (Cl)",
+   "nclpName": "Cl (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "Cl",
+    "Cl-",
+    "chlorid",
+    "chloridy",
+    "S_Cl",
+    "S_Chloridy"
+   ],
+   "nclp": "01431",
+   "nclpAll": [
+    "01428",
+    "01429",
+    "01430",
+    "01431",
+    "01432",
+    "01433",
+    "03923",
+    "03924",
+    "05186",
+    "05187"
+   ],
+   "npu": "NPU01536",
+   "loinc": "2075-0",
+   "loincName": "Chloride [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81469",
+    "81157"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 60,
+     "low": 97,
+     "high": 108,
+     "source": "FNMH-LP-19"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 60,
+     "ageTo": 90,
+     "low": 98,
+     "high": 107,
+     "source": "FNMH-LP-19"
+    }
+   ],
+   "plausible": [
+    40.0,
+    180.0
+   ],
+   "conversions": [
+    {
+     "from": "mEq/l",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "CA",
+   "panel": "minerály",
+   "name": "Vápník celkový (Ca)",
+   "nclpName": "Ca (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "Ca",
+    "kalcium",
+    "vápník",
+    "S_Ca",
+    "S_Vápník",
+    "calcium"
+   ],
+   "nclp": "01224",
+   "nclpAll": [
+    "01221",
+    "01222",
+    "01223",
+    "01224",
+    "01225",
+    "03482",
+    "52671",
+    "52672"
+   ],
+   "npu": null,
+   "loinc": "2000-8",
+   "loincName": "Calcium [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81625",
+    "81139"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 2.1,
+     "high": 2.55,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.5,
+    5.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.2495
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "CAI",
+   "panel": "minerály",
+   "name": "Vápník ionizovaný",
+   "nclpName": "Ca ionizované (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "Ca2+",
+    "Ca ionizované",
+    "iCa",
+    "ionizovaný vápník"
+   ],
+   "nclp": "19926",
+   "nclpAll": [
+    "19926",
+    "19927"
+   ],
+   "npu": "NPU01446",
+   "loinc": "1995-0",
+   "loincName": "Calcium.ionized [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81627",
+    "81141"
+   ],
+   "ref": [],
+   "plausible": [
+    0.1,
+    3.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.2495
+    }
+   ],
+   "note": "Orientační mez z primárního zdroje nezjištěna."
+  },
+  {
+   "code": "PHOS",
+   "panel": "minerály",
+   "name": "Fosfor anorganický (P)",
+   "nclpName": "P (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "P",
+    "fosfor",
+    "fosfáty",
+    "fosfát",
+    "S_P",
+    "S_Fosfor",
+    "Pi"
+   ],
+   "nclp": "02617",
+   "nclpAll": [
+    "02615",
+    "02616",
+    "02617",
+    "02618",
+    "03945",
+    "05326"
+   ],
+   "npu": "NPU03096",
+   "loinc": "14879-1",
+   "loincName": "Phosphate [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81427",
+    "81149"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 60,
+     "low": 0.87,
+     "high": 1.45,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "F",
+     "ageFrom": 60,
+     "ageTo": null,
+     "low": 0.9,
+     "high": 1.32,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 60,
+     "ageTo": null,
+     "low": 0.74,
+     "high": 1.2,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.05,
+    8.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.3229
+    }
+   ],
+   "note": "Jednopísmenný název, párovat jen s jednotkou. Nezaměnit s předponou P_ (plazma)."
+  },
+  {
+   "code": "MG",
+   "panel": "minerály",
+   "name": "Hořčík (Mg)",
+   "nclpName": "Mg (S; látková konc. [mmol/l] *)",
+   "system": "S",
+   "unit": "mmol/l",
+   "unitAliases": [
+    "mmol/L",
+    "mM"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "Mg",
+    "magnesium",
+    "hořčík",
+    "S_Mg",
+    "S_Hořčík"
+   ],
+   "nclp": "02459",
+   "nclpAll": [
+    "02457",
+    "02458",
+    "02459",
+    "02460",
+    "03940",
+    "03941",
+    "03942",
+    "05323",
+    "11581"
+   ],
+   "npu": "NPU02647",
+   "loinc": "2601-3",
+   "loincName": "Magnesium [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81465"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": 20,
+     "low": 0.67,
+     "high": 0.89,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "*",
+     "ageFrom": 20,
+     "ageTo": null,
+     "low": 0.75,
+     "high": 0.95,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.05,
+    3.5
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.4114
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "TP",
+   "panel": "bílkoviny",
+   "name": "Celková bílkovina",
+   "nclpName": "Protein celkový (S; hmot. konc. [g/l] *)",
+   "system": "S",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "CB",
+    "celková bílkovina",
+    "protein celkový",
+    "bílkovina",
+    "TP",
+    "S_Celková bílkovina"
+   ],
+   "nclp": "02756",
+   "nclpAll": [
+    "02754",
+    "02755",
+    "02756",
+    "02757",
+    "03949",
+    "54790",
+    "54792"
+   ],
+   "npu": "NPU03278",
+   "loinc": "2885-2",
+   "loincName": "Protein [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81365",
+    "81125"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 64.0,
+     "high": 83.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    5.0,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "g/dl",
+     "factor": 10
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "ALB",
+   "panel": "bílkoviny",
+   "name": "Albumin",
+   "nclpName": "Albumin (S; hmot. konc. [g/l] *)",
+   "system": "S",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "ALB",
+    "S_Albumin"
+   ],
+   "nclp": "00504",
+   "nclpAll": [
+    "00477",
+    "00478",
+    "00479",
+    "00504",
+    "00505",
+    "00506",
+    "00507",
+    "00508",
+    "03189",
+    "03190",
+    "03911",
+    "53444",
+    "53448",
+    "54708",
+    "54710"
+   ],
+   "npu": "NPU19673",
+   "loinc": "1751-7",
+   "loincName": "Albumin [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81329",
+    "81115"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 32.0,
+     "high": 45.0,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    1.0,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "g/dl",
+     "factor": 10
+    }
+   ],
+   "note": "Nezaměnit s U_Albumin (moč, mg/l)."
+  },
+  {
+   "code": "CRP",
+   "panel": "zánět",
+   "name": "CRP (C-reaktivní protein)",
+   "nclpName": "CRP (S; hmot. konc. [mg/l] *)",
+   "system": "S",
+   "unit": "mg/l",
+   "unitAliases": [
+    "mg/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "CRP",
+    "C-reaktivní protein",
+    "hsCRP",
+    "S_CRP"
+   ],
+   "nclp": "01520",
+   "nclpAll": [
+    "01515",
+    "01519",
+    "01520",
+    "01524",
+    "03927",
+    "19539",
+    "19540"
+   ],
+   "npu": "NPU19748",
+   "loinc": "1988-5",
+   "loincName": "C reactive protein [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "02230",
+    "91331"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 5.0,
+     "source": "NCLP",
+     "validFrom": "1997-10-06"
+    }
+   ],
+   "plausible": [
+    0.0,
+    999.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 10
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "ESR",
+   "panel": "zánět",
+   "name": "Sedimentace erytrocytů (FW)",
+   "nclpName": "ESR za 1 h (B; délka [mm] FW)",
+   "system": "B",
+   "unit": "mm",
+   "unitAliases": [],
+   "decimals": 0,
+   "aliases": [
+    "FW",
+    "sedimentace",
+    "sedimentace erytrocytů",
+    "ESR",
+    "B_Sedimentace",
+    "FW/hod",
+    "FW 1h"
+   ],
+   "nclp": "01680",
+   "nclpAll": [
+    "01679",
+    "01680"
+   ],
+   "npu": null,
+   "loinc": "4537-7",
+   "loincName": "Erythrocyte [Sedimentation Rate] in Blood by Westergren method",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": 50,
+     "low": null,
+     "high": 20,
+     "source": "EUC-LP-9"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": 50,
+     "low": null,
+     "high": 15,
+     "source": "EUC-LP-9"
+    },
+    {
+     "sex": "F",
+     "ageFrom": 50,
+     "ageTo": 90,
+     "low": null,
+     "high": 30,
+     "source": "EUC-LP-9"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 50,
+     "ageTo": 90,
+     "low": null,
+     "high": 20,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.0,
+    200.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "BIL",
+   "panel": "játra",
+   "name": "Bilirubin celkový",
+   "nclpName": "Bilirubin celkový (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "BIL",
+    "bilirubin",
+    "T-bil",
+    "S_Bilirubin celkový",
+    "S_Bilirubin"
+   ],
+   "nclp": "01153",
+   "nclpAll": [
+    "01151",
+    "01152",
+    "01153",
+    "01154",
+    "11527",
+    "11528",
+    "52680",
+    "52681"
+   ],
+   "npu": "NPU01370",
+   "loinc": "14631-6",
+   "loincName": "Bilirubin.total [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81361",
+    "81121"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 3.4,
+     "high": 17.1,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.0,
+    800.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 17.1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "BILD",
+   "panel": "játra",
+   "name": "Bilirubin konjugovaný (přímý)",
+   "nclpName": "Bilirubin konjugovaný (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "bilirubin přímý",
+    "D-bil",
+    "konjugovaný bilirubin",
+    "S_Bilirubin konjugovaný"
+   ],
+   "nclp": "01157",
+   "nclpAll": [
+    "01155",
+    "01156",
+    "01157",
+    "01158",
+    "52684",
+    "52685"
+   ],
+   "npu": "NPU17194",
+   "loinc": "14629-0",
+   "loincName": "Bilirubin.direct [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81363",
+    "81123"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 3.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.0,
+    800.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 17.1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "ALT",
+   "panel": "játra",
+   "name": "ALT",
+   "nclpName": "ALT (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "ALT",
+    "ALAT",
+    "GPT",
+    "alaninaminotransferáza",
+    "S_ALT"
+   ],
+   "nclp": "00581",
+   "nclpAll": [
+    "00579",
+    "00580",
+    "00581",
+    "00582",
+    "03913",
+    "05153"
+   ],
+   "npu": "NPU01121",
+   "loinc": "1742-6",
+   "loincName": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81337",
+    "81111"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.73,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.05,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "AST",
+   "panel": "játra",
+   "name": "AST",
+   "nclpName": "AST (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "AST",
+    "ASAT",
+    "GOT",
+    "aspartátaminotransferáza",
+    "S_AST"
+   ],
+   "nclp": "00920",
+   "nclpAll": [
+    "00918",
+    "00919",
+    "00920",
+    "00921"
+   ],
+   "npu": "NPU01324",
+   "loinc": "1920-8",
+   "loincName": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81357",
+    "81113"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.67,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.01,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "GGT",
+   "panel": "játra",
+   "name": "GGT (GMT)",
+   "nclpName": "GGT (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "GGT",
+    "GMT",
+    "gama-GT",
+    "gamaglutamyltransferáza",
+    "S_GGT",
+    "S_GMT"
+   ],
+   "nclp": "01960",
+   "nclpAll": [
+    "01958",
+    "01959",
+    "01960",
+    "01961",
+    "03933"
+   ],
+   "npu": "NPU02251",
+   "loinc": "2324-2",
+   "loincName": "Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81435",
+    "81153"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 1.1,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 1.77,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.01,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": "Dvě rovnocenné zkratky GGT a GMT."
+  },
+  {
+   "code": "ALP",
+   "panel": "játra",
+   "name": "ALP",
+   "nclpName": "ALP (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "ALP",
+    "alkalická fosfatáza",
+    "S_ALP",
+    "fosfatáza alkalická"
+   ],
+   "nclp": "00542",
+   "nclpAll": [
+    "00540",
+    "00541",
+    "00542",
+    "00543",
+    "03912"
+   ],
+   "npu": "NPU01144",
+   "loinc": "6768-6",
+   "loincName": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81421",
+    "81147"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.66,
+     "high": 2.2,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.1,
+    50.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "LD",
+   "panel": "svaly a srdce",
+   "name": "LD (laktátdehydrogenáza)",
+   "nclpName": "LD (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "LD",
+    "LDH",
+    "laktátdehydrogenáza",
+    "S_LD",
+    "S_LDH"
+   ],
+   "nclp": "02289",
+   "nclpAll": [
+    "02285",
+    "02286",
+    "02289",
+    "02290",
+    "03937"
+   ],
+   "npu": "NPU02546",
+   "loinc": "2532-0",
+   "loincName": "Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81383",
+    "81143"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 7.68,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.1,
+    300.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "CK",
+   "panel": "svaly a srdce",
+   "name": "Kreatinkináza (CK)",
+   "nclpName": "CK (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "CK",
+    "kreatinkináza",
+    "CPK",
+    "S_CK"
+   ],
+   "nclp": "01391",
+   "nclpAll": [
+    "01389",
+    "01390",
+    "01391",
+    "01392",
+    "03919",
+    "05179"
+   ],
+   "npu": "NPU01796",
+   "loinc": "2157-6",
+   "loincName": "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81495",
+    "81165"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 2.85,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 3.24,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.05,
+    400.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "AMS",
+   "panel": "slinivka",
+   "name": "Amyláza",
+   "nclpName": "AMS (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "AMS",
+    "amyláza",
+    "alfa-amyláza",
+    "S_Amyláza",
+    "S_AMS"
+   ],
+   "nclp": "00633",
+   "nclpAll": [
+    "00629",
+    "00630",
+    "00633",
+    "00634",
+    "03915",
+    "05156"
+   ],
+   "npu": "NPU01238",
+   "loinc": "1798-8",
+   "loincName": "Amylase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81345",
+    "81117"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 3.0,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.1,
+    60.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": "Pankreatická AMS: klíč 00643, LOINC 1805-1."
+  },
+  {
+   "code": "LPS",
+   "panel": "slinivka",
+   "name": "Lipáza",
+   "nclpName": "LPS (S; konc. katal. akt. [µkat/l] *)",
+   "system": "S",
+   "unit": "µkat/l",
+   "unitAliases": [
+    "ukat/l",
+    "ukat/L",
+    "µkat/L",
+    "mikrokat/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "LPS",
+    "lipáza",
+    "LIP",
+    "S_Lipáza"
+   ],
+   "nclp": "02394",
+   "nclpAll": [
+    "02392",
+    "02393",
+    "02394",
+    "02395",
+    "03939",
+    "05322"
+   ],
+   "npu": "NPU03612",
+   "loinc": "3040-3",
+   "loincName": "Lipase [Enzymatic activity/volume] in Serum or Plasma",
+   "vykony": [
+    "81533",
+    "81173"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 3.3,
+     "source": "NCLP",
+     "validFrom": "1996-11-15"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [
+    {
+     "from": "U/l",
+     "factor": 0.0166667
+    },
+    {
+     "from": "IU/l",
+     "factor": 0.0166667
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "TNTHS",
+   "panel": "svaly a srdce",
+   "name": "Troponin T ultrasenzitivní",
+   "nclpName": "Troponin T ultrasenzitivní (S; hmot. konc. [ng/l] *)",
+   "system": "S",
+   "unit": "ng/l",
+   "unitAliases": [
+    "ng/L",
+    "pg/ml"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "hsTnT",
+    "TnT",
+    "troponin T",
+    "S_Troponin T"
+   ],
+   "nclp": "16222",
+   "nclpAll": [
+    "16220",
+    "16221",
+    "16222",
+    "16223"
+   ],
+   "npu": "NPU27501",
+   "loinc": "67151-1",
+   "loincName": "Troponin T.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method",
+   "vykony": [
+    "81237"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 14.0,
+     "source": "NCLP",
+     "validFrom": "2016-10-06"
+    }
+   ],
+   "plausible": [
+    0.0,
+    10000.0
+   ],
+   "conversions": [],
+   "note": "Akutní nález, v aplikaci jen archivovat."
+  },
+  {
+   "code": "NTPROBNP",
+   "panel": "svaly a srdce",
+   "name": "NT-proBNP",
+   "nclpName": "NT-proBNP (S; hmot. konc. [ng/l] *)",
+   "system": "S",
+   "unit": "ng/l",
+   "unitAliases": [
+    "ng/L",
+    "pg/ml"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "NT-proBNP",
+    "NTproBNP",
+    "natriuretický peptid",
+    "S_NT-proBNP"
+   ],
+   "nclp": "16353",
+   "nclpAll": [
+    "16351",
+    "16353",
+    "53533",
+    "53534"
+   ],
+   "npu": "NPU21571",
+   "loinc": "33762-6",
+   "loincName": "Natriuretic peptide.B prohormone N-Terminal [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81731"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 125,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.0,
+    10000.0
+   ],
+   "conversions": [
+    {
+     "from": "pmol/l",
+     "factor": 8.457
+    }
+   ],
+   "note": "Dvě jednotky: ng/l (16353) a pmol/l (12382)."
+  },
+  {
+   "code": "FE",
+   "panel": "železo",
+   "name": "Železo (Fe)",
+   "nclpName": "Fe (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "Fe",
+    "železo",
+    "S_Fe",
+    "S_Železo",
+    "ferrum"
+   ],
+   "nclp": "01781",
+   "nclpAll": [
+    "01778",
+    "01779",
+    "01780",
+    "01781",
+    "01782",
+    "01783",
+    "03929",
+    "05317"
+   ],
+   "npu": "NPU02508",
+   "loinc": "14798-3",
+   "loincName": "Iron [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81641"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 8.9,
+     "high": 30.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 11.6,
+     "high": 30.4,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.0,
+    500.0
+   ],
+   "conversions": [
+    {
+     "from": "µg/dl",
+     "factor": 0.1791
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "FERR",
+   "panel": "železo",
+   "name": "Feritin",
+   "nclpName": "Feritin (S; hmot. konc. [µg/l] *)",
+   "system": "S",
+   "unit": "µg/l",
+   "unitAliases": [
+    "ug/l",
+    "ug/L",
+    "ng/ml",
+    "ng/mL"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "feritin",
+    "ferritin",
+    "FERR",
+    "S_Feritin"
+   ],
+   "nclp": "03444",
+   "nclpAll": [
+    "03441",
+    "03444",
+    "19582",
+    "19583"
+   ],
+   "npu": "NPU19763",
+   "loinc": "2276-4",
+   "loincName": "Ferritin [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "93151"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 10,
+     "high": 291,
+     "source": "FNMH-LP-19"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 22,
+     "high": 322,
+     "source": "FNMH-LP-19"
+    }
+   ],
+   "plausible": [
+    0.0,
+    10000.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/ml",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "TRF",
+   "panel": "železo",
+   "name": "Transferin",
+   "nclpName": "Transferin (S; hmot. konc. [g/l] *)",
+   "system": "S",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "transferin",
+    "transferrin",
+    "TRF",
+    "S_Transferin"
+   ],
+   "nclp": "03015",
+   "nclpAll": [
+    "03011",
+    "03014",
+    "03015",
+    "03018",
+    "53555",
+    "53556"
+   ],
+   "npu": "NPU26470",
+   "loinc": "3034-6",
+   "loincName": "Transferrin [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "91137"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.8,
+     "high": 4.0,
+     "source": "NCLP",
+     "validFrom": "1997-10-06"
+    }
+   ],
+   "plausible": [
+    0.0,
+    15.0
+   ],
+   "conversions": [
+    {
+     "from": "mg/dl",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "TSAT",
+   "panel": "železo",
+   "name": "Saturace transferinu",
+   "nclpName": "Transferin saturovaný železem (Transferin celkový (S); látkový podíl [1] Vzorec 1)",
+   "system": "TRF",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "saturace transferinu",
+    "TSAT",
+    "sat. transferinu",
+    "saturace Tf"
+   ],
+   "nclp": "11300",
+   "nclpAll": [
+    "11300",
+    "11301"
+   ],
+   "npu": null,
+   "loinc": "2502-3",
+   "loincName": "Iron saturation [Mass Fraction] in Serum or Plasma",
+   "vykony": [],
+   "ref": [],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": "NČLP jednotka 1 (podíl), na zprávách často %. Orientační mez nezjištěna."
+  },
+  {
+   "code": "B12",
+   "panel": "vitaminy",
+   "name": "Vitamin B12",
+   "nclpName": "Vitamin B12 (S; látková konc. [pmol/l] *)",
+   "system": "S",
+   "unit": "pmol/l",
+   "unitAliases": [
+    "pmol/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "B12",
+    "kobalamin",
+    "vitamin B12",
+    "S_Vitamin B12"
+   ],
+   "nclp": "07981",
+   "nclpAll": [
+    "07977",
+    "07981",
+    "19482",
+    "19483"
+   ],
+   "npu": "NPU01700",
+   "loinc": "14685-2",
+   "loincName": "Cobalamin (Vitamin B12) [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93213"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 150.0,
+     "high": 730.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    15.0,
+    1500.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/l",
+     "factor": 0.7378
+    },
+    {
+     "from": "pg/ml",
+     "factor": 0.7378
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "FOL",
+   "panel": "vitaminy",
+   "name": "Folát (kyselina listová)",
+   "nclpName": "Folát (S; látková konc. [nmol/l] *)",
+   "system": "S",
+   "unit": "nmol/l",
+   "unitAliases": [
+    "nmol/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "folát",
+    "kyselina listová",
+    "foláty",
+    "FOL",
+    "S_Folát"
+   ],
+   "nclp": "06975",
+   "nclpAll": [
+    "06973",
+    "06975",
+    "19586",
+    "19587"
+   ],
+   "npu": "NPU02070",
+   "loinc": "14732-2",
+   "loincName": "Folate [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93115"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 6.0,
+     "high": 39.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    0.0,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "µg/l",
+     "factor": 2.266
+    },
+    {
+     "from": "ng/ml",
+     "factor": 2.266
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "VITD",
+   "panel": "vitaminy",
+   "name": "Vitamin D (25-OH, kalcidiol)",
+   "nclpName": "Kalcidiol celkový (S; látková konc. [nmol/l] *)",
+   "system": "S",
+   "unit": "nmol/l",
+   "unitAliases": [
+    "nmol/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "25-OH vitamin D",
+    "25(OH)D",
+    "vitamin D",
+    "kalcidiol",
+    "25-OH-D",
+    "S_Vitamin D celkový"
+   ],
+   "nclp": "07967",
+   "nclpAll": [
+    "07965",
+    "07966",
+    "07967",
+    "07968",
+    "50386",
+    "50387"
+   ],
+   "npu": null,
+   "loinc": null,
+   "loincName": null,
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 75,
+     "high": 250,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.0,
+    2000.0
+   ],
+   "conversions": [
+    {
+     "from": "µg/l",
+     "factor": 2.496
+    },
+    {
+     "from": "ng/ml",
+     "factor": 2.496
+    }
+   ],
+   "note": "LOINC pro celkový 25-OH D v nmol/l neověřen (14635-7 je jen D3)."
+  },
+  {
+   "code": "TSH",
+   "panel": "štítná žláza",
+   "name": "TSH",
+   "nclpName": "TSH (S; arb. látková konc. [mU/l] *)",
+   "system": "S",
+   "unit": "mU/l",
+   "unitAliases": [
+    "mIU/l",
+    "mU/L",
+    "µIU/ml",
+    "uIU/ml"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "TSH",
+    "tyreotropin",
+    "thyreotropin",
+    "S_TSH"
+   ],
+   "nclp": "03048",
+   "nclpAll": [
+    "03045",
+    "03048",
+    "19763",
+    "19764"
+   ],
+   "npu": null,
+   "loinc": "3016-3",
+   "loincName": "Thyrotropin [Units/volume] in Serum or Plasma",
+   "vykony": [
+    "93195"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.3,
+     "high": 3.5,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    0.01,
+    150.0
+   ],
+   "conversions": [
+    {
+     "from": "µIU/ml",
+     "factor": 1
+    },
+    {
+     "from": "mIU/l",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "FT4",
+   "panel": "štítná žláza",
+   "name": "fT4 (volný tyroxin)",
+   "nclpName": "T4 volný (S; látková konc. [pmol/l] *)",
+   "system": "S",
+   "unit": "pmol/l",
+   "unitAliases": [
+    "pmol/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "fT4",
+    "FT4",
+    "T4 volný",
+    "volný tyroxin",
+    "S_T4 volný"
+   ],
+   "nclp": "01835",
+   "nclpAll": [
+    "01832",
+    "01835",
+    "19598",
+    "19599"
+   ],
+   "npu": "NPU03579",
+   "loinc": "14920-3",
+   "loincName": "Thyroxine (T4) free [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93189"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 10.0,
+     "high": 23.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    1.0,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/dl",
+     "factor": 12.87
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "FT3",
+   "panel": "štítná žláza",
+   "name": "fT3 (volný trijodtyronin)",
+   "nclpName": "T3 volný (S; látková konc. [pmol/l] *)",
+   "system": "S",
+   "unit": "pmol/l",
+   "unitAliases": [
+    "pmol/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "fT3",
+    "FT3",
+    "T3 volný",
+    "volný T3",
+    "S_T3 volný"
+   ],
+   "nclp": "01829",
+   "nclpAll": [
+    "01826",
+    "01829",
+    "19596",
+    "19597"
+   ],
+   "npu": "NPU03625",
+   "loinc": "14928-6",
+   "loincName": "Triiodothyronine (T3) Free [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93245"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 3.1,
+     "high": 6.8,
+     "source": "EUC-LP-9"
+    }
+   ],
+   "plausible": [
+    0.01,
+    15.0
+   ],
+   "conversions": [
+    {
+     "from": "pg/ml",
+     "factor": 1.536
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "ATPO",
+   "panel": "štítná žláza",
+   "name": "Anti-TPO",
+   "nclpName": "Anti-mikrosomy (S; arb. látková konc. [kU/l] *)",
+   "system": "S",
+   "unit": "kU/l",
+   "unitAliases": [],
+   "decimals": 0,
+   "aliases": [
+    "anti-TPO",
+    "aTPO",
+    "a-TPO",
+    "protilátky proti tyreoidální peroxidáze",
+    "anti-mikrosomy"
+   ],
+   "nclp": "09480",
+   "nclpAll": [
+    "08461",
+    "09480",
+    "19470",
+    "19471"
+   ],
+   "npu": null,
+   "loinc": "8099-4",
+   "loincName": "Thyroperoxidase Ab [Units/volume] in Serum or Plasma",
+   "vykony": [],
+   "ref": [],
+   "plausible": [
+    0.0,
+    10000.0
+   ],
+   "conversions": [
+    {
+     "from": "IU/ml",
+     "factor": 1
+    }
+   ],
+   "note": "V NČLP pod názvem Anti-mikrosomy [kU/l]. Meze silně závisí na soupravě, orientační neuvádíme."
+  },
+  {
+   "code": "PSA",
+   "panel": "prostata",
+   "name": "PSA celkový",
+   "nclpName": "PSA celkový (S; hmot. konc. [µg/l] *)",
+   "system": "S",
+   "unit": "µg/l",
+   "unitAliases": [
+    "ug/l",
+    "ug/L",
+    "ng/ml",
+    "ng/mL"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "PSA",
+    "tPSA",
+    "PSA celkový",
+    "S_PSA"
+   ],
+   "nclp": "02768",
+   "nclpAll": [
+    "02764",
+    "02768",
+    "19711",
+    "19712"
+   ],
+   "npu": "NPU08669",
+   "loinc": "2857-1",
+   "loincName": "Prostate specific Ag [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81530",
+    "81800",
+    "01131",
+    "01132",
+    "01133"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.5,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": 40,
+     "low": null,
+     "high": 1.7,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 40,
+     "ageTo": 50,
+     "low": null,
+     "high": 2.2,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 50,
+     "ageTo": 60,
+     "low": null,
+     "high": 3.5,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 60,
+     "ageTo": 70,
+     "low": null,
+     "high": 4.5,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 70,
+     "ageTo": null,
+     "low": null,
+     "high": 6.5,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    0.0,
+    2000.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/ml",
+     "factor": 1
+    }
+   ],
+   "note": "Program časného záchytu používá jiné prahy (1,0 a 3,0 µg/l) než věkové referenční meze."
+  },
+  {
+   "code": "PSAF",
+   "panel": "prostata",
+   "name": "PSA volný",
+   "nclpName": "PSA volný (S; hmot. konc. [µg/l] *)",
+   "system": "S",
+   "unit": "µg/l",
+   "unitAliases": [
+    "ug/l",
+    "ug/L",
+    "ng/ml",
+    "ng/mL"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "fPSA",
+    "PSA volný",
+    "volné PSA"
+   ],
+   "nclp": "05112",
+   "nclpAll": [
+    "05108",
+    "05112",
+    "19713",
+    "19714"
+   ],
+   "npu": "NPU12534",
+   "loinc": "10886-0",
+   "loincName": "Prostate Specific Ag Free [Mass/volume] in Serum or Plasma",
+   "vykony": [
+    "81227"
+   ],
+   "ref": [],
+   "plausible": [
+    0.0,
+    2000.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/ml",
+     "factor": 1
+    }
+   ],
+   "note": "Orientační mez nezjištěna."
+  },
+  {
+   "code": "HCY",
+   "panel": "ostatní",
+   "name": "Homocystein",
+   "nclpName": "Homocystein (S; látková konc. [µmol/l] *)",
+   "system": "S",
+   "unit": "µmol/l",
+   "unitAliases": [
+    "umol/l",
+    "umol/L",
+    "µmol/L",
+    "mikromol/l"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "homocystein",
+    "HCY",
+    "S_Homocystein"
+   ],
+   "nclp": "02079",
+   "nclpAll": [
+    "02073",
+    "02074",
+    "02075",
+    "02076",
+    "02077",
+    "02078",
+    "02079",
+    "02080",
+    "02081",
+    "02082",
+    "02083",
+    "02084",
+    "19615",
+    "19616",
+    "50661",
+    "50662",
+    "60662",
+    "60663"
+   ],
+   "npu": "NPU04073",
+   "loinc": "13965-9",
+   "loincName": "Homocysteine [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "81461"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 3.0,
+     "high": 17.0,
+     "source": "NCLP",
+     "validFrom": "1997-06-16"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1000.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "CORT",
+   "panel": "hormony",
+   "name": "Kortizol (ráno)",
+   "nclpName": "Kortizol (S; látková konc. [nmol/l] *)",
+   "system": "S",
+   "unit": "nmol/l",
+   "unitAliases": [
+    "nmol/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "kortizol",
+    "cortisol",
+    "S_Kortizol"
+   ],
+   "nclp": "01480",
+   "nclpAll": [
+    "01477",
+    "01480",
+    "19531",
+    "19532"
+   ],
+   "npu": "NPU01787",
+   "loinc": "14675-3",
+   "loincName": "Cortisol [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93131"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 118.6,
+     "high": 618,
+     "source": "FNMH-LP-19",
+     "note": "odběr 7-9 h"
+    }
+   ],
+   "plausible": [
+    0.0,
+    10000.0
+   ],
+   "conversions": [
+    {
+     "from": "µg/dl",
+     "factor": 27.59
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "TESTO",
+   "panel": "hormony",
+   "name": "Testosteron",
+   "nclpName": "Testosteron (S; látková konc. [nmol/l] *)",
+   "system": "S",
+   "unit": "nmol/l",
+   "unitAliases": [
+    "nmol/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "testosteron",
+    "S_Testosteron"
+   ],
+   "nclp": "02958",
+   "nclpAll": [
+    "02956",
+    "02958",
+    "19745",
+    "19746",
+    "50504",
+    "50505"
+   ],
+   "npu": "NPU59614",
+   "loinc": "14913-8",
+   "loincName": "Testosterone [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93191"
+   ],
+   "ref": [],
+   "plausible": [
+    0.01,
+    50.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/ml",
+     "factor": 3.467
+    }
+   ],
+   "note": "Orientační mez nezjištěna (tabulka ve zdroji nejednoznačná)."
+  },
+  {
+   "code": "PRL",
+   "panel": "hormony",
+   "name": "Prolaktin",
+   "nclpName": "Prolaktin (S; arb. látková konc. [mU/l] *)",
+   "system": "S",
+   "unit": "mU/l",
+   "unitAliases": [
+    "mIU/l",
+    "mU/L",
+    "µIU/ml",
+    "uIU/ml"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "prolaktin",
+    "PRL",
+    "S_Prolaktin"
+   ],
+   "nclp": "02724",
+   "nclpAll": [
+    "02722",
+    "02724",
+    "19705",
+    "19706"
+   ],
+   "npu": "NPU18247",
+   "loinc": null,
+   "loincName": null,
+   "vykony": [
+    "93177"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": 50,
+     "low": 20.0,
+     "high": 500.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 20.0,
+     "high": 400.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    },
+    {
+     "sex": "F",
+     "ageFrom": 50,
+     "ageTo": null,
+     "low": 20.0,
+     "high": 350.0,
+     "source": "NCLP",
+     "validFrom": "2000-04-14"
+    }
+   ],
+   "plausible": [
+    0.1,
+    100000.0
+   ],
+   "conversions": [],
+   "note": "mU/l, LOINC pro tuto jednotku neověřen."
+  },
+  {
+   "code": "PTH",
+   "panel": "hormony",
+   "name": "Parathormon (PTH)",
+   "nclpName": "Parathyrin intaktní (S; látková konc. [pmol/l] *)",
+   "system": "S",
+   "unit": "pmol/l",
+   "unitAliases": [
+    "pmol/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "PTH",
+    "parathormon",
+    "parathyrin",
+    "iPTH",
+    "S_Parathormon"
+   ],
+   "nclp": "03452",
+   "nclpAll": [
+    "03450",
+    "03452",
+    "19715",
+    "19716"
+   ],
+   "npu": null,
+   "loinc": "14866-8",
+   "loincName": "Parathyrin.intact [Moles/volume] in Serum or Plasma",
+   "vykony": [
+    "93171"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.6,
+     "high": 6.9,
+     "source": "FNMH-LP-19"
+    }
+   ],
+   "plausible": [
+    0.0,
+    200.0
+   ],
+   "conversions": [
+    {
+     "from": "ng/l",
+     "factor": 0.106
+    },
+    {
+     "from": "pg/ml",
+     "factor": 0.106
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "WBC",
+   "panel": "krevní obraz",
+   "name": "Leukocyty",
+   "nclpName": "Leukocyty (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "leukocyty",
+    "WBC",
+    "Leu",
+    "B_Leukocyty",
+    "bílé krvinky",
+    "Le"
+   ],
+   "nclp": "02380",
+   "nclpAll": [
+    "02380",
+    "02382",
+    "13808",
+    "57734"
+   ],
+   "npu": "NPU02593",
+   "loinc": "6690-2",
+   "loincName": "Leukocytes [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96163",
+    "96165",
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 4.0,
+     "high": 10.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [
+    {
+     "from": "10^3/µl",
+     "factor": 1
+    },
+    {
+     "from": "G/l",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "RBC",
+   "panel": "krevní obraz",
+   "name": "Erytrocyty",
+   "nclpName": "Erytrocyty (B; num. konc. [10^12/l] *)",
+   "system": "B",
+   "unit": "10^12/l",
+   "unitAliases": [
+    "x10^12/l",
+    "10*12/l",
+    "10^12/L",
+    "T/l",
+    "10¹²/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "erytrocyty",
+    "RBC",
+    "Ery",
+    "B_Erytrocyty",
+    "červené krvinky"
+   ],
+   "nclp": "01673",
+   "nclpAll": [
+    "01673",
+    "01674",
+    "01675",
+    "01677",
+    "13804"
+   ],
+   "npu": "NPU01960",
+   "loinc": "789-8",
+   "loincName": "Erythrocytes [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96163",
+    "96165",
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 3.8,
+     "high": 5.2,
+     "source": "NCLP",
+     "validFrom": "1998-12-09"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 4.0,
+     "high": 5.8,
+     "source": "NCLP",
+     "validFrom": "2014-12-04"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "10^6/µl",
+     "factor": 1
+    },
+    {
+     "from": "T/l",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "HGB",
+   "panel": "krevní obraz",
+   "name": "Hemoglobin",
+   "nclpName": "Hemoglobin (B; hmot. konc. [g/l] *)",
+   "system": "B",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "hemoglobin",
+    "HGB",
+    "Hb",
+    "B_Hemoglobin"
+   ],
+   "nclp": "01990",
+   "nclpAll": [
+    "01990",
+    "01991"
+   ],
+   "npu": "NPU28309",
+   "loinc": "718-7",
+   "loincName": "Hemoglobin [Mass/volume] in Blood",
+   "vykony": [
+    "96163",
+    "96165",
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 120.0,
+     "high": 160.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 135.0,
+     "high": 175.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    300.0
+   ],
+   "conversions": [
+    {
+     "from": "g/dl",
+     "factor": 10
+    }
+   ],
+   "note": "Nezaměnit s HbA1c."
+  },
+  {
+   "code": "HCT",
+   "panel": "krevní obraz",
+   "name": "Hematokrit",
+   "nclpName": "Erytrocyty (hematokrit) (B; objemový podíl [1] *)",
+   "system": "B",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "hematokrit",
+    "HCT",
+    "Htk",
+    "B_Hematokrit"
+   ],
+   "nclp": "02095",
+   "nclpAll": [
+    "02095",
+    "02096",
+    "02097",
+    "02099"
+   ],
+   "npu": "NPU01961",
+   "loinc": "4544-3",
+   "loincName": "Hematocrit [Volume Fraction] of Blood by Automated count",
+   "vykony": [
+    "96163",
+    "96165",
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "F",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.35,
+     "high": 0.47,
+     "source": "NCLP",
+     "validFrom": "2006-12-14"
+    },
+    {
+     "sex": "M",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.4,
+     "high": 0.5,
+     "source": "NCLP",
+     "validFrom": "2006-12-14"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": "Podíl 0,40-0,50 nebo procenta 40-50."
+  },
+  {
+   "code": "MCV",
+   "panel": "krevní obraz",
+   "name": "MCV (střední objem erytrocytu)",
+   "nclpName": "Erytrocyty (MCV) (Erytrocyty(B); entitní objem [fl] *)",
+   "system": "ERC(B)",
+   "unit": "fl",
+   "unitAliases": [],
+   "decimals": 1,
+   "aliases": [
+    "MCV",
+    "střední objem erytrocytu",
+    "B_MCV"
+   ],
+   "nclp": "02417",
+   "nclpAll": [
+    "02417",
+    "02419",
+    "13812"
+   ],
+   "npu": "NPU01944",
+   "loinc": "787-2",
+   "loincName": "MCV [Entitic mean volume] in Red Blood Cells by Automated count",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 82.0,
+     "high": 98.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    20.0,
+    150.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "MCH",
+   "panel": "krevní obraz",
+   "name": "MCH (hemoglobin v erytrocytu)",
+   "nclpName": "Hemoglobin (MCH) (Erytrocyty(B); entitní hmotnost [pg] *)",
+   "system": "ERC(B)",
+   "unit": "pg",
+   "unitAliases": [],
+   "decimals": 1,
+   "aliases": [
+    "MCH",
+    "barvivo erytrocytu",
+    "B_MCH"
+   ],
+   "nclp": "12271",
+   "nclpAll": [
+    "03389",
+    "12271"
+   ],
+   "npu": "NPU26880",
+   "loinc": "785-6",
+   "loincName": "MCH [Entitic mass] by Automated count",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 28.0,
+     "high": 34.0,
+     "source": "NCLP",
+     "validFrom": "1998-09-23"
+    }
+   ],
+   "plausible": [
+    0.0,
+    60.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "MCHC",
+   "panel": "krevní obraz",
+   "name": "MCHC (střední koncentrace Hb)",
+   "nclpName": "Hemoglobin (MCHC) (Erytrocyty(B); hmot. konc. [g/l] *)",
+   "system": "ERC(B)",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "MCHC",
+    "B_MCHC"
+   ],
+   "nclp": "12273",
+   "nclpAll": [
+    "03390",
+    "12273"
+   ],
+   "npu": "NPU28315",
+   "loinc": "786-4",
+   "loincName": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 320.0,
+     "high": 360.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    50.0,
+    600.0
+   ],
+   "conversions": [
+    {
+     "from": "g/dl",
+     "factor": 10
+    }
+   ],
+   "note": "Některé zprávy uvádějí podíl 0,32-0,36."
+  },
+  {
+   "code": "RDW",
+   "panel": "krevní obraz",
+   "name": "RDW (šíře distribuce erytrocytů)",
+   "nclpName": "Erytrocyty (RDW) (Erytrocyty(B); relat. směr. odch. výb. [1] *)",
+   "system": "ERC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "RDW",
+    "RDW-CV",
+    "B_RDW",
+    "erytrocytární distribuční šíře"
+   ],
+   "nclp": "04768",
+   "nclpAll": [
+    "04768",
+    "04769"
+   ],
+   "npu": null,
+   "loinc": "788-0",
+   "loincName": "Erythrocyte [DistWidth] in Blood by Automated count",
+   "vykony": [],
+   "ref": [],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": "Orientační mez z primárního zdroje nezjištěna. RDW-SD (fl) je jiná veličina."
+  },
+  {
+   "code": "PLT",
+   "panel": "krevní obraz",
+   "name": "Trombocyty",
+   "nclpName": "Trombocyty (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "trombocyty",
+    "PLT",
+    "Tromb",
+    "Tro",
+    "B_Trombocyty",
+    "destičky"
+   ],
+   "nclp": "02686",
+   "nclpAll": [
+    "02686",
+    "02687",
+    "02688",
+    "02690",
+    "13831",
+    "57797"
+   ],
+   "npu": "NPU03568",
+   "loinc": "777-3",
+   "loincName": "Platelets [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96163",
+    "96165",
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 150.0,
+     "high": 400.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1500.0
+   ],
+   "conversions": [
+    {
+     "from": "10^3/µl",
+     "factor": 1
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "MPV",
+   "panel": "krevní obraz",
+   "name": "MPV (střední objem trombocytu)",
+   "nclpName": "Trombocyty (MPV) (Trombocyty(B); entitní objem [fl] *)",
+   "system": "PLT(B)",
+   "unit": "fl",
+   "unitAliases": [],
+   "decimals": 1,
+   "aliases": [
+    "MPV",
+    "střední objem trombocytu"
+   ],
+   "nclp": "04724",
+   "nclpAll": [
+    "04724",
+    "04726",
+    "09348",
+    "13818"
+   ],
+   "npu": "NPU03562",
+   "loinc": "32623-1",
+   "loincName": "Platelet [Entitic mean volume] in Blood by Automated count",
+   "vykony": [],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 7.8,
+     "high": 11.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "NEUTR",
+   "panel": "diferenciál",
+   "name": "Neutrofily (podíl)",
+   "nclpName": "Neutrofily (Leukocyty(B); num. podíl [1] *)",
+   "system": "LKC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "neutrofily",
+    "NEU%",
+    "neutrofily %",
+    "segmenty",
+    "Neu",
+    "B_Neutrofily"
+   ],
+   "nclp": "03620",
+   "nclpAll": [
+    "03620",
+    "03621",
+    "12483",
+    "55010"
+   ],
+   "npu": "NPU03983",
+   "loinc": "770-8",
+   "loincName": "Neutrophils/Leukocytes in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.45,
+     "high": 0.7,
+     "source": "NCLP",
+     "validFrom": "2014-12-04"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": "Stejný název pro podíl i absolutní počet, rozlišit jednotkou."
+  },
+  {
+   "code": "NEUABS",
+   "panel": "diferenciál",
+   "name": "Neutrofily (absolutní počet)",
+   "nclpName": "Neutrofily (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "neutrofily abs",
+    "NEU#",
+    "neutrofily absolutní počet",
+    "ANC"
+   ],
+   "nclp": "03616",
+   "nclpAll": [
+    "03616",
+    "03617",
+    "12369",
+    "57774"
+   ],
+   "npu": "NPU02902",
+   "loinc": "751-8",
+   "loincName": "Neutrophils [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 2.0,
+     "high": 7.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "LYMR",
+   "panel": "diferenciál",
+   "name": "Lymfocyty (podíl)",
+   "nclpName": "Lymfocyty (Leukocyty(B); num. podíl [1] *)",
+   "system": "LKC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "lymfocyty",
+    "LYM%",
+    "Lym",
+    "B_Lymfocyty"
+   ],
+   "nclp": "03593",
+   "nclpAll": [
+    "03593",
+    "03594",
+    "12471",
+    "54976"
+   ],
+   "npu": "NPU03965",
+   "loinc": "736-9",
+   "loincName": "Lymphocytes/Leukocytes in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.2,
+     "high": 0.45,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "LYMABS",
+   "panel": "diferenciál",
+   "name": "Lymfocyty (absolutní počet)",
+   "nclpName": "Lymfocyty (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "lymfocyty abs",
+    "LYM#",
+    "lymfocyty absolutní počet"
+   ],
+   "nclp": "03589",
+   "nclpAll": [
+    "03589",
+    "03590",
+    "03591",
+    "12365"
+   ],
+   "npu": "NPU02636",
+   "loinc": "731-0",
+   "loincName": "Lymphocytes [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.8,
+     "high": 4.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "MONOR",
+   "panel": "diferenciál",
+   "name": "Monocyty (podíl)",
+   "nclpName": "Monocyty (Leukocyty(B); num. podíl [1] *)",
+   "system": "LKC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "monocyty",
+    "MONO%",
+    "Mono",
+    "B_Monocyty"
+   ],
+   "nclp": "03598",
+   "nclpAll": [
+    "03598",
+    "03599",
+    "12478",
+    "54983"
+   ],
+   "npu": "NPU03966",
+   "loinc": "5905-5",
+   "loincName": "Monocytes/Leukocytes in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.02,
+     "high": 0.12,
+     "source": "NCLP",
+     "validFrom": "2006-12-14"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "MONOABS",
+   "panel": "diferenciál",
+   "name": "Monocyty (absolutní počet)",
+   "nclpName": "Monocyty (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "monocyty abs",
+    "MONO#"
+   ],
+   "nclp": "03595",
+   "nclpAll": [
+    "03595",
+    "03596",
+    "12367",
+    "57759"
+   ],
+   "npu": "NPU02840",
+   "loinc": "742-7",
+   "loincName": "Monocytes [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.08,
+     "high": 1.2,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "EOSR",
+   "panel": "diferenciál",
+   "name": "Eozinofily (podíl)",
+   "nclpName": "Eozinofily (Leukocyty(B); num. podíl [1] *)",
+   "system": "LKC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "eozinofily",
+    "eosinofily",
+    "EO%",
+    "Eos",
+    "B_Eozinofily"
+   ],
+   "nclp": "03503",
+   "nclpAll": [
+    "03503",
+    "03504",
+    "12460",
+    "54953"
+   ],
+   "npu": "NPU03967",
+   "loinc": "713-8",
+   "loincName": "Eosinophils/Leukocytes in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.05,
+     "source": "NCLP",
+     "validFrom": "2014-12-04"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "EOSABS",
+   "panel": "diferenciál",
+   "name": "Eozinofily (absolutní počet)",
+   "nclpName": "Eozinofily (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "eozinofily abs",
+    "EO#",
+    "eosinofily abs"
+   ],
+   "nclp": "03500",
+   "nclpAll": [
+    "03500",
+    "03501",
+    "03502",
+    "12348"
+   ],
+   "npu": "NPU01933",
+   "loinc": "711-2",
+   "loincName": "Eosinophils [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.5,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    400.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "BASR",
+   "panel": "diferenciál",
+   "name": "Bazofily (podíl)",
+   "nclpName": "Bazofily (Leukocyty(B); num. podíl [1] *)",
+   "system": "LKC(B)",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 3,
+   "aliases": [
+    "bazofily",
+    "basofily",
+    "BASO%",
+    "Baso",
+    "B_Bazofily"
+   ],
+   "nclp": "03472",
+   "nclpAll": [
+    "03472",
+    "03473",
+    "12449",
+    "54940"
+   ],
+   "npu": "NPU03968",
+   "loinc": "706-2",
+   "loincName": "Basophils/Leukocytes in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.01,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1.0
+   ],
+   "conversions": [
+    {
+     "from": "%",
+     "factor": 0.01
+    }
+   ],
+   "note": null
+  },
+  {
+   "code": "BASABS",
+   "panel": "diferenciál",
+   "name": "Bazofily (absolutní počet)",
+   "nclpName": "Bazofily (B; num. konc. [10^9/l] *)",
+   "system": "B",
+   "unit": "10^9/l",
+   "unitAliases": [
+    "x10^9/l",
+    "10*9/l",
+    "10^9/L",
+    "x10e9/l",
+    "10e9/l",
+    "G/l",
+    "10⁹/l"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "bazofily abs",
+    "BASO#"
+   ],
+   "nclp": "03469",
+   "nclpAll": [
+    "03469",
+    "03470",
+    "03471",
+    "12347"
+   ],
+   "npu": "NPU01349",
+   "loinc": "704-7",
+   "loincName": "Basophils [#/volume] in Blood by Automated count",
+   "vykony": [
+    "96167"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.02,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "INR",
+   "panel": "koagulace",
+   "name": "Protrombinový test (INR)",
+   "nclpName": "PT INR (P; rel. čas [1] Výpočet)",
+   "system": "P",
+   "unit": "1",
+   "unitAliases": [
+    "1/1",
+    "podíl",
+    "ratio",
+    "-"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "INR",
+    "PT INR",
+    "Quick",
+    "PT",
+    "protrombinový čas",
+    "P_PT INR",
+    "Quickův test"
+   ],
+   "nclp": "03571",
+   "nclpAll": [
+    "03571"
+   ],
+   "npu": null,
+   "loinc": "6301-6",
+   "loincName": "INR in Platelet poor plasma by Coagulation assay",
+   "vykony": [
+    "96623"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 0.8,
+     "high": 1.2,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    20.0
+   ],
+   "conversions": [],
+   "note": "U léčby warfarinem platí terapeutické, ne referenční rozmezí."
+  },
+  {
+   "code": "APTT",
+   "panel": "koagulace",
+   "name": "APTT",
+   "nclpName": "APTT (P; čas [s] *)",
+   "system": "P",
+   "unit": "s",
+   "unitAliases": [],
+   "decimals": 1,
+   "aliases": [
+    "aPTT",
+    "APTT",
+    "P_APTT"
+   ],
+   "nclp": "03455",
+   "nclpAll": [
+    "03455",
+    "03456",
+    "03458",
+    "03459"
+   ],
+   "npu": null,
+   "loinc": "14979-9",
+   "loincName": "aPTT in Platelet poor plasma by Coagulation assay",
+   "vykony": [
+    "96621"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 28.0,
+     "high": 45.0,
+     "source": "NCLP",
+     "validFrom": "1998-06-08"
+    }
+   ],
+   "plausible": [
+    0.0,
+    1000.0
+   ],
+   "conversions": [],
+   "note": "Existuje i APTT poměr (03465)."
+  },
+  {
+   "code": "FBG",
+   "panel": "koagulace",
+   "name": "Fibrinogen",
+   "nclpName": "Fibrinogen (P; hmot. konc. [g/l] *)",
+   "system": "P",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "fibrinogen",
+    "FBG",
+    "FIB",
+    "P_Fibrinogen"
+   ],
+   "nclp": "01762",
+   "nclpAll": [
+    "01762",
+    "01763",
+    "01766",
+    "03522",
+    "03524",
+    "03525",
+    "17428"
+   ],
+   "npu": "NPU19645",
+   "loinc": "3255-7",
+   "loincName": "Fibrinogen [Mass/volume] in Platelet poor plasma by Coagulation assay",
+   "vykony": [
+    "96325"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": 1.8,
+     "high": 4.2,
+     "source": "NCLP",
+     "validFrom": "2014-12-04"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [],
+   "note": null
+  },
+  {
+   "code": "DDIM",
+   "panel": "koagulace",
+   "name": "D-dimery (FEU)",
+   "nclpName": "D-dimery (FEU) (P; hmot. konc. [mg/l] *)",
+   "system": "P",
+   "unit": "mg/l",
+   "unitAliases": [
+    "mg/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "D-dimer",
+    "D-dimery",
+    "DDI",
+    "P_D-dimery"
+   ],
+   "nclp": "16432",
+   "nclpAll": [
+    "16432",
+    "16433",
+    "16434",
+    "16435",
+    "16436",
+    "16437",
+    "17421"
+   ],
+   "npu": null,
+   "loinc": "48065-7",
+   "loincName": "Fibrin D-dimer FEU [Mass/volume] in Platelet poor plasma",
+   "vykony": [
+    "96515",
+    "01146"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 18,
+     "ageTo": null,
+     "low": null,
+     "high": 0.5,
+     "source": "NCLP",
+     "validFrom": "2014-12-04"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100.0
+   ],
+   "conversions": [
+    {
+     "from": "µg/l FEU",
+     "factor": 0.001
+    },
+    {
+     "from": "ng/ml FEU",
+     "factor": 0.001
+    }
+   ],
+   "note": "Rozlišovat FEU a DDU (klíč 03492), nepřevádět automaticky."
+  },
+  {
+   "code": "UPH",
+   "panel": "moč",
+   "name": "pH moči",
+   "nclpName": "pH (U; pH [-] *)",
+   "system": "U",
+   "unit": "-",
+   "unitAliases": [],
+   "decimals": 1,
+   "aliases": [
+    "pH",
+    "U_pH",
+    "pH moče"
+   ],
+   "nclp": "11280",
+   "nclpAll": [
+    "11280",
+    "11281"
+   ],
+   "npu": "NPU02415",
+   "loinc": "2756-5",
+   "loincName": "pH of Urine",
+   "vykony": [
+    "81347"
+   ],
+   "ref": [],
+   "plausible": [
+    4.0,
+    11.0
+   ],
+   "conversions": [],
+   "note": "Orientační mez z primárního zdroje nezjištěna."
+  },
+  {
+   "code": "UPROT",
+   "panel": "moč",
+   "name": "Bílkovina v moči",
+   "nclpName": "Protein celkový (U; hmot. konc. [g/l] *)",
+   "system": "U",
+   "unit": "g/l",
+   "unitAliases": [
+    "g/L"
+   ],
+   "decimals": 2,
+   "aliases": [
+    "U_Bílkovina",
+    "bílkovina v moči",
+    "proteinurie",
+    "U_Protein"
+   ],
+   "nclp": "02758",
+   "nclpAll": [
+    "02758",
+    "02759",
+    "12314",
+    "54793"
+   ],
+   "npu": "NPU03958",
+   "loinc": null,
+   "loincName": null,
+   "vykony": [
+    "81369",
+    "81129"
+   ],
+   "ref": [],
+   "plausible": [
+    0.0,
+    50.0
+   ],
+   "conversions": [],
+   "note": "Semikvantitativní proužek má jinou položku (03413, neg, +, ++)."
+  },
+  {
+   "code": "UERY",
+   "panel": "moč",
+   "name": "Erytrocyty v moči",
+   "nclpName": "Erytrocyty (U; num. konc. [10^6/l] *)",
+   "system": "U",
+   "unit": "10^6/l",
+   "unitAliases": [
+    "1/µl",
+    "/ul",
+    "ery/µl",
+    "leu/µl",
+    "10^6/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "U_Erytrocyty",
+    "erytrocyty v moči",
+    "ery v moči",
+    "sediment ery"
+   ],
+   "nclp": "03355",
+   "nclpAll": [
+    "03355",
+    "03356",
+    "09238",
+    "58557"
+   ],
+   "npu": "NPU03842",
+   "loinc": null,
+   "loincName": null,
+   "vykony": [
+    "81347",
+    "81325"
+   ],
+   "ref": [],
+   "plausible": [
+    0.05,
+    100000.0
+   ],
+   "conversions": [],
+   "note": "Často 1/µl (= 10^6/l)."
+  },
+  {
+   "code": "ULEU",
+   "panel": "moč",
+   "name": "Leukocyty v moči",
+   "nclpName": "Leukocyty (U; num. konc. [10^6/l] *)",
+   "system": "U",
+   "unit": "10^6/l",
+   "unitAliases": [
+    "1/µl",
+    "/ul",
+    "ery/µl",
+    "leu/µl",
+    "10^6/L"
+   ],
+   "decimals": 1,
+   "aliases": [
+    "U_Leukocyty",
+    "leukocyty v moči",
+    "leu v moči",
+    "sediment leu"
+   ],
+   "nclp": "03384",
+   "nclpAll": [
+    "03384",
+    "03385",
+    "09322",
+    "58091"
+   ],
+   "npu": "NPU10505",
+   "loinc": null,
+   "loincName": null,
+   "vykony": [
+    "81347",
+    "81325"
+   ],
+   "ref": [],
+   "plausible": [
+    0.1,
+    100.0
+   ],
+   "conversions": [],
+   "note": "Často 1/µl (= 10^6/l)."
+  },
+  {
+   "code": "TOKS",
+   "panel": "stolice",
+   "name": "Hemoglobin ve stolici (TOKS/FIT)",
+   "nclpName": "Hemoglobin (OK) (Stolice; hmot. obsah [µg/g] *)",
+   "system": "F",
+   "unit": "µg/g",
+   "unitAliases": [
+    "ug/g",
+    "µg Hb/g"
+   ],
+   "decimals": 0,
+   "aliases": [
+    "TOKS",
+    "FIT",
+    "okultní krvácení",
+    "F_Hemoglobin",
+    "test na okultní krvácení"
+   ],
+   "nclp": "17988",
+   "nclpAll": [
+    "17988",
+    "17989"
+   ],
+   "npu": null,
+   "loinc": "29771-3",
+   "loincName": "Hemoglobin [Presence] in Stool from gastrointestinal lower by Immunoassay",
+   "vykony": [
+    "15118",
+    "15119",
+    "15120",
+    "15121",
+    "81733"
+   ],
+   "ref": [
+    {
+     "sex": "*",
+     "ageFrom": 45,
+     "ageTo": 75,
+     "low": null,
+     "high": 15,
+     "source": "MZD-CRC-2027",
+     "note": "cut-off screeningu 15 µg Hb/g stolice"
+    }
+   ],
+   "plausible": [
+    0.0,
+    100000.0
+   ],
+   "conversions": [],
+   "note": "Výsledek programu je pod/nad mezí, ne referenční interval."
+  }
+ ]
+}

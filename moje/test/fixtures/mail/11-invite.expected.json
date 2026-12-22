@@ -1,0 +1,39 @@
+{
+  "subject": "Pozvánka: Porada",
+  "from": {
+    "name": "Petr Test",
+    "address": "petr@example.org"
+  },
+  "text": "Zveme vas na poradu.",
+  "attachments": [
+    {
+      "path": "1.3",
+      "type": "text/calendar",
+      "filename": null,
+      "size": 528,
+      "inline": false,
+      "method": "REQUEST"
+    },
+    {
+      "path": "2",
+      "type": "application/ics",
+      "filename": "invite.ics",
+      "size": 528,
+      "inline": false
+    }
+  ],
+  "invite": {
+    "method": "REQUEST",
+    "uid": "inv-1@example.org",
+    "summary": "Porada k projektu, 1. část",
+    "start": "2027-01-05T13:00:00Z",
+    "end": "2027-01-05T14:00:00Z",
+    "partstat": "NEEDS-ACTION"
+  },
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

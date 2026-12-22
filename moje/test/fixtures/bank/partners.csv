@@ -1,0 +1,5 @@
+﻿"Datum provedení";"Datum zúčtování";"Směr";"Typ";"Částka";"Měna";"Původní částka";"Původní měna";"Název protistrany";"Číslo účtu protistrany";"Kód banky protistrany";"IBAN protistrany";"Variabilní symbol";"Konstantní symbol";"Specifický symbol";"Zpráva pro příjemce";"Poznámka pro mě";"Držitel karty";"Číslo karty";"Identifikace transakce"
+"1. 6. 2026";"3. 6. 2026";"Odchozí";"Platba kartou";"1 234,50";"CZK";"1 234,50";"CZK";"TESCO EXTRA";"";"";"";"";"";"";"";"";"JANA VZOROVÁ";"5168 **** **** 0000";"PB-0001"
+"5. 6. 2026";"6. 6. 2026";"Odchozí";"Platba kartou";"247,30";"CZK";"9,99";"EUR";"NETFLIX.COM";"";"";"";"";"";"";"";"";"";"";"PB-0002"
+"10. 6. 2026";"10. 6. 2026";"Příchozí";"Příchozí platba";"5 000,00";"CZK";"";"";"JANA VZOROVÁ";"2900000001";"2010";"";"";"";"";"Rezerva";"";"";"";"PB-0003"
+"29. 6. 2026";"";"Odchozí";"Platba kartou";"75,00";"CZK";"";"";"COSTA COFFEE";"";"";"";"";"";"";"";"";"";"";"PB-0004"

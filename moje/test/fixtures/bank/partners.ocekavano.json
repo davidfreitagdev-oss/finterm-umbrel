@@ -1,0 +1,65 @@
+[
+ {
+  "ucet": null,
+  "vynechano": 1,
+  "pohyby": [
+   {
+    "id": "PB-0001",
+    "zauctovano": "2026-06-03",
+    "provedeno": "2026-06-01",
+    "castka": -123450,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "karta",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": "TESCO EXTRA",
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "Platba kartou"
+   },
+   {
+    "id": "PB-0002",
+    "zauctovano": "2026-06-06",
+    "provedeno": "2026-06-05",
+    "castka": -24730,
+    "mena": "CZK",
+    "puvCastka": 999,
+    "puvMena": "EUR",
+    "druh": "karta",
+    "protiucet": null,
+    "protistrana": null,
+    "obchodnik": "NETFLIX.COM",
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": null,
+    "typBanky": "Platba kartou"
+   },
+   {
+    "id": "PB-0003",
+    "zauctovano": "2026-06-10",
+    "provedeno": null,
+    "castka": 500000,
+    "mena": "CZK",
+    "puvCastka": null,
+    "puvMena": null,
+    "druh": "prevod",
+    "protiucet": "2900000001/2010",
+    "protistrana": "JANA VZOROVÁ",
+    "obchodnik": null,
+    "mesto": null,
+    "vs": null,
+    "ks": null,
+    "ss": null,
+    "zprava": "Rezerva",
+    "typBanky": "Příchozí platba"
+   }
+  ]
+ }
+]

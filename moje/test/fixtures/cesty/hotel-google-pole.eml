@@ -1,0 +1,43 @@
+From: Vzorovy hotel <info@hotel.example>
+To: jana@vzorova.example
+Subject: Rezervace hotelu
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <hotel-google-pole@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+UG90dnJ6ZW7DrSBqZSB2IEhUTUwgxI3DoXN0aS4=
+--hranice-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html><html><head><meta charset=3D"utf-8"></head><body><script typ=
+e=3D"application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "LodgingReservation",
+ "reservationNumber": "abc456",
+ "underName": {
+  "@type": "Person",
+  "name": "Jana Vzorov=C3=A1"
+ },
+ "reservationStatus": "http://schema.org/Confirmed",
+ "reservationFor": {
+  "@type": "LodgingBusiness",
+  "name": "Hotel U Vzoru",
+  "address": {
+   "@type": "PostalAddress",
+   "streetAddress": "Rua Exemplo 1",
+   "addressLocality": "Lisboa",
+   "postalCode": "1000-000",
+   "addressCountry": "PT"
+  },
+  "telephone": "+351 000 000 000"
+ },
+ "checkinDate": "2027-03-04T15:00:00+00:00",
+ "checkoutDate": "2027-03-11T11:00:00+00:00"
+}</script><h1>Potvrzen=C3=AD rezervace</h1></body></html>
+--hranice-alt--

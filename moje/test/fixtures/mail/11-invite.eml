@@ -1,0 +1,60 @@
+From: Petr Test <petr@example.org>
+To: ja@example.com
+Subject: =?UTF-8?Q?Pozv=C3=A1nka=3A_Porada?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <k11@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="m1"
+
+--m1
+Content-Type: multipart/alternative; boundary="a1"
+
+--a1
+Content-Type: text/plain; charset="UTF-8"
+
+Zveme vas na poradu.
+--a1
+Content-Type: text/html; charset="UTF-8"
+
+<p>Zveme vas na poradu.</p>
+--a1
+Content-Type: text/calendar; charset="UTF-8"; method=REQUEST
+Content-Transfer-Encoding: 8bit
+
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:REQUEST
+BEGIN:VEVENT
+DTSTART:20270105T130000Z
+DTEND:20270105T140000Z
+DTSTAMP:20261221T080000Z
+ORGANIZER;CN=Petr Test:mailto:petr@example.org
+UID:inv-1@example.org
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=
+ TRUE;CN=ja@example.com;X-NUM-GUESTS=0:mailto:ja@example.com
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Porada k projektu\, 1. část
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
+
+--a1--
+--m1
+Content-Type: application/ics; name="invite.ics"
+Content-Disposition: attachment; filename="invite.ics"
+Content-Transfer-Encoding: base64
+
+QkVHSU46VkNBTEVOREFSDQpQUk9ESUQ6LS8vR29vZ2xlIEluYy8vR29vZ2xlIENhbGVuZGFyIDcw
+LjkwNTQvL0VODQpWRVJTSU9OOjIuMA0KQ0FMU0NBTEU6R1JFR09SSUFODQpNRVRIT0Q6UkVRVUVT
+VA0KQkVHSU46VkVWRU5UDQpEVFNUQVJUOjIwMjcwMTA1VDEzMDAwMFoNCkRURU5EOjIwMjcwMTA1
+VDE0MDAwMFoNCkRUU1RBTVA6MjAyNjEyMjFUMDgwMDAwWg0KT1JHQU5JWkVSO0NOPVBldHIgVGVz
+dDptYWlsdG86cGV0ckBleGFtcGxlLm9yZw0KVUlEOmludi0xQGV4YW1wbGUub3JnDQpBVFRFTkRF
+RTtDVVRZUEU9SU5ESVZJRFVBTDtST0xFPVJFUS1QQVJUSUNJUEFOVDtQQVJUU1RBVD1ORUVEUy1B
+Q1RJT047UlNWUD0NCiBUUlVFO0NOPWphQGV4YW1wbGUuY29tO1gtTlVNLUdVRVNUUz0wOm1haWx0
+bzpqYUBleGFtcGxlLmNvbQ0KU0VRVUVOQ0U6MA0KU1RBVFVTOkNPTkZJUk1FRA0KU1VNTUFSWTpQ
+b3JhZGEgayBwcm9qZWt0dVwsIDEuIMSNw6FzdA0KVFJBTlNQOk9QQVFVRQ0KRU5EOlZFVkVOVA0K
+RU5EOlZDQUxFTkRBUg0K
+--m1--

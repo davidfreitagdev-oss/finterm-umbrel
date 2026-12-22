@@ -1,0 +1,22 @@
+From: Jana <jana@vzorova.example>
+To: jana@vzorova.example
+Subject: =?UTF-8?B?RndkOiBQb3R2cnplbsOtIGxldHUgVlpPUjQy?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <preposlany-bez-dat@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+UG90dnJ6ZW7DrSBqZSB2IEhUTUwgxI3DoXN0aS4=
+--hranice-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48
+Ym9keT4tLS0tLS0tLS0tIEZvcndhcmRlZCBtZXNzYWdlIC0tLS0tLS0tLTxicj5MZXQgWFYgMTEw
+LCA0LiAzLiAyMDI3IDY6MTUgUHJhaGEg4oCTIExpc2Fib248aDE+RndkPC9oMT48L2JvZHk+PC9o
+dG1sPg==
+--hranice-alt--

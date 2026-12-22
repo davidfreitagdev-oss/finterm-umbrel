@@ -1,0 +1,17 @@
+{
+  "subject": "Re: Termín",
+  "from": {
+    "name": "Karel",
+    "address": "karel@example.org"
+  },
+  "text": "Ahoj, čtvrtek mi vyhovuje. Přijedu vlakem, takže to stihnu až po desáté.\nFrom řádek začíná slovem From.\n\nDne 17. 12. 2026 v 9:15 Já Sám napsal(a):\n> Hodí se ti čtvrtek dopoledne?\n>> Starší text\n\n-- \nKarel Novák\ntel. 000 000 000",
+  "visible": "Ahoj, čtvrtek mi vyhovuje. Přijedu vlakem, takže to stihnu až po desáté.\nFrom řádek začíná slovem From.",
+  "mode": "top",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

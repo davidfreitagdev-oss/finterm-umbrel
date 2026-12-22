@@ -1,0 +1,21 @@
+From: Obchod <news@shop.example>
+To: ja@example.com
+Subject: Slevy
+Date: Thu, 17 Dec 2026 06:00:00 +0100
+Message-ID: <g7@shop.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html><html><head><title>Titulek</title><style>p{color:red} /* </p> */</style></head><body>
+<div style="display:none;max-height:0">Skrytý předtext &zwnj;&nbsp;</div>
+<!-- komentář <p>nevidět</p> -->
+<h1>Z&aacute;kazn&iacute;k &amp; sleva</h1>
+<p>Dobr&#253; den,<br>nab&#xED;z&iacute;me <a href="https://shop.example/akce?a=1&amp;b=2">letáky</a>
+   a&nbsp;dal&scaron;&iacute;.</p>
+<table><tr><th>Zboží</th><th>Cena</th></tr><tr><td>Káva</td><td>89&nbsp;Kč</td></tr><tr><td></td><td></td></tr></table>
+<ul><li>první</li><li>druhý <b>bod</b></li></ul>
+<script>document.write("<p>zlo</p>")</script>
+<img src="https://t.example/p.gif" width="1" height="1" alt="měření"><img src="x.png" alt="Banner">
+<p><a href="https://shop.example/odhlasit"><img src="o.png"></a> 3 &lt; 5 &neznama; &#150;</p>
+</body></html>

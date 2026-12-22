@@ -1,0 +1,38 @@
+From: Vzorove drahy <eshop@drahy.example>
+To: jana@vzorova.example
+Subject: =?UTF-8?B?SsOtemRlbmthIHMga2FsZW5kw6HFmWVt?=
+Date: Mon, 21 Dec 2026 09:00:00 +0100
+Message-ID: <vlak-jen-ics@vzorek.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="hranice-mix"
+
+--hranice-mix
+Content-Type: multipart/alternative; boundary="hranice-alt"
+
+--hranice-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+SsOtemRlbmthIGplIHYgcMWZw61sb3plLg==
+--hranice-alt--
+--hranice-mix
+Content-Type: text/calendar; name="jizda.ics"
+Content-Disposition: attachment; filename="jizda.ics"
+Content-Transfer-Encoding: base64
+
+QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL1Z6b3JvdmUgZHJhaHkvL0Na
+DQpCRUdJTjpWVElNRVpPTkUNClRaSUQ6RXVyb3BlL1ByYWd1ZQ0KQkVHSU46U1RBTkRBUkQNCkRU
+U1RBUlQ6MTk3MDEwMjVUMDMwMDAwDQpUWk9GRlNFVEZST006KzAyMDANClRaT0ZGU0VUVE86KzAx
+MDANCkVORDpTVEFOREFSRA0KRU5EOlZUSU1FWk9ORQ0KQkVHSU46VkVWRU5UDQpVSUQ6MTIzNDU2
+N0BkcmFoeS5leGFtcGxlDQpEVFNUQU1QOjIwMjYxMjIxVDA4MDAwMFoNCkRUU1RBUlQ7VFpJRD1F
+dXJvcGUvUHJhZ3VlOjIwMjcwMTIwVDE0MjAwMA0KRFRFTkQ7VFpJRD1FdXJvcGUvUHJhZ3VlOjIw
+MjcwMTIwVDE2NTUwMA0KU1VNTUFSWTpQcmFoYSBobC5uLiDihpIgT3N0cmF2YSBobC5uLg0KTE9D
+QVRJT046UHJhaGEgaGwubi4NCkRFU0NSSVBUSU9OOkvDs2QgdHJhbnNha2NlOiBBQkMxMjNcblbF
+r3ogMTJcLCBtw61zdG8gNDVcblZlbG1pIGRsb3Vow70gcG9waXNcLCBrdGVyw70gc2UgcG9kbGUg
+UkZDDQogIDU1NDUgbMOhbWUgbmEgNzUgb2t0ZXRlY2gNCkJFR0lOOlZBTEFSTQ0KQUNUSU9OOkRJ
+U1BMQVkNCkRFU0NSSVBUSU9OOlDFmWlwb21lbnV0w60NClRSSUdHRVI6LVBUMUgNCkVORDpWQUxB
+Uk0NCkVORDpWRVZFTlQNCkJFR0lOOlZFVkVOVA0KVUlEOjJAZHJhaHkuZXhhbXBsZQ0KRFRTVEFN
+UDoyMDI2MTIyMVQwODAwMDBaDQpEVFNUQVJUOjIwMjcwMTI0VDEzMDUwMFoNCkRURU5EOjIwMjcw
+MTI0VDE1NDAwMFoNClNVTU1BUlk6T3N0cmF2YSBobC5uLiDihpIgUHJhaGEgaGwubi4NCkVORDpW
+RVZFTlQNCkVORDpWQ0FMRU5EQVINCg==
+--hranice-mix--

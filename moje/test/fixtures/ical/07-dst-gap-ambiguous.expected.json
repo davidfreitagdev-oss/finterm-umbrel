@@ -1,0 +1,49 @@
+{
+ "from": "2026-10-01T00:00:00Z",
+ "to": "2027-05-01T00:00:00Z",
+ "events": [
+  {
+   "summary": "Podzim",
+   "start": "2026-10-24T00:30:00Z",
+   "end": "2026-10-24T01:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Podzim",
+   "start": "2026-10-25T00:30:00Z",
+   "end": "2026-10-25T01:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Podzim",
+   "start": "2026-10-26T01:30:00Z",
+   "end": "2026-10-26T02:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Jaro",
+   "start": "2027-03-27T01:30:00Z",
+   "end": "2027-03-27T02:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Jaro",
+   "start": "2027-03-28T01:30:00Z",
+   "end": "2027-03-28T02:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Jaro",
+   "start": "2027-03-29T00:30:00Z",
+   "end": "2027-03-29T01:00:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Noční služba",
+   "start": "2026-10-24T20:00:00Z",
+   "end": "2026-10-25T05:00:00Z",
+   "allDay": false
+  }
+ ],
+ "comment": "25. 10. 2:30 nastane dvakrát, platí první (CEST). 28. 3. 2:30 neexistuje, použije se posun před mezerou, tedy 3:30 CEST. Noční služba trvá 9 hodin."
+}

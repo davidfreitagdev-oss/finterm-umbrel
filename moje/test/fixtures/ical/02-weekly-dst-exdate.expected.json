@@ -1,0 +1,61 @@
+{
+ "from": "2026-10-01T00:00:00Z",
+ "to": "2026-12-31T00:00:00Z",
+ "events": [
+  {
+   "summary": "Kurz",
+   "start": "2026-10-12T07:00:00Z",
+   "end": "2026-10-12T08:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-10-19T07:00:00Z",
+   "end": "2026-10-19T08:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-10-22T07:00:00Z",
+   "end": "2026-10-22T08:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-10-26T08:00:00Z",
+   "end": "2026-10-26T09:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-10-29T08:00:00Z",
+   "end": "2026-10-29T09:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-11-05T08:00:00Z",
+   "end": "2026-11-05T09:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-11-09T08:00:00Z",
+   "end": "2026-11-09T09:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-11-12T08:00:00Z",
+   "end": "2026-11-12T09:30:00Z",
+   "allDay": false
+  },
+  {
+   "summary": "Kurz",
+   "start": "2026-11-16T08:00:00Z",
+   "end": "2026-11-16T09:30:00Z",
+   "allDay": false
+  }
+ ],
+ "comment": "místní 9:00 zůstává, UTC se 25. 10. posune ze 7:00 na 8:00"
+}

@@ -1,0 +1,17 @@
+{
+  "subject": "Re: Výlet",
+  "from": {
+    "name": "Eva Malá",
+    "address": "eva@example.org"
+  },
+  "visible": "Jedeme v sobotu. Vezmi prosím mapu.",
+  "signature": "Odesláno z iPhonu",
+  "mode": "top",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

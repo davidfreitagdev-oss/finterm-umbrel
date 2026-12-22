@@ -1,0 +1,26 @@
+# Nastavení workeru pro Docker. Zkopírujte jako docker/worker.conf a doplňte adresu Umbrelu.
+# Adresa 100.101.102.103 je jen příklad; skutečnou ukáže na Umbrelu příkaz „tailscale ip -4“.
+
+[server]
+adresa = http://100.101.102.103:8421
+nazev = AI počítač (Docker)
+
+[worker]
+stav = /var/lib/moje-worker
+nastroje = /run/moje-nastroje/nastroje.sock
+ocr = ano
+llm = ano
+stt = ne
+
+[llm]
+typ = ollama
+# Ollama běží ve vlastním kontejneru na vnitřní síti, proto je potřeba výjimka z „jen 127.0.0.1“.
+adresa = http://ollama:11434
+vzdalena_adresa = ano
+model = gemma4:e4b-it-q4_K_M
+kontext = 8192
+keep_alive = 10m
+
+[stt]
+model =
+jazyk = cs

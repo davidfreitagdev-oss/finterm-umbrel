@@ -1,0 +1,7 @@
+Typ,Produkt,Datum zahájení,Datum dokončení,Popis,Částka,Poplatek,Měna,State,Zůstatek
+Dobíjení,Aktuální,2026-06-01 10:00:00,2026-06-01 10:00:05,Top-up by *0000,2000.00,0.00,CZK,DOKONČENO,2000.00
+Platba kartou,Aktuální,2026-06-03 08:36:06,2026-06-04 03:12:33,Bolt,-189.00,0.00,CZK,DOKONČENO,1811.00
+Platba kartou,Aktuální,2026-06-05 18:20:00,2026-06-06 02:00:00,Shell Wien,-400.00,5.00,CZK,DOKONČENO,1406.00
+Platba kartou,Aktuální,2026-06-07 12:00:00,,Hotel Rejected,-990.00,0.00,CZK,VRÁCENO ZPĚT,
+Směna,Aktuální,2026-06-08 09:00:00,2026-06-08 09:00:00,Exchanged to EUR,-250.00,0.00,CZK,DOKONČENO,1156.00
+Vrácení platby kartou,Aktuální,2026-06-10 09:00:00,2026-06-10 09:00:00,Zalando,799.00,0.00,CZK,DOKONČENO,1955.00

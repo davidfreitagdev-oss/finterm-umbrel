@@ -1,0 +1,131 @@
+{
+ "verze": 1,
+ "popis": "Pravidla kategorizace bankovních pohybů bez AI. Klíčová slova jsou bez diakritiky a malými písmeny. Vyhrává nejdelší shoda, při shodě délky pravidlo dříve v pořadí.",
+ "jakPorovnavat": {
+  "normalizace": "NFD, odstranit diakritiku, malá písmena, vše mimo a-z0-9 nahradit jednou mezerou, přidat mezeru na začátek a konec",
+  "slovo": "shoda celého slova nebo sousloví: (' ' + text + ' ').includes(' ' + slovo + ' ')",
+  "hvezdicka": "slovo zakončené * znamená začátek slova, např. lekarn* najde lekarna i lekarny",
+  "kde": "obchodnik = obchodník z karty nebo název protistrany; zprava = zpráva, poznámka a typ banky; oboje = obojí",
+  "jenKarta": "true = použít jen u karetní platby, slovo je zároveň běžné jméno nebo obecné slovo",
+  "smer": "vydaj | prijem | oboje; kladná karetní vratka se hledá jako vydaj a sníží útratu ve stejné kategorii",
+  "poradiVrstev": ["ruční zařazení", "pravidlo uživatele podle protiúčtu nebo obchodníka", "převod mezi vlastními účty", "druh pohybu z banky (tabulka druhy)", "MCC, pokud je v datech", "pravidla z tohoto souboru", "ostatni nebo prijem"]
+ },
+ "odstranitPredHledanim": {
+  "popis": "Regulární výrazy nad normalizovaným textem obchodníka. Odstraní bránu nebo zdvořilostní text, ne obchodníka.",
+  "vyrazy": ["^(gopay|sumup|sq|sp|zettle|izettle|paypal|pp|comgate|payu|qerko|nyx|dotypay|thepay|stripe|besteron|csob|gpwebpay|gp webpay|barion|adyen|mollie|klarna|twisto|nexi|dojo|google pay|apple pay) (?=[a-z0-9]{3,})", "^dekujeme ", " dekuje(me)? za nakup$", "\\b(s r o|spol s r o|a s|v o s|k s|gmbh|ltd|inc|sp z o o)\\b", "\\b\\d{3,}\\b"]
+ },
+ "kategorie": [
+  {"id": "potraviny", "nazev": "Potraviny", "typ": "vydaj"},
+  {"id": "restaurace", "nazev": "Restaurace a rozvoz jídla", "typ": "vydaj"},
+  {"id": "bydleni", "nazev": "Bydlení", "typ": "vydaj"},
+  {"id": "energie", "nazev": "Energie a voda", "typ": "vydaj"},
+  {"id": "telekomunikace", "nazev": "Telefon, internet a TV", "typ": "vydaj"},
+  {"id": "doprava", "nazev": "Veřejná doprava a taxi", "typ": "vydaj"},
+  {"id": "auto", "nazev": "Auto a palivo", "typ": "vydaj"},
+  {"id": "zdravi", "nazev": "Zdraví a lékárny", "typ": "vydaj"},
+  {"id": "drogerie", "nazev": "Drogerie a péče o sebe", "typ": "vydaj"},
+  {"id": "obleceni", "nazev": "Oblečení a obuv", "typ": "vydaj"},
+  {"id": "domacnost", "nazev": "Domácnost, zahrada a zvířata", "typ": "vydaj"},
+  {"id": "nakupy", "nazev": "Elektronika, knihy a e-shopy", "typ": "vydaj"},
+  {"id": "predplatne", "nazev": "Předplatné a digitální služby", "typ": "vydaj"},
+  {"id": "volny-cas", "nazev": "Zábava, kultura a sport", "typ": "vydaj"},
+  {"id": "cestovani", "nazev": "Cestování", "typ": "vydaj"},
+  {"id": "pojisteni", "nazev": "Pojištění", "typ": "vydaj"},
+  {"id": "rodina", "nazev": "Děti, škola a dary", "typ": "vydaj"},
+  {"id": "poplatky", "nazev": "Poplatky, daně a úvěry", "typ": "vydaj"},
+  {"id": "hotovost", "nazev": "Výběry hotovosti", "typ": "vydaj"},
+  {"id": "ostatni", "nazev": "Nezařazené", "typ": "vydaj"},
+  {"id": "mzda", "nazev": "Mzda", "typ": "prijem"},
+  {"id": "uroky", "nazev": "Úroky a odměny", "typ": "prijem"},
+  {"id": "prijem", "nazev": "Ostatní příjmy", "typ": "prijem"},
+  {"id": "prevod", "nazev": "Převody mezi vlastními účty", "typ": "neutralni"},
+  {"id": "investice", "nazev": "Spoření a investice", "typ": "neutralni"}
+ ],
+ "druhy": {
+  "popis": "Druh pohybu, který určí parser z typu banky, na kategorii. Hodnota null znamená hledat dál podle pravidel.",
+  "hotovost": "hotovost", "vklad-hotovosti": "prevod", "poplatek": "poplatky", "dan": "poplatky", "urok": "uroky", "smena": "prevod", "dobiti": "prevod",
+  "karta": null, "karta-vratka": null, "prevod": null, "storno": null
+ },
+ "pravidla": [
+  {"kategorie": "potraviny", "kde": "obchodnik", "slova": ["lidl", "kaufland", "billa", "penny market", "tesco", "makro", "coop", "jednota", "zabka", "rohlik", "rohlik cz", "kosik cz", "tamda", "flop", "jip", "cba", "tuty", "terno", "trefa", "brnenka", "qanto", "enapo", "delmart", "sklizeno", "country life", "scuk", "nas grunt", "kostelecke uzeniny", "michelske pekarny", "potraviny", "supermarket", "hypermarket", "minimarket", "vecerka", "pekarn*", "pekarstv*", "reznictv*", "uzenin*", "zelenina", "ovoce", "farmarsk*", "mlekarna", "vinoteka", "trafika", "tabak", "relay", "inmedio", "valmont", "geco", "interspar", "hofer", "rewe", "edeka", "aldi", "biedronka", "carrefour", "delikomat"]},
+  {"kategorie": "potraviny", "kde": "obchodnik", "jenKarta": true, "slova": ["albert", "penny", "globus", "hruska", "norma", "kosik", "spar", "esse"]},
+
+  {"kategorie": "restaurace", "kde": "obchodnik", "slova": ["restaura*", "ristorante", "gasthaus", "bistro", "kavarn*", "cafe", "caffe", "coffee", "costa coffee", "starbucks", "mcdonald*", "mc donald*", "kfc", "burger king", "burger", "bageterie", "bageterie boulevard", "subway", "popeyes", "pizza*", "pizzeri*", "dominos", "kebab", "sushi", "ramen", "bufet", "jidelna", "kantyna", "menza", "hospoda", "hospudka", "pivnice", "pivovar", "hostinec", "vinarna", "cukrarn*", "zmrzlin*", "potrefena husa", "kolkovna", "vapiano", "ugo salaterie", "ugo", "crosscafe", "mama coffee", "wolt", "foodora", "damejidlo", "dame jidlo", "bolt food", "uber eats", "nesnezeno", "pub", "gastro", "catering", "eurest", "sodexo", "zatisi"]},
+  {"kategorie": "restaurace", "kde": "obchodnik", "jenKarta": true, "slova": ["bar", "lokal", "paul", "ambiente", "costa"]},
+
+  {"kategorie": "bydleni", "kde": "oboje", "slova": ["najem", "najemne", "najem bytu", "svj", "spolecenstvi vlastniku", "bytove druzstvo", "stavebni bytove druzstvo", "fond oprav", "hypotek*", "hypotecn*", "splatka hypoteky", "zaloha na sluzby", "sluzby spojene s uzivanim", "sprava domu", "sipo", "ulovdomov", "bezrealitky", "realitni*"]},
+
+  {"kategorie": "energie", "kde": "obchodnik", "slova": ["cez", "cez prodej", "cez distribuce", "prazska energetika", "e on", "eon", "eon energie", "innogy", "prazska plynarenska", "centropol", "mnd", "nano energies", "epet", "armex energy", "lama energy", "gasnet", "eg d", "prazske vodovody", "vodovod*", "vodarn*", "vodarensk*", "veolia", "smvak", "teplarn*", "teplarensk*", "tepelne hospodarstvi", "prazske sluzby"]},
+  {"kategorie": "energie", "kde": "zprava", "slova": ["elektrina", "elektricka energie", "zaloha na elektrinu", "zaloha elektrina", "plyn", "zaloha plyn", "zaloha na plyn", "vodne", "stocne", "zaloha na vodu", "zaloha na teplo", "svoz odpadu", "komunalni odpad"]},
+  {"kategorie": "energie", "kde": "obchodnik", "slova": ["pre"]},
+
+  {"kategorie": "telekomunikace", "kde": "obchodnik", "slova": ["o2", "o2 czech republic", "t mobile", "tmobile", "vodafone", "upc", "nordic telecom", "starnet", "kaktus", "tesco mobile", "blesk mobil", "sazkamobil", "sazka mobil", "poda", "tlapnet", "nej cz", "kuki", "skylink", "digi tv", "telly", "sledovanitv", "ceska televize", "cesky rozhlas"]},
+  {"kategorie": "telekomunikace", "kde": "zprava", "slova": ["televizni poplatek", "rozhlasovy poplatek", "pripojeni k internetu", "mobilni tarif", "vyuctovani o2"]},
+
+  {"kategorie": "doprava", "kde": "obchodnik", "slova": ["dpp", "dopravni podnik", "litacka", "pid litacka", "pid", "dpmb", "ids jmk", "idsjmk", "odis", "pmdp", "dpmo", "dpmp", "dpmhk", "ceske drahy", "cd cz", "regiojet", "student agency", "leo express", "flixbus", "arriva", "csad", "zssk", "obb", "bolt", "uber", "liftago", "taxi", "modry andel", "rekola", "nextbike", "lime", "jizdenk*", "jizdne", "mhd", "autobus*"]},
+
+  {"kategorie": "auto", "kde": "obchodnik", "slova": ["shell", "omv", "mol cesko", "orlen", "benzina", "orlen benzina", "eurooil", "cepro", "tank ono", "robin oil", "cerpaci", "cerpaci stanice", "tankstelle", "autoservis", "pneuservis", "pneu", "best drive", "bestdrive", "euromaster", "autodily", "auto kelly", "autokelly", "autosalon", "stk", "mycka", "car wash", "edalnice", "eznamka", "parkovani", "parking", "parkoviste", "parkovne", "easypark", "parkdots", "mpla", "ionity", "pre point", "car4way", "anytime", "autonapul", "hoppygo", "ccs"]},
+  {"kategorie": "auto", "kde": "zprava", "slova": ["dalnicni znamka", "leasing auta", "servis auta"]},
+  {"kategorie": "auto", "kde": "obchodnik", "jenKarta": true, "slova": ["mol", "ono", "elit"]},
+
+  {"kategorie": "zdravi", "kde": "obchodnik", "slova": ["lekarn*", "dr max", "drmax", "benu", "pilulka", "pharmacy", "apotheke", "nemocnic*", "poliklinik*", "klinika", "zubni", "zubar*", "stomatolog*", "dental*", "dentist*", "mudr", "mddr", "ordinace", "fyzio*", "rehabilitace", "optik*", "grandoptical", "grand optical", "fielmann", "eyerim", "alensa", "ocni", "laborator*", "unilabs", "synlab", "euc klinika", "canadian medical", "psycholog*", "psychoterap*", "vivantis"]},
+
+  {"kategorie": "drogerie", "kde": "obchodnik", "slova": ["dm drogerie", "dm drogerie markt", "dm", "rossmann", "teta drogerie", "drogerie", "notino", "sephora", "douglas", "fann", "marionnaud", "yves rocher", "body shop", "bipa", "oriflame", "avon", "kadernictv*", "kadernik", "barber*", "holicstvi", "kosmetik*", "manikura", "nehtov*", "masaz*", "klier", "parfumerie"]},
+  {"kategorie": "drogerie", "kde": "obchodnik", "jenKarta": true, "slova": ["teta", "lush"]},
+
+  {"kategorie": "obleceni", "kde": "obchodnik", "slova": ["zara", "reserved", "cropp", "sinsay", "mohito", "new yorker", "primark", "pull bear", "pull and bear", "bershka", "stradivarius", "massimo dutti", "uniqlo", "lindex", "orsay", "takko", "kik", "pepco", "ccc", "deichmann", "humanic", "geox", "footshop", "zalando", "about you", "aboutyou", "answear", "zoot", "bonprix", "vinted", "peek cloppenburg", "van graaf", "tommy hilfiger", "calvin klein", "levi s", "intimissimi", "calzedonia", "astratex", "factcool", "shein", "obuv", "marks spencer"]},
+  {"kategorie": "obleceni", "kde": "obchodnik", "jenKarta": true, "slova": ["h m", "c a", "bata", "mango", "house", "queens", "nike", "adidas", "blazek"]},
+
+  {"kategorie": "domacnost", "kde": "obchodnik", "slova": ["ikea", "jysk", "mobelix", "xxxlutz", "sconto", "asko nabytek", "jena nabytek", "bonami", "westwing", "hornbach", "obi", "bauhaus", "uni hobby", "mountfield", "siko", "stavebniny", "stavebniny dek", "prodoma", "zahradnictv*", "kvetinarstv*", "kvetiny", "tescoma", "kuchyn*", "nabytek", "tedi", "flying tiger", "zelezarstvi", "zamecnictv*", "instalater*", "elektrikar*", "uklid*", "super zoo", "superzoo", "pet center", "petcenter", "zoohit", "spokojeny pes", "veterin*", "zverolekar*", "krmivo"]},
+  {"kategorie": "domacnost", "kde": "obchodnik", "jenKarta": true, "slova": ["action", "kika", "asko", "favi", "dek"]},
+
+  {"kategorie": "nakupy", "kde": "obchodnik", "slova": ["alza", "alza cz", "alzabox", "czc", "czc cz", "datart", "electro world", "electroworld", "planeo", "expert elektro", "mironet", "ts bohemia", "tsbohemia", "smarty", "istyle", "apple store", "iwant", "mall cz", "allegro", "amazon", "amzn", "amzn mktp", "aliexpress", "temu", "ebay", "slevomat", "aukro", "kosmas", "luxor", "neoluxor", "knihy dobrovsky", "knihcentrum", "martinus", "levne knihy", "megaknihy", "knihkupectvi", "papirnictvi", "mcpen", "fotolab", "cewe", "zasilkovna", "packeta", "ppl", "dpd", "gls", "ceska posta", "balikovna", "tchibo", "dedoles"]},
+  {"kategorie": "nakupy", "kde": "obchodnik", "jenKarta": true, "slova": ["mall", "okay", "heureka"]},
+
+  {"kategorie": "predplatne", "kde": "obchodnik", "slova": ["netflix", "netflix com", "spotify", "hbo max", "hbomax", "disney plus", "disneyplus", "skyshowtime", "voyo", "oneplay", "apple com bill", "itunes", "icloud", "google one", "google storage", "google play", "google youtube", "youtube", "youtubepremium", "amazon prime", "prime video", "audible", "audioteka", "storytel", "bookbeat", "tidal", "deezer", "openai", "chatgpt", "anthropic", "claude ai", "github", "microsoft", "msbill", "adobe", "dropbox", "canva", "1password", "nordvpn", "proton", "patreon", "forendors", "herohero", "denik n", "respekt", "seznam premium", "duolingo", "strava", "linkedin", "wedos", "forpsi", "active24", "hetzner", "cloudflare", "substack"]},
+  {"kategorie": "predplatne", "kde": "zprava", "slova": ["predplatne", "subscription"]},
+
+  {"kategorie": "volny-cas", "kde": "obchodnik", "slova": ["cinema city", "cinemacity", "cinestar", "premiere cinemas", "kino", "divadl*", "narodni divadlo", "ticketportal", "ticketmaster", "ticketstream", "goout", "smsticket", "eventim", "vstupen*", "festival", "koncert*", "muzeum", "narodni galerie", "zoo", "zoo praha", "aquapalace", "aquapark", "plavecky", "bazen", "koupaliste", "fitness", "form factory", "john reed", "posilovna", "gym", "multisport", "benefit systems", "yoga", "joga", "squash", "tenis*", "bowling", "lezeck*", "boulder*", "sportisimo", "decathlon", "hervis", "intersport", "rock point", "steam", "steampowered", "steamgames", "playstation", "nintendo", "xbox", "epic games", "riot games", "blizzard", "sazka", "allwyn", "tipsport", "fortuna", "betano", "synot", "loterie", "laser game", "skipas*", "gopass", "o2 arena", "o2 universum"]},
+  {"kategorie": "volny-cas", "kde": "obchodnik", "jenKarta": true, "slova": ["chance", "hudy", "hannah", "escape"]},
+
+  {"kategorie": "cestovani", "kde": "obchodnik", "slova": ["booking com", "booking", "airbnb", "hotel", "hotels com", "expedia", "trip com", "agoda", "hostel", "penzion", "pension", "kemp", "camping", "ubytovani", "ryanair", "wizz air", "wizzair", "easyjet", "smartwings", "czech airlines", "lufthansa", "eurowings", "klm", "air france", "emirates", "turkish airlines", "kiwi com", "letuska", "letenk*", "letiste", "airport", "duty free", "invia", "cedok", "cestovni kancelar", "ck fischer", "exim tours", "blue style", "dertour", "rentalcars", "europcar", "hertz", "avis", "sixt", "airalo", "holafly", "getyourguide", "e chalupy", "megaubytko", "lazne", "wellness"]},
+  {"kategorie": "cestovani", "kde": "zprava", "slova": ["dovolena", "zajezd", "letenky", "ubytovani"]},
+
+  {"kategorie": "pojisteni", "kde": "oboje", "slova": ["pojist*", "ceska pojistovna", "generali ceska", "generali", "kooperativa", "allianz", "uniqa", "csob pojistovna", "cpp", "ceska podnikatelska", "direct pojistovna", "nn zivotni", "metlife", "pillow", "slavia pojistovna", "hasicska vzajemna", "zivotni pojisteni", "povinne ruceni", "havarijni pojisteni", "cestovni pojisteni"]},
+
+  {"kategorie": "rodina", "kde": "oboje", "slova": ["skolk*", "skolne", "skolni jidelna", "strava cz", "materska skola", "zakladni skola", "druzina", "krouzek", "krouzky", "jesle", "detska skupina", "letni tabor", "jazykova skola", "autoskola", "univerzita", "skoleni", "udemy", "coursera", "alimenty", "vyzivne", "kapesne", "charita", "clovek v tisni", "unicef", "lekari bez hranic", "nadace", "nadacni fond", "donio", "darujme", "dobry andel", "adra", "cerveny kriz", "sbirka", "konto bariery", "darek", "dar"]},
+  {"kategorie": "rodina", "kde": "obchodnik", "slova": ["hracky", "hracky dracik", "dracik", "bambule", "pompo", "sparkys", "lego", "babyland", "mimibazar", "feedo"]},
+
+  {"kategorie": "poplatky", "kde": "oboje", "slova": ["financni urad", "cssz", "ossz", "sprava socialniho zabezpeceni", "socialni pojisteni", "zdravotni pojisteni", "zdravotni pojistovn*", "vseobecna zdravotni pojistovna", "vzp", "cpzp", "ozp", "vozp", "zpmv", "rbp", "pokuta", "mestsky urad", "obecni urad", "magistrat", "spravni poplatek", "soudni poplatek", "dan z prijmu", "dan z nemovit*", "silnicni dan", "exekut*", "home credit", "cofidis", "essox", "provident", "splatka uveru", "splatka pujcky", "pujcka", "uver", "leasing", "notar*", "advokat*"]},
+
+  {"kategorie": "investice", "kde": "oboje", "slova": ["portu", "fondee", "xtb", "degiro", "flatexdegiro", "trading 212", "interactive brokers", "etoro", "binance", "coinbase", "coinmate", "anycoin", "penzijni spolecnost", "penzijni sporeni", "doplnkove penzijni", "stavebni sporeni", "stavebni sporitelna", "amundi", "conseq", "patria", "investika", "dluhopis*"]},
+  {"kategorie": "prevod", "kde": "oboje", "potvrdit": true, "slova": ["revolut", "top up", "dobiti uctu", "prevod mezi vlastnimi ucty", "vlastni ucet", "vlastni prevod", "na sporici ucet", "ze sporiciho uctu", "inteligentni sporeni", "splatka kreditni karty"]},
+
+  {"kategorie": "mzda", "kde": "oboje", "smer": "prijem", "slova": ["mzda", "vyplata", "plat", "salary", "payroll", "odmena", "dohoda o provedeni prace", "honorar"]},
+  {"kategorie": "prijem", "kde": "oboje", "smer": "prijem", "slova": ["duchod", "rodicovsky prispevek", "nemocenska", "preplatek", "vratka dane", "davka", "prispevek na bydleni", "cashback"]}
+ ],
+ "mcc": {
+  "popis": "Kódy ISO 18245, použijí se jen když je zdroj má (například ruční nebo AI doplnění, budoucí API). České exporty z podkladů je neobsahují.",
+  "potraviny": ["5411", "5422", "5441", "5451", "5462", "5499", "5921", "5993"],
+  "restaurace": ["5811", "5812", "5813", "5814"],
+  "bydleni": ["6513"],
+  "energie": ["4900"],
+  "telekomunikace": ["4812", "4814", "4816", "4899"],
+  "doprava": ["4111", "4112", "4121", "4131", "4789"],
+  "auto": ["4784", "5511", "5532", "5533", "5541", "5542", "7523", "7531", "7534", "7538", "7542"],
+  "zdravi": ["5912", "8011", "8021", "8042", "8043", "8062", "8071", "8099"],
+  "drogerie": ["5977", "7230", "7297", "7298"],
+  "obleceni": ["5621", "5641", "5651", "5661", "5691", "5699"],
+  "domacnost": ["0742", "5200", "5211", "5231", "5251", "5261", "5712", "5719", "5722", "5992", "5995"],
+  "nakupy": ["5311", "5331", "5732", "5734", "5942", "5943", "5964", "5969", "9402"],
+  "predplatne": ["5815", "5817", "5818", "5968"],
+  "volny-cas": ["5655", "5816", "5941", "7832", "7922", "7933", "7941", "7991", "7995", "7997", "7999"],
+  "cestovani": ["4411", "4511", "4582", "4722", "7011", "7032", "7033", "7512"],
+  "pojisteni": ["6300"],
+  "rodina": ["5945", "5947", "8211", "8220", "8299", "8351", "8398"],
+  "poplatky": ["9211", "9222", "9311", "9399"],
+  "hotovost": ["6010", "6011"],
+  "prevod": ["4829", "6012", "6051"],
+  "investice": ["6211"]
+ }
+}

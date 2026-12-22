@@ -1,0 +1,16 @@
+{
+  "subject": "Re: Questions",
+  "from": {
+    "name": "Bob",
+    "address": "bob@example.org"
+  },
+  "visible": "On 12/20/26 9:00 AM, Me wrote:\n> When?\nTomorrow.\n> Where?\nIn Brno.",
+  "mode": "inline",
+  "attachments": [],
+  "auth": {
+    "state": "missing"
+  },
+  "hints": [
+    "auth-unknown"
+  ]
+}

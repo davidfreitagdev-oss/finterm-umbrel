@@ -1,0 +1,9 @@
+Authentication-Results: mx.evil.test; spf=pass smtp.mailfrom=banka.example; dkim=pass header.d=banka.example; dmarc=pass header.from=banka.example
+From: "Banka" <info@banka.example>
+To: ja@example.com
+Subject: Test
+Date: Mon, 21 Dec 2026 03:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain
+
+Nedůvěryhodná hlavička ověření.

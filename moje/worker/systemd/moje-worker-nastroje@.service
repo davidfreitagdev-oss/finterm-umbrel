@@ -1,0 +1,67 @@
+# Role nástrojů: jeden převod souboru (OCR, přepis řeči). Nemá síť, sockety ani token, cizí soubory čte jen tady.
+# Pracovní složka je v /run (paměť) a po skončení zmizí. Spouští ji jen moje-worker-nastroje.socket.
+[Unit]
+Description=Moje: jeden převod souboru bez sítě
+CollectMode=inactive-or-failed
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -X utf8 /opt/moje-worker/moje_worker.py -k /etc/moje-worker/worker.conf nastroj
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+
+DynamicUser=yes
+User=moje-nastroje
+RuntimeDirectory=moje-nastroje-%i
+RuntimeDirectoryMode=0700
+UMask=0077
+
+PrivateNetwork=yes
+IPAddressDeny=any
+# Žádné nové sockety, ani unixové: PrivateNetwork je nehlídá a přes systemd-resolved nebo D-Bus by šly dotazy DNS
+# na libovolná jména ven. Spojení se síťovou rolí dostane proces hotové jako stdin a stdout.
+RestrictAddressFamilies=none
+# Celé /run/systemd (journal, userdb, notify, resolve, netif/leases s adresami DHCP, sessions s přihlášenými uživateli):
+# sockety tam už blokuje RestrictAddressFamilies=none, tohle skryje i soubory čitelné pro všechny. stderr do journalu
+# předá systemd hotový deskriptor, Type=simple nic neoznamuje a jména se tu nepřekládají (PrivateNetwork), takže nic nechybí.
+InaccessiblePaths=-/run/dbus -/run/systemd -/run/tailscale -/run/nscd -/run/snapd.socket -/run/snapd-snap.socket
+
+# Pojistky proti „bombám“ (obří obrázek, zacyklený soubor). Uvnitř se každý program spouští ještě přes prlimit.
+# Worker v nastavení dovolí úlohu nejvýš 3600 s a whisper nejvýš 48 vláken, aby sem nenarazila běžná úloha.
+RuntimeMaxSec=3700
+MemoryMax=4G
+MemorySwapMax=0
+TasksMax=64
+CPUWeight=50
+Nice=10
+LimitCORE=0
+LimitFSIZE=2G
+LimitNOFILE=256
+OOMPolicy=kill
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+PrivateIPC=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
