@@ -4,6 +4,8 @@ import net from 'node:net';
 import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
+import zlib from 'node:zlib';
+import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -278,6 +280,40 @@ const TYPES = {
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8',
 };
 
+const gzip = promisify(zlib.gzip);
+const PACKABLE = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.svg', '.txt']);
+const etagOf = body => createHash('sha256').update(body).digest('base64url').slice(0, 22);
+const staticEntry = async (body, ext) => {
+  const tag = etagOf(body), gz = body.length > 1024 && PACKABLE.has(ext) ? await gzip(body, { level: 9 }) : null;
+  return { body, type: TYPES[ext] ?? BINARY, etag: `"${tag}"`, gz, gzEtag: `"${tag}-gz"` };
+};
+
+/**
+ * Skripty a styly mají i adresu s otiskem celé sady (/v/<otisk>/js/app.js): prohlížeč si je uloží natrvalo a při dalším
+ * otevření se na ně neptá. Relativní importy zůstanou uvnitř stejné verze, po aktualizaci se změní otisk, takže se nikdy
+ * nesmíchají staré a nové soubory. Stránka sama se ověřuje vždy (no-cache) a všechny skripty ohlásí předem (modulepreload),
+ * aby se stáhly naráz, ne po patrech importů.
+ */
+async function versioned(files) {
+  const page = files.get('/index.html');
+  if (!page) return;
+  const assets = [...files].filter(([p]) => /\.(?:js|css)$/.test(p));
+  const base = `v/${etagOf(Buffer.from(assets.map(([p, f]) => `${p} ${f.etag}`).sort().join('\n'))).slice(0, 16)}`;
+  const used = new Set();
+  let html = page.body.toString('utf8').replace(/\b(src|href)="([^"/][^"]*\.(?:js|css))"/g, (all, attr, rel) => {
+    if (!files.has(`/${rel}`)) return all;
+    used.add(`/${rel}`);
+    return `${attr}="${base}/${rel}"`;
+  });
+  if (!used.size) return;
+  const preload = assets.map(([p]) => p).filter(p => p.endsWith('.js') && !used.has(p)).map(p => `<link rel="modulepreload" href="${base}${p}">\n`).join('');
+  html = html.replace('</head>', () => `${preload}</head>`);
+  for (const [p, f] of assets) files.set(`/${base}${p}`, { ...f, immutable: true });
+  const entry = await staticEntry(Buffer.from(html), '.html');
+  files.set('/index.html', entry);
+  files.set('/', entry);
+}
+
 /** Načte jen soubory vyjmenované ve files.json; po aktualizaci mohou ve složce zůstat staré soubory. */
 export async function loadStatic(dir, log = () => {}) {
   const files = new Map();
@@ -294,12 +330,13 @@ export async function loadStatic(dir, log = () => {}) {
       const full = nodePath.join(root, rel);
       if (await fs.realpath(full) !== full || !(await fs.stat(full)).isFile()) throw new Error('není soubor');
       const body = await fs.readFile(full);
-      const entry = { body, type: TYPES[nodePath.extname(rel).toLowerCase()] ?? BINARY, etag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 22)}"` };
+      const entry = await staticEntry(body, nodePath.extname(rel).toLowerCase());
       files.set('/' + rel, entry);
       if (rel === 'index.html') files.set('/', entry);
     } catch { missing++; }
   }
   if (missing) log(`statika: ${missing} položek ze seznamu nejde načíst`);
+  await versioned(files);
   return files;
 }
 
@@ -533,9 +570,11 @@ export function createHttp({ version, log = () => {}, authenticate, isOpen, allo
     if (req.method !== 'GET' && req.method !== 'HEAD') throw notAllowed('GET, HEAD');
     const f = statics.get(path);
     if (!f) { send(req, res, 404, { 'Content-Type': 'text/plain; charset=utf-8' }, Buffer.from('Stránka nenalezena.\n')); return; }
-    const headers = { 'Cache-Control': 'no-cache', ETag: f.etag, 'Content-Type': f.type };
+    const packed = !!f.gz && /\bgzip\b(?!\s*;\s*q=0(?:\.0*)?\s*(?:,|$))/i.test(req.headers['accept-encoding'] ?? '');
+    const headers = { 'Cache-Control': f.immutable ? 'max-age=31536000, immutable' : 'no-cache', ETag: packed ? f.gzEtag : f.etag, 'Content-Type': f.type, ...(f.gz ? { Vary: 'Accept-Encoding' } : {}) };
     const known = String(req.headers['if-none-match'] ?? '').split(',').map(s => s.trim().replace(/^W\//, ''));
-    if (known.includes(f.etag) || known.includes('*')) send(req, res, 304, headers, null);
+    if (known.includes(headers.ETag) || known.includes('*')) send(req, res, 304, headers, null);
+    else if (packed) send(req, res, 200, { ...headers, 'Content-Encoding': 'gzip' }, f.gz);
     else send(req, res, 200, headers, f.body);
   }
 

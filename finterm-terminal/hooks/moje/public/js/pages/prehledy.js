@@ -24,9 +24,12 @@ function portfolioStat(p) {
   return stat('Portfolio dnes', p.dayPct === null ? null : pct(p.dayPct), p.asOf ? `podle FinTermu, ${fmt.rel(p.asOf)}` : 'podle FinTermu');
 }
 
-function morningCard(signal, info) {
+function morningCard(signal, info, first) {
   return card('Ráno', { icon: 'bell', meta: info.brief.enabled ? `upozornění v ${info.brief.time}` : 'upozornění vypnuté' }, deferred(async s => {
-    const r = await api.get('/prehledy/rano', { signal: s });
+    // napoprvé dotaz, který už běží; „Zkusit znovu“ se ptá znovu
+    const started = first;
+    first = null;
+    const r = await (started ?? api.get('/prehledy/rano', { signal: s }));
     const c = r.counts;
     const stats = [
       'tasks' in c ? stat('Úkoly na dnes', c.tasks, c.overdue ? `${c.overdue} po termínu` : 'včetně starších', { tone: c.overdue ? 'warn' : null }) : null,
@@ -67,10 +70,13 @@ function historyCard(info) {
 }
 
 async function renderIndex(root, { signal, header }) {
+  // obojí naráz; chybu rána ukáže až jeho karta
+  const morning = api.get('/prehledy/rano', { signal });
+  morning.catch(() => {});
   const info = await api.get('/prehledy', { signal });
   if (signal.aborted) return;
   header.actions(button('Posledních 7 dní', { icon: 'prehledy', href: href('prehledy', 'nahled', { typ: 'tyden' }) }), button('Tento měsíc', { kind: 'ghost', href: href('prehledy', 'nahled', { typ: 'mesic' }) }));
-  mount(root, h('div.grid.g2', morningCard(signal, info), historyCard(info)));
+  mount(root, h('div.grid.g2', morningCard(signal, info, morning), historyCard(info)));
 }
 
 function metric(label, m, format) {

@@ -75,8 +75,6 @@ export function fitSchema(rec) {
   return false;
 }
 
-/** Termín fikce vzniká sám jen u ověřeného odesílatele, nebo když ho uživatel potvrdil (flow.datovka = 'termin'). */
-export const dataBoxConfirmed = r => !!r.datovka && (r.datovka.verified === true || r.flow?.datovka === 'termin');
 export const dataBoxTerm = r => ({ sourceKey: `datovka-mail:${r.id}`, title: 'Datová schránka: doručení fikcí', neutral: 'Datová schránka', date: r.datovka.fiction, kind: 'datovka', leadDays: [3, 1], link: `#/posta/vse/${r.id}` });
 const isEmail = s => typeof s === 'string' && /^[^\s@<>]{1,64}@[A-Za-z0-9.-]{1,253}$/.test(s);
 
@@ -119,6 +117,23 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
 
   const trustedFor = src => (src.trusted?.length ? src.trusted : src.kind === 'gmail' || /^imap\.gmail\.com$/i.test(src.host ?? '') ? ['mx.google.com'] : []);
 
+  /**
+   * Oznámení datové schránky: `verified` = odesílatele ověřil server, kterému uživatel důvěřuje teď (odebraná důvěra tak platí
+   * hned i pro starší zprávy a nic se nepřepisuje); `confirmed` = ověřené, nebo termín přidal uživatel sám. V záznamu znamená
+   * datovka.verified „ověřené při načtení“ a k němu patří termín založený samočinně; ruční potvrzení má verified false.
+   */
+  function boxState(r) {
+    if (!r.datovka) return null;
+    const src = r.datovka.verified === true && r.authserv ? sources().get(r.sourceId) : null;
+    const verified = !!src && trustedFor(src).some(x => String(x).toLowerCase() === r.authserv);
+    return { ...r.datovka, verified, confirmed: verified || (r.datovka.verified !== true && r.flow?.datovka === 'termin') };
+  }
+
+  /** Platí ověření i teď? Po zamčení (seznam důvěry nejde přečíst) rozhoduje stav při načtení, aby se navazující kroky neztratily. */
+  function verifiedNow(rec) {
+    try { return !!boxState(rec)?.verified; } catch (e) { if (!(e instanceof LockedError)) throw e; return !!rec.datovka?.verified; }
+  }
+
   /* ---------- příjem zpráv ---------- */
 
   /** Uloží nové zprávy jedné dávky a spustí navazující kroky. → ID nových záznamů */
@@ -126,11 +141,13 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
     const col = mails();
     const recs = [], extra = [];
     const cutoff = ctx.clock() - HEAD_DAYS * DAY;
+    // čerstvě pro každou dávku; odebrání důvěry uprostřed dávky hlídá verifiedNow v afterIngest
+    const trusted = trustedFor(sources().get(src.id) ?? src);
     for (const it of items) {
       if (col.by('remoteId', it.remoteId).some(r => r.sourceId === src.id)) continue;
       let built;
       try {
-        built = buildRecord(it.msg, { sourceId: src.id, dir: it.dir, remoteId: it.remoteId, gmailThread: it.gmailThread, size: it.size, internalDate: it.internalDate, own: info.own, known: info.known, trusted: info.trusted, attachments: it.attachments });
+        built = buildRecord(it.msg, { sourceId: src.id, dir: it.dir, remoteId: it.remoteId, gmailThread: it.gmailThread, size: it.size, internalDate: it.internalDate, own: info.own, known: info.known, trusted, attachments: it.attachments });
       } catch { continue; }
       const { rec } = built;
       if (Date.parse(rec.at) < cutoff) continue;
@@ -169,12 +186,13 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
     const flow = { ...rec.flow };
     const high = isHigh(rec);
     // termín z cizího e-mailu jen u ověřeného odesílatele; jinak ho uživatel přidá v detailu zprávy (MODULY kap. 1: návrh)
-    if (rec.datovka?.verified && ctx.api.terminy?.upsert) {
+    const verified = verifiedNow(rec);
+    if (verified && ctx.api.terminy?.upsert) {
       const ok = await safe(ctx, 'terminy', () => ctx.api.terminy.upsert(dataBoxTerm(rec)));
       if (ok !== undefined) flow.datovka = 'termin';
     }
     if (rec.datovka) {
-      const body = rec.datovka.verified ? 'Do datové schránky přišla zpráva. Podrobnosti jsou v části Moje.' : 'Přišel e-mail, který se hlásí jako oznámení z datové schránky. Ověřte ho v části Moje.';
+      const body = verified ? 'Do datové schránky přišla zpráva. Podrobnosti jsou v části Moje.' : 'Přišel e-mail, který se hlásí jako oznámení z datové schránky. Ověřte ho v části Moje.';
       await safe(ctx, 'notify', () => ctx.notify('posta', { title: 'Datová schránka', body, dedupe: `datovka:${rec.id}` }));
     }
     if (trips.length && !high && ctx.api.cesty?.propose) {
@@ -248,7 +266,7 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
     try {
       const folders = await detectFolders(imap, src.folders ?? {});
       await sources().patch(src.id, { folders: { inbox: folders.inbox, sent: folders.sent, drafts: folders.drafts }, folderList: folders.all, capabilities: [...imap.caps].slice(0, 60).map(c => c.slice(0, 60)) });
-      const info = { own: ownAddresses(src), known: knownContacts(src.id), trusted: trustedFor(src) };
+      const info = { own: ownAddresses(src), known: knownContacts(src.id) };
       const ids = [];
       for (const [dir, raw] of [['in', folders.inbox], ['out', folders.sent]]) {
         if (!raw) continue;
@@ -272,7 +290,7 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
     const now = ctx.clock();
     const after = src.gmailAfter ? src.gmailAfter - 2 * 86_400 : Math.floor(now / 1000) - settings().mail.days * 86_400;
     const list = await g.listIds({ afterSec: after, max: 300 });
-    const info = { own: ownAddresses(src), known: knownContacts(src.id), trusted: trustedFor(src) };
+    const info = { own: ownAddresses(src), known: knownContacts(src.id) };
     const fresh = list.filter(m => !mails().by('remoteId', `g:${m.id}`).some(r => r.sourceId === src.id)).reverse();
     const ids = [];
     for (let i = 0; i < fresh.length; i += 20) {
@@ -416,7 +434,7 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
   /* ---------- pohledy ---------- */
 
   /** Kdo čeká na odpověď: poslední zpráva vlákna je přijatá a starší než 3 dny, nebo moje s otázkou a 5 dní bez odezvy. */
-  function waiting(now = ctx.clock()) {
+  function waiting(now = ctx.clock(), limit = 100) {
     const last = new Map();
     scan(r => {
       const k = `${r.sourceId}|${r.threadId}`;
@@ -431,11 +449,12 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
         if (age < 3 * DAY || r.bulk || isHigh(r) || effectiveState(r, now) !== 'nova') continue;
         if (r.ai?.status === 'hotovo' && r.ai.needsReply !== true) continue; // s AI jen needsReply
         if (r.ai?.category === 'newsletter' || r.ai?.category === 'podezrele') continue;
-        theirs.push(r.id);
-      } else if (r.question && age >= 5 * DAY) mine.push(r.id);
+        theirs.push({ id: r.id, at: r.at });
+      } else if (r.question && age >= 5 * DAY) mine.push({ id: r.id, at: r.at });
     }
-    const get = ids => ids.map(id => mails().get(id)).filter(Boolean).sort((a, b) => (a.at < b.at ? -1 : 1));
-    return { theirs: get(theirs), mine: get(mine) };
+    // bez AI jich ve velké schránce čekají stovky: kopírují a posílají se jen ty, které čekají nejdéle
+    const get = list => list.sort((a, b) => (a.at < b.at ? -1 : 1)).slice(0, limit).map(x => mails().get(x.id)).filter(Boolean);
+    return { theirs: get(theirs), mine: get(mine), theirsTotal: theirs.length, mineTotal: mine.length };
   }
 
   /* ---------- úklid ---------- */
@@ -485,7 +504,7 @@ export function createService(ctx, { connect, tlsConnect, timeout } = {}) {
   }
 
   return {
-    scan, aiOn, syncSource, syncAll, ingest, followUp, requeue, requestTriage, requestReplies, saveInvoices, attachmentBytes, waiting, retention, wakeSnoozed,
+    boxState, scan, aiOn, syncSource, syncAll, ingest, followUp, requeue, requestTriage, requestReplies, saveInvoices, attachmentBytes, waiting, retention, wakeSnoozed,
     removeSource, running, trustedFor, ownAddresses, imapOpts,
   };
 }

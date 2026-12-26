@@ -95,7 +95,7 @@ test('tok 7: e-mail → AI → nejvýš 3 návrhy odpovědi, nic se neodešle; k
   // vyřízeno a „Neodpovídat“ položky ze seznamu odeberou
   assert.equal((await a.post(`/api/posta/zpravy/${mail.id}/stav`, { state: 'vyrizena' })).status, 200);
   assert.equal((await a.post(`/api/posta/zpravy/${w.mine[0].id}/neodpovidat`, { hide: true })).status, 200);
-  assert.deepEqual((await a.get('/api/posta/ceka')).json, { theirs: [], mine: [] });
+  assert.deepEqual((await a.get('/api/posta/ceka')).json, { theirs: [], mine: [], theirsTotal: 0, mineTotal: 0 });
 
   // heslo ke schránce nikde v odpovědích, logu, auditu ani upozorněních (v ops je jen ve zdroji kvůli načítání na pozadí)
   assert.ok(!JSON.stringify((await a.get('/api/posta/zdroje')).json).includes(PASS));

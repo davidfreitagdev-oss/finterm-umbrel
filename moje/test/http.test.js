@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { HttpError } from '../../finterm-terminal/hooks/moje/lib/util.js';
 import { SECURITY_HEADERS, canonicalPath, createHttp, describeError, hostAllowed, loadStatic, originAllowed, sniffMime, tableOf } from '../../finterm-terminal/hooks/moje/lib/http.js';
 import { createTestApp, request, tempDir } from './helpers.js';
@@ -434,7 +435,7 @@ test('statické soubory jen ze seznamu, ETag a 304', async t => {
   for (const [f, s] of [['index.html', '<!doctype html>'], ['js/app.js', 'export {}'], ['stary.js', 'pozustatek']]) fs.writeFileSync(path.join(pub, f), s);
   fs.writeFileSync(path.join(pub, 'files.json'), JSON.stringify(['index.html', 'js/app.js', '../tajne.txt', '/etc/passwd', 'chybi.js', 'js', 'api/x', 7]));
   const logs = [];
-  assert.deepEqual([...(await loadStatic(pub, m => logs.push(m))).keys()].sort(), ['/', '/index.html', '/js/app.js']);
+  assert.deepEqual([...(await loadStatic(pub, m => logs.push(m))).keys()].sort(), ['/', '/index.html', '/js/app.js'], 'stránka bez skriptů žádnou verzi nemá');
   assert.match(logs[0], /6 položek/);
 
   const app = await createTestApp({ publicDir: pub });
@@ -451,6 +452,56 @@ test('statické soubory jen ze seznamu, ETag a 304', async t => {
   assert.equal(head.headers['content-length'], '15');
   assert.equal(head.body.length, 0);
   for (const p of ['/stary.js', '/files.json', '/tajne.txt', '/js']) assert.equal((await app.get(p)).status, 404, p);
+});
+
+test('statické soubory: skripty a styly pod adresou s verzí se uloží natrvalo, po změně dostanou novou', async t => {
+  const { dir, remove } = tempDir();
+  const pub = path.join(dir, 'public');
+  fs.mkdirSync(path.join(pub, 'js', 'core'), { recursive: true });
+  const long = `// ${'x'.repeat(3000)}\n`;
+  const write = (f, s) => fs.writeFileSync(path.join(pub, f), s);
+  write('index.html', '<!doctype html><html><head><link rel="icon" href="icon.svg"><link rel="stylesheet" href="app.css"><script type="module" src="js/app.js"></script><script src="js/neni.js"></script></head><body></body></html>');
+  write('app.css', `/* ${'y'.repeat(2000)} */`);
+  write('js/app.js', `import './core/a.js';\n${long}`);
+  write('js/core/a.js', 'export const a = 1;');
+  write('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  write('files.json', JSON.stringify(['app.css', 'icon.svg', 'index.html', 'js/app.js', 'js/core/a.js']));
+  const start = async () => { const app = await createTestApp({ publicDir: pub }); t.after(app.close); return app; };
+  t.after(remove);
+  const app = await start();
+  const page = await app.get('/');
+  assert.equal(page.headers['cache-control'], 'no-cache', 'stránka se ověřuje vždy');
+  const base = /src="(v\/[A-Za-z0-9_-]{16})\/js\/app\.js"/.exec(page.text)?.[1];
+  assert.ok(base, page.text);
+  assert.ok(page.text.includes(`href="${base}/app.css"`));
+  assert.ok(page.text.includes(`<link rel="modulepreload" href="${base}/js/core/a.js">`), 'importy se ohlásí předem');
+  assert.ok(!page.text.includes(`modulepreload" href="${base}/js/app.js"`));
+  assert.ok(page.text.includes('href="icon.svg"') && page.text.includes('src="js/neni.js"'), 'ostatní adresy beze změny');
+
+  const js = await app.get(`/${base}/js/app.js`);
+  assert.deepEqual([js.status, js.headers['cache-control'], js.headers.vary, js.headers['content-encoding']], [200, 'max-age=31536000, immutable', 'Accept-Encoding', undefined]);
+  assert.equal(js.text, `import './core/a.js';\n${long}`);
+  assert.equal((await app.get(`/${base}/js/core/a.js`)).text, 'export const a = 1;', 'relativní import zůstane ve stejné verzi');
+  assert.equal((await app.get('/js/app.js')).headers['cache-control'], 'no-cache', 'adresa bez verze platí dál');
+  for (const p of [`/${base}/index.html`, `/${base}/icon.svg`, '/v/AAAAAAAAAAAAAAAA/js/app.js', `/${base}`]) assert.equal((await app.get(p)).status, 404, p);
+
+  // komprese: menší tělo, stejný obsah, vlastní ETag; q=0 ji zakáže, malý soubor zůstane, jak je
+  const packed = await app.get(`/${base}/js/app.js`, { headers: { 'Accept-Encoding': 'br, gzip' } });
+  assert.deepEqual([packed.status, packed.headers['content-encoding'], Number(packed.headers['content-length'])], [200, 'gzip', packed.body.length]);
+  assert.ok(packed.body.length < js.body.length / 5);
+  assert.equal(zlib.gunzipSync(packed.body).toString(), js.text);
+  assert.notEqual(packed.headers.etag, js.headers.etag);
+  const known = await app.get(`/${base}/js/app.js`, { headers: { 'Accept-Encoding': 'gzip', 'If-None-Match': packed.headers.etag } });
+  assert.deepEqual([known.status, known.body.length, known.headers['content-encoding']], [304, 0, undefined]);
+  assert.equal((await app.get('/app.css', { headers: { 'Accept-Encoding': 'gzip;q=0, identity' } })).headers['content-encoding'], undefined);
+  assert.equal((await app.get('/js/core/a.js', { headers: { 'Accept-Encoding': 'gzip' } })).headers['content-encoding'], undefined);
+
+  // změna jediného souboru = nová verze všech, stará adresa zmizí
+  write('js/core/a.js', 'export const a = 2;');
+  const next = await start(), page2 = (await next.get('/')).text;
+  assert.ok(!page2.includes(base) && /src="v\/[A-Za-z0-9_-]{16}\/js\/app\.js"/.test(page2));
+  assert.equal((await next.get(`/${base}/js/app.js`)).status, 404);
+  assert.notEqual((await next.get('/')).headers.etag, page.headers.etag);
 });
 
 test('typ obsahu podle bajtů', () => {

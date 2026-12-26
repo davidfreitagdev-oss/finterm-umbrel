@@ -77,10 +77,21 @@ async function remove(s) {
   } catch (e) { fail(e); }
 }
 
-async function trust(s, id) {
-  const ok = await ask('Důvěřovat ověření od tohoto serveru?', `Zprávy ve schránce ${s.name} ověřuje server ${id}. Když mu budete důvěřovat, aplikace z jeho hlavičky pozná podvržené odesílatele (DMARC). Potvrďte jen, když jde opravdu o server vašeho poskytovatele pošty; aplikace se pak zeptá na heslo.`, { ok: 'Důvěřovat' });
+async function untrust(s, id) {
+  const ok = await ask('Přestat důvěřovat serveru?', `Pošta ze schránky ${s.name} se bude načítat dál. Moje jen přestane věřit tomu, co o odesílatelích tvrdí server ${id}: podle něj už zprávu neoznačí za podvrženou a oznámení z datové schránky, která potvrdil jen on, vás požádá ověřit. Termíny, které už máte založené, zůstanou. Změnu potvrdíte heslem do Moje.`, { ok: 'Přestat důvěřovat' });
   if (!ok) return;
-  try { await api.put(`/posta/zdroje/${s.id}`, { trusted: [...new Set([...(s.trusted ?? []), id])].slice(0, 5) }); toast('Uloženo', 'good'); refresh(); } catch (e) { fail(e); }
+  try { await api.put(`/posta/zdroje/${s.id}`, { untrust: id }); toast('Hotovo, serveru už se nedůvěřuje.', 'good'); refresh(); } catch (e) { fail(e); }
+}
+
+/**
+ * Ověřovací servery potvrzené ve verzi 1.6.0 jdou jen odebrat, nové se nenabízejí: hlavičku se jménem poskytovatele si může
+ * napsat i podvodník. Server Gmailu platí vždy a odebrat nejde.
+ */
+function trustedRows(s) {
+  const gmail = s.kind === 'gmail' || /^imap\.gmail\.com$/i.test(s.host ?? '');
+  return (s.trusted ?? []).filter(id => !(gmail && id === 'mx.google.com')).map(id => notice(
+    `Dříve jste potvrdili důvěru serveru ${id}. Nic se mu tím neposlalo. Doporučujeme ji vzít zpět: podvodník by se za něj mohl vydávat a jeho zpráva by vypadala jako ověřená. Pošta se bude načítat dál.`,
+    { tone: 'warn', action: button('Přestat důvěřovat', { size: 'sm', onclick: () => untrust(s, id) }) }));
 }
 
 function sourcesCard(st) {
@@ -93,7 +104,6 @@ function sourcesCard(st) {
     const items = [{ label: 'Načíst teď', icon: 'refresh', onclick: () => syncNow(s) }];
     if (s.kind === 'imap') items.push({ label: 'Nové heslo', icon: 'key', onclick: () => newPassword(s) });
     items.push({ label: 'Upravit', icon: 'edit', onclick: () => editSource(s) }, null, { label: 'Odpojit', icon: 'trash', danger: true, onclick: () => remove(s) });
-    const untrusted = (s.authserv ?? []).filter(x => !(s.trusted ?? []).includes(x.id));
     return h('div.col',
       row({ title: h('span', s.name, ' ', badge(label, tone)), sub: `${s.address ?? 'adresa neznámá'} · ${where} · ${s.lastOk ? `načteno ${fmt.rel(s.lastOk)}` : 'zatím nenačteno'}`, icon: 'posta', end: menu(items, { label: `Akce pro ${s.name}` }) }),
       s.error && s.state !== 'pripojeno' ? notice(s.error.message, { tone: s.state === 'heslo' ? 'bad' : 'warn', action: s.state === 'heslo' ? button('Zadat nové heslo', { size: 'sm', onclick: () => newPassword(s) }) : null }) : null,
@@ -101,7 +111,7 @@ function sourcesCard(st) {
       s.kind === 'imap' && s.folders?.drafts === '' ? h('p.help', 'Ukládání konceptů odpovědí je vypnuté. Složku Konceptů vyberete v Upravit.') : null,
       s.kind === 'imap' && !s.folders?.drafts && s.folders?.drafts !== '' ? h('p.help', 'Složku Konceptů se nepodařilo najít; bez ní nejde ukládat koncepty odpovědí. Vyberte ji v Upravit.') : null,
       s.kind === 'imap' && s.folders?.sent === '' ? h('p.help', 'Odeslaná pošta se nenačítá (zvoleno „nevybráno“), takže přehled Čekáte na odpověď z této schránky nic nemá.') : null,
-      untrusted.length ? h('p.help', `Zprávy ověřuje server ${untrusted[0].id} (${plural(untrusted[0].count, 'zpráva', 'zprávy', 'zpráv')}). `, button('Důvěřovat', { kind: 'link', onclick: () => trust(s, untrusted[0].id) })) : null);
+      ...trustedRows(s));
   }, { label: 'Připojené schránky' }));
 }
 

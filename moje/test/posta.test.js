@@ -95,7 +95,7 @@ test('bez připojené pošty: prázdné seznamy, stav říká, co chybí, Dnes b
     assert.equal(st.features.ai, false);
     assert.equal(st.settings.days, 30);
     assert.deepEqual((await a.t.get('/api/posta/zpravy')).json, { total: 0, items: [] });
-    assert.deepEqual((await a.t.get('/api/posta/ceka')).json, { theirs: [], mine: [] });
+    assert.deepEqual((await a.t.get('/api/posta/ceka')).json, { theirs: [], mine: [], theirsTotal: 0, mineTotal: 0 });
     const dnes = (await a.t.get('/api/dnes')).json;
     assert.equal(dnes.items.filter(i => /^posta/.test(i.id)).length, 0);
     assert.equal((await a.t.get('/api/nastaveni')).json.mail.autoReplies, true);

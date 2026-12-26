@@ -8,6 +8,10 @@ import * as lock from '../core/lock.js';
 
 const MINUTES = [5, 10, 15, 20, 30, 60, 120];
 const FIELD_NAMES = { lockMinutes: 'Doba do zamčení', strict: 'Přísný režim', allowLan: 'Přístup z domácí sítě', details: 'Podrobnosti v upozorněních' };
+// změny připojení se zapisují bez hodnot: {section, field, change}
+const SECTION_NAMES = { posta: 'Pošta', notify: 'Upozornění', home: 'Domácnost', finterm: 'FinTerm' };
+const LINK_NAMES = { trusted: 'důvěra serveru, který ověřuje odesílatele', server: 'server', user: 'uživatelské jméno', channel: 'kam se posílají' };
+const CHANGES = { nastaveno: 'nastaveno', smazano: 'zrušeno', zmeneno: 'změněno' };
 const SERVICE_NAMES = { ntfy: 'ntfy', telegram: 'Telegram', webhook: 'webhook', health: 'Google Health', calendar: 'Google Kalendář', mail: 'Gmail' };
 const FAILED = { unlock: 'trezor.chybny-pokus', confirm: 'trezor.chybne-potvrzeni' };
 const isFailed = k => k === FAILED.unlock || k === FAILED.confirm;
@@ -22,6 +26,7 @@ const FILTERS = [
 export function auditDetail(r) {
   const i = r.info ?? {};
   if (isFailed(r.kind) && i.count) return `${i.count}. chybný pokus v řadě`;
+  if (i.change) return `${[SECTION_NAMES[i.section], LINK_NAMES[i.field] ?? i.field].filter(Boolean).join(', ')}: ${CHANGES[i.change] ?? i.change}`;
   if (i.field) {
     const v = typeof i.value === 'boolean' ? (i.value ? 'zapnuto' : 'vypnuto') : i.field === 'lockMinutes' ? plural(i.value, 'minuta', 'minuty', 'minut') : String(i.value ?? '');
     return `${FIELD_NAMES[i.field] ?? i.field}: ${v}`;
@@ -138,6 +143,7 @@ function auditCard(signal) {
 }
 
 async function render(root, { signal }) {
+  const log = auditCard(signal);
   const s = await api.get('/nastaveni', { signal });
   const lockForm = form([
     { name: 'lockMinutes', label: 'Zamknout po nečinnosti', type: 'select', required: true, options: MINUTES.map(m => ({ value: String(m), label: plural(m, 'minuta', 'minuty', 'minut') })), help: 'Po této době bez práce se stránka zamkne a obsah zmizí z obrazovky.' },
@@ -170,7 +176,7 @@ async function render(root, { signal }) {
         card('Přístup přes Tailscale', { icon: 'link' },
           h('p', viaTailscale() ? 'Teď jste připojení přes Tailscale, šifrované spojení mezi vašimi zařízeními.' : location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'Teď jste připojení přímo na Umbrelu (localhost).' : 'Teď jste připojení přes domácí síť, ne přes Tailscale.'),
           h('p.help', 'Adresa přes Tailscale začíná číslem 100. nebo končí na .ts.net. Mimo domov aplikaci otevírejte jen takto; spojení je šifrované i na adrese http://.')))),
-    card('Záznam přístupů', { icon: 'clock', meta: 'bez obsahu, jen co a kdy' }, auditCard(signal)));
+    card('Záznam přístupů', { icon: 'clock', meta: 'bez obsahu, jen co a kdy' }, log));
 }
 
 registerSettings({ id: 'zabezpeceni', label: 'Zabezpečení', icon: 'shield', description: 'Heslo, záchranný klíč, zamykání a záznam přístupů', render });

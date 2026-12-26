@@ -148,5 +148,19 @@ test('oznámení z datové schránky od neověřeného odesílatele: výzva k ov
   await p.clickText('Přidat termín fikce', '#main');
   await until(() => terms.length === 1, 5000, 'termín po kliknutí');
   await p.waitText('#main', 'Datová schránka hlásí novou zprávu', 8000);
+  // termín založený v době, kdy se serveru ještě důvěřovalo: text to řekne a potvrzení nic nepřidává dvakrát
+  const rec = a.app.ctx.col('mails').get(m.id), open = async () => { await go('#/posta/vse'); await go(`#/posta/vse/${m.id}`, '#posta-zprava'); return p.text('#main'); };
+  await a.app.ctx.col('mails').patch(m.id, { datovka: { ...rec.datovka, verified: true } });
+  const u = await open();
+  assert.match(u, /Termín fikce k němu vznikl už dřív\./);
+  assert.doesNotMatch(u, /termín se nepřidal|se termín nepřidal|Přidat termín fikce/);
+  await a.app.ctx.col('mails').patch(m.id, { state: 'vyrizena' });
+  assert.doesNotMatch(await open(), /Oznámení je pravé|Přidat termín fikce/, 'u vyřízené zprávy se termín nenabízí');
+  await a.app.ctx.col('mails').patch(m.id, { state: 'nova' });
+  await open();
+  await p.clickText('Oznámení je pravé', '#main');
+  await p.waitText('#main', 'Datová schránka hlásí novou zprávu', 8000);
+  assert.equal(a.app.ctx.col('mails').get(m.id).datovka.verified, false, 'potvrdil uživatel');
+  assert.equal(new Set(terms.map(x => x.sourceKey)).size, 1, 'pořád jeden a tentýž termín');
   assert.deepEqual(p.errors, []);
 });

@@ -180,10 +180,11 @@ async function waitingView(signal) {
       title: h('span', subjectOf(m), ' ', flags(m)), sub: `${lead} · ${fmt.date(m.at)}`, meta: fmt.rel(m.at), href: href('posta', 'ceka', m.id), icon: m.dir === 'out' ? 'right' : 'posta',
       end: narrow() ? null : rowMenu(m, load, [{ label: 'Neodpovídat (skrýt z přehledu)', icon: 'eye-off', onclick: () => hide(m) }]),
     });
+    const cut = (shown, total) => (total > shown.length ? ` · zobrazeno ${shown.length} nejdéle čekajících z ${fmt.num(total, 0)}` : '');
     mount(box,
-      card('Čekají na vaši odpověď', { icon: 'posta', meta: 'přijaté zprávy starší než 3 dny bez odpovědi', flush: true },
+      card('Čekají na vaši odpověď', { icon: 'posta', meta: `přijaté zprávy starší než 3 dny bez odpovědi${cut(w.theirs, w.theirsTotal)}`, flush: true },
         list(w.theirs, m => r(m, who(m.from)), { label: 'Čekají na vaši odpověď', empty: h('p.list-empty', 'Nikdo nečeká déle než 3 dny. Vlákna, kde je poslední zpráva přijatá a nehromadná, se objeví tady (s AI počítačem jen ta, na která je dobré odpovědět).') })),
-      card('Čekáte na odpověď', { icon: 'clock', meta: 'vaše otázky bez odezvy přes 5 dní', flush: true },
+      card('Čekáte na odpověď', { icon: 'clock', meta: `vaše otázky bez odezvy přes 5 dní${cut(w.mine, w.mineTotal)}`, flush: true },
         list(w.mine, m => r(m, `Komu: ${who(m.to?.[0])}`), { label: 'Čekáte na odpověď', empty: h('p.list-empty', 'Žádná vaše otázka nečeká déle než 5 dní. Objeví se tu odeslané zprávy s otazníkem, na které nikdo neodpověděl.') })));
   };
   await load();
@@ -298,8 +299,7 @@ function hintsBox(m) {
       title: serious.some(x => x.level === 'high') ? 'Zpráva má znaky podvodu. Neklikejte na odkazy a neotvírejte přílohy, dokud si odesílatele neověříte jinou cestou.' : 'Na co si dát pozor:',
     }));
   }
-  const untrusted = m.hints.find(x => x.code === 'auth-unknown' && /nedůvěřujete/.test(x.text));
-  if (info.length || untrusted) out.push(h('ul.plain.help', [...info, ...(untrusted ? [untrusted] : [])].map(x => h('li', x.text))));
+  if (info.length) out.push(h('ul.plain.help', info.map(x => h('li', x.text))));
   return out;
 }
 
@@ -319,18 +319,20 @@ function flowsBox(m) {
     }));
   }
   if (m.flow?.trips) out.push(notice(`Cestovní údaje z této zprávy (${plural(m.flow.trips, 'položka', 'položky', 'položek')}) čekají v Cestách na potvrzení.`, { tone: 'info', action: routeExists('cesty') ? button('Otevřít Cesty', { href: href('cesty'), size: 'sm' }) : null }));
-  if (m.datovka && !(m.datovka.verified === true || m.flow?.datovka === 'termin')) {
+  if (m.datovka && !m.datovka.confirmed) {
     // adresu odesílatele napíše kdokoli: bez ověření (DMARC/DKIM od důvěryhodného serveru) jen výzva a termín na kliknutí
-    const add = m.features.terminy ? button(`Přidat termín fikce ${fmt.date(m.datovka.fiction)}`, { size: 'sm', icon: 'plus', onclick: async () => {
-      try { await api.post(`/posta/zpravy/${m.id}/datovka-termin`, {}); toast('Termín fikce je přidaný.', 'good'); refresh(); } catch (e) { fail(e); }
+    // termín z doby, kdy se serveru ještě důvěřovalo, zůstal; u vyřízené zprávy je smazaný a vrátí se s ní
+    const had = m.flow?.datovka === 'termin';
+    const add = m.features.terminy && !(had && m.state === 'vyrizena') ? button(had ? 'Oznámení je pravé' : `Přidat termín fikce ${fmt.date(m.datovka.fiction)}`, { size: 'sm', icon: had ? 'check' : 'plus', onclick: async () => {
+      try { await api.post(`/posta/zpravy/${m.id}/datovka-termin`, {}); toast(had ? 'Oznámení je potvrzené.' : 'Termín fikce je přidaný.', 'good'); refresh(); } catch (e) { fail(e); }
     } }) : null;
     out.push(notice(h('div',
-      h('p', 'E-mail se hlásí jako oznámení z datové schránky, odesílatele se ale nepodařilo ověřit. Takové oznámení může kdokoli napodobit, proto se termín nepřidal sám.'),
+      h('p', 'E-mail se hlásí jako oznámení z datové schránky, odesílatele se ale nepodařilo ověřit. Takové oznámení může kdokoli napodobit' + (had ? '. Termín fikce k němu vznikl už dřív.' : ', proto se termín nepřidal sám.')),
       h('ol.steps',
         h('li', 'Přihlaste se do datové schránky sami na datovka.gov.cz, ne přes odkaz v tomto e-mailu.'),
         h('li', `Je-li tam nová zpráva, bez přihlášení by se doručila fikcí ${fmt.date(m.datovka.fiction)}; přihlášením se doručí hned.`),
         h('li', 'Zprávu stáhněte jako ZFO, nahrajte na stránku Datová schránka a tady ji označte jako vyřízenou.')),
-      m.features.terminy ? h('p.help', 'Když oznámení sedí, můžete si termín fikce přidat sami.') : null), {
+      add ? h('p.help', had ? 'Když oznámení sedí, potvrďte ho.' : 'Když oznámení sedí, můžete si termín fikce přidat sami.') : null), {
       tone: 'warn', title: 'Ověřte oznámení z datové schránky', action: add,
     }));
   } else if (m.datovka) {
@@ -506,8 +508,11 @@ registerPage({
   id: 'posta', label: 'Pošta', icon: 'posta', group: 'den', comp: 'ops', subs: SUBS,
   badge: async () => (await api.get('/posta/pocet', { background: true })).open || null,
   async render(root, { sub, params, signal, header }) {
+    if (params.id) { await detail(root, { sub, id: params.id, signal, header }); return; }
+    // stav a seznam se načtou naráz; bez připojené schránky se seznam nepoužije, proto jeho chybu ohlásí až čekání níže
+    const view = sub === 'ceka' ? waitingView(signal) : sub === 'vse' ? allView(signal) : todoView(signal);
+    view.catch(() => {});
     const st = await api.get('/posta/stav', { signal });
-    if (params.id) { await detail(root, { sub, id: params.id, signal, header, st }); return; }
     if (!st.sources.length) { mount(root, notConnected(st)); return; }
     header.actions(button('Načíst poštu', {
       icon: 'refresh', onclick: async () => {
@@ -520,7 +525,7 @@ registerPage({
         } catch (e) { fail(e); }
       },
     }));
-    const body = sub === 'ceka' ? await waitingView(signal) : sub === 'vse' ? await allView(signal) : await todoView(signal);
+    const body = await view;
     if (signal.aborted) return;
     mount(root, ...statusBox(st), body);
   },

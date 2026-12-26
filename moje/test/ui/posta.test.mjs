@@ -200,6 +200,42 @@ test('s AI: návrhy odpovědí, [doplnit …] zvýrazněné, upozornění při k
   assert.deepEqual(p.errors, []);
 });
 
+test('ověřovací server: žádný se nenabízí, už potvrzený jde odebrat', { skip }, async () => {
+  const sources = a.app.ctx.col('mailSources'), mails = a.app.ctx.col('mails');
+  const src = sources.list()[0], CIZI = 'm1.hosting.example';
+  const confirm = async label => {
+    await p.clickText(label, '.modal');
+    // potvrzení heslem se ukáže, jen když už vypršelo předchozí
+    await until(async () => (await p.count('.modal')) === 0 || p.ev(`!!document.querySelector('.modal input[type=password]')`), 8000, 'potvrzení');
+    if (await p.count('.modal input[type=password]')) { await p.fill('.modal input[type=password]', PASSWORD); await p.key('Enter'); }
+  };
+  for (const r of mails.list(x => x.dir === 'in')) await mails.patch(r.id, { authserv: CIZI });
+  await go('#/nastaveni/posta', '#main .set-body > *');
+  assert.ok(!(await mainText()).includes(CIZI), 'cizí server se nenabízí');
+  await sources.patch(src.id, { trusted: [CIZI] });
+  await go('#/nastaveni', '#main .page-b > *');
+  await go('#/nastaveni/posta', '#main .set-body > *');
+  assert.match(await mainText(), /Dříve jste potvrdili důvěru serveru m1\.hosting\.example\. Nic se mu tím neposlalo\./);
+  await layout(['#/nastaveni/posta']);
+  await p.clickText('Přestat důvěřovat', '#main');
+  await p.waitText('.modal h2', 'Přestat důvěřovat serveru?');
+  await confirm('Přestat důvěřovat');
+  await until(() => sources.get(src.id).trusted.length === 0, 8000, 'odebraná důvěra');
+  await until(async () => !(await mainText()).includes(CIZI), 8000, 'upozornění zmizelo');
+  // záznam přístupů řekne, co se stalo; starší záznam z verze 1.6.0 (jen „změněno“) taky
+  await a.app.ctx.audit('nastaveni.zmena', { section: 'posta', field: 'trusted', change: 'zmeneno' });
+  await go('#/nastaveni/zabezpeceni', '#main .set-body > *');
+  await until(async () => /Pošta, důvěra serveru, který ověřuje odesílatele: zrušeno/.test(await mainText()), 8000, 'záznam odebrání');
+  assert.match(await mainText(), /důvěra serveru, který ověřuje odesílatele: změněno/);
+  assert.doesNotMatch(await mainText(), /trusted/);
+  // ani server se jménem poskytovatele se nenabízí: takovou hlavičku si může napsat i podvodník
+  for (const r of mails.list(x => x.dir === 'in')) await mails.patch(r.id, { authserv: 'mx1.seznam.cz' });
+  await go('#/nastaveni', '#main .page-b > *');
+  await go('#/nastaveni/posta', '#main .set-body > *');
+  assert.doesNotMatch(await mainText(), /mx1\.seznam\.cz|[Dd]ůvěř/);
+  assert.deepEqual(p.errors, []);
+});
+
 test('zamčení odstraní poštu ze stránky, po odemčení se vrátí stejná adresa', { skip }, async () => {
   const mail = a.app.ctx.col('mails').list(r => r.subject === 'Schůzka v úterý')[0];
   await go(`#/posta/vse/${mail.id}`, '#posta-zprava');

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: finterm-terminal
 category: finance
 name: FinTerm
-version: "1.6.0"
+version: "1.6.1"
 tagline: Finanční terminál ve stylu Bloombergu a soukromá osobní část Moje
 icon: https://raw.githubusercontent.com/davidfreitagdev-oss/finterm-umbrel/main/finterm-terminal/app/public/icon.svg
 description: >-
@@ -68,24 +68,22 @@ description: >-
   Finanční část nepotřebuje žádné API klíče. Data obou částí jsou uložená na vašem Umbrelu, odděleně od sebe.
   Odinstalováním aplikace se smažou.
 releaseNotes: >-
-  Nová část Moje: soukromý osobní přehled přímo ve FinTermu. Kalendář a úkoly, pošta (nikdy neodesílá), zdraví a data
-  z hodinek, dokumenty a datové zprávy, výdaje z bankovních výpisů (nikdy neplatí), majetek, cesty, domácnost a obálka
-  pro blízké. Stačí tato aktualizace, nic dalšího se neinstaluje. Potřebujete umbrelOS 2.0 nebo novější.
+  Rychlejší část Moje: stránka se po prvním otevření ukládá v prohlížeči, takže se příště nestahuje znovu a otevře se
+  výrazně rychleji, hlavně přes Tailscale a na mobilu. Pošta, Přehledy, Obálka a Zabezpečení se načítají najednou, ne po
+  částech.
 
 
-  Jak začít: otevřete FinTerm přes Tailscale a v horní liště přepněte Finance | Moje. Moje se otevře na portu 8421,
-  zvolíte si pro ni vlastní heslo a dostanete záchranný klíč. Uložte ho mimo Umbrel: bez hesla i záchranného klíče
-  data nejde obnovit.
+  Pošta už nenabízí tlačítko Důvěřovat, které mátlo. Kdo ho ve verzi 1.6.0 potvrdil, vezme to zpět v Nastavení → Pošta
+  tlačítkem Přestat důvěřovat. Tím potvrzením se nikam neposílaly žádné údaje ani heslo.
 
 
-  Nová stránka Portfolio → Daně: orientační výpočet daně z investic za roky 2025 až 2027 (rok 2027 podle předběžných
-  pravidel). Páruje nákupy a prodeje metodou FIFO, ukazuje časový test po jednotlivých nákupech, zbývající limity
-  100 000 Kč, dividendy podle států se zápočtem zahraniční daně, kurzy ČNB, lhůty pro přiznání a export CSV. Nejisté
-  položky označí „k ověření“. Je to pomůcka, ne daňové poradenství ani podklad pro finanční úřad.
+  Data obou částí zůstávají, jak jsou. Po aktualizaci je potřeba Moje znovu odemknout heslem. Potřebujete umbrelOS 2.0
+  nebo novější.
 
 
-  Portfolio, alerty a nastavení FinTermu zůstávají, jak jsou. Export CSV nově chrání tabulkové programy před vzorci
-  vloženými do textu. Pozice, ke které zdroj dat nevrátí graf, se počítá z aktuální kotace místo ceny posledního obchodu.
+  Přecházíte z verze 1.5.0? Od verze 1.6.0 je ve FinTermu soukromá část Moje. Otevřete FinTerm přes Tailscale a v horní
+  liště přepněte Finance | Moje. Moje běží na portu 8421, zvolíte si pro ni vlastní heslo a dostanete záchranný klíč, který
+  uložte mimo Umbrel. Přibyla také stránka Portfolio → Daně s orientačním výpočtem daně z investic.
 developer: FinTerm
 website: https://github.com/davidfreitagdev-oss/finterm-umbrel
 dependencies:

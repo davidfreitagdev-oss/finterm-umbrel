@@ -200,6 +200,17 @@ Gmail jde připojit i přes IMAP s heslem pro aplikace. Takové heslo ale dává
 
 Návrhy odpovědí píše jen [AI počítač](#8-ai-počítač-nepovinné). Bez něj funguje všechno ostatní.
 
+### Když jste ve verzi 1.6.0 klepli na Důvěřovat
+
+Verze 1.6.0 se u schránky ptala, jestli důvěřujete serveru, který ověřuje odesílatele. Potvrzením se nikam nic neposlalo:
+ani heslo, ani jiné údaje. Moje si jen u vás v Umbrelu zapsala jméno toho serveru. Novější verze se už neptá.
+
+Vezmete to zpět v **Nastavení → Pošta** tlačítkem **Přestat důvěřovat**. Hesla měnit nemusíte a pošta se načítá dál. Moje jen
+přestane věřit tomu, co o odesílatelích tvrdí ten server: podle něj už zprávu neoznačí za podvrženou a oznámení z datové
+schránky, která potvrdil jen on, vás požádá ověřit. Termíny, které už máte založené, zůstanou.
+
+Když tam tlačítko nevidíte, nemusíte řešit nic.
+
 ## 6. Google: kalendář, Gmail a data z náramku
 
 > **Chcete jen kalendář?** Nemusíte dělat nic z této části. V **Nastavení → Kalendáře** zvolte **Odkaz iCal**, tajnou adresu svého

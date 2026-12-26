@@ -16,10 +16,10 @@ export function regDomain(host) {
 }
 const domainOf = a => (String(a).split('@')[1] || '').toLowerCase();
 
-/** → {state:'missing'} | {state:'untrusted', id} | {state:'ok', id, results, spf, dkim, dmarc} */
-export function parseAuthResults(headers, trusted = []) {
+/** Nejvyšší hlavička Authentication-Results rozdělená na části (první je název serveru), nebo null. */
+function authParts(headers) {
   const i = headers.findIndex(h => h.lname === 'authentication-results');
-  if (i < 0) return { state: 'missing' };
+  if (i < 0) return null;
   // komentáře v závorkách se vnořují, hodnoty bývají v uvozovkách
   const v = headers[i].raw;
   let out = '', d = 0, q = false;
@@ -31,7 +31,15 @@ export function parseAuthResults(headers, trusted = []) {
     if (!q && c === ')' && d) { d--; continue; }
     if (!d) out += q && c === ';' ? ',' : c;
   }
-  const parts = out.split(';').map(s => s.trim()), id = parts[0].split(/\s+/)[0].toLowerCase();
+  const parts = out.split(';').map(s => s.trim());
+  return { parts, id: parts[0].split(/\s+/)[0].toLowerCase() };
+}
+
+/** → {state:'missing'} | {state:'untrusted', id} | {state:'ok', id, results, spf, dkim, dmarc} */
+export function parseAuthResults(headers, trusted = []) {
+  const top = authParts(headers);
+  if (!top) return { state: 'missing' };
+  const { parts, id } = top;
   if (!trusted.map(t => String(t).toLowerCase()).includes(id)) return { state: 'untrusted', id: id.slice(0, 100) };
   const r = { state: 'ok', id, results: [] };
   for (const p of parts.slice(1)) {
@@ -63,11 +71,9 @@ export function senderVerified(headers, trusted, address) {
     || (r.method === 'dkim' && same(r.props['header.d'] ?? r.props['header.i']))));
 }
 
-/** authserv-id nejvyšší hlavičky, pro nabídku „důvěřovat tomuto serveru“. */
+/** Název serveru z nejvyšší hlavičky (stejný rozbor jako u ověření), aby šlo odebranou důvěru uplatnit i zpětně. */
 export function authservId(headers) {
-  const raw = headers.find(h => h.lname === 'authentication-results')?.raw;
-  if (!raw) return null;
-  const id = raw.replace(/\([^)]*\)/g, '').trim().split(/[\s;]+/)[0]?.toLowerCase();
+  const id = authParts(headers)?.id;
   return id && /^[a-z0-9.-]{3,100}$/.test(id) ? id : null;
 }
 
@@ -160,7 +166,7 @@ const TEXTS = {
 export function toRecordHints(list) {
   return list.slice(0, 30).map(x => {
     let text = TEXTS[x.code] ?? 'Neobvyklý znak zprávy.';
-    if (x.code === 'auth-unknown' && x.detail.startsWith('untrusted:')) text = `Hlavička ověření je od serveru ${x.detail.slice(10)}, kterému zatím nedůvěřujete; nebere se v úvahu.`;
+    if (x.code === 'auth-unknown' && x.detail.startsWith('untrusted:')) text = `Hlavička ověření je od serveru ${x.detail.slice(10)}, kterému nedůvěřujete; nebere se v úvahu.`;
     else if (x.code === 'attachment-risk') text = x.level === 'high' ? `Příloha ${x.detail} má dvojitou příponu a může se vydávat za jiný typ souboru.` : `Příloha ${x.detail} může obsahovat spustitelný kód.`;
     else if (x.code === 'link-mismatch' || x.code === 'reply-to' || x.code === 'name-address' || x.code === 'known-name-new-address' || x.code === 'homograph') text = `${text} (${x.detail})`;
     return { code: x.code, level: x.level === 'mid' ? 'warn' : x.level, text: clean(text).slice(0, 300) };

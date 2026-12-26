@@ -146,10 +146,12 @@ function editor(root, data, stav, { header }) {
 registerPage({
   id: 'obalka', label: 'Obálka pro blízké', icon: 'family', group: 'domacnost', comp: 'private',
   async render(root, { signal, header }) {
+    const content = api.get('/obalka', { signal, sudo: false });
+    content.catch(() => {});
     const stav = await api.get('/obalka/stav', { signal });
     let data;
     try {
-      data = await api.get('/obalka', { signal, sudo: false });
+      data = await content;
     } catch (e) {
       if (e.code === 'SUDO') { if (!signal.aborted) lockedView(root, stav); return; }
       if (isQuiet(e)) return;

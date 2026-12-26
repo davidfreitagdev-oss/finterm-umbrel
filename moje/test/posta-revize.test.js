@@ -250,7 +250,7 @@ test('datová schránka: podvržené oznámení nezaloží termín a v Dnes je j
     await a.t.post('/api/posta/nacist');
     const m = (await a.t.get('/api/posta/zpravy')).json.items[0];
     const d = (await a.t.get(`/api/posta/zpravy/${m.id}`)).json;
-    assert.deepEqual(d.datovka, { delivered: '2026-12-21', fiction: '2026-12-31', verified: false });
+    assert.deepEqual(d.datovka, { delivered: '2026-12-21', fiction: '2026-12-31', verified: false, confirmed: false });
     assert.deepEqual(a.state.calls.terminy, [], 'žádný termín z neověřeného e-mailu');
     const dn = (await a.t.get('/api/dnes')).json.items.filter(i => i.kind === 'datovka');
     assert.equal(dn.length, 1);
@@ -264,6 +264,8 @@ test('datová schránka: podvržené oznámení nezaloží termín a v Dnes je j
     assert.equal(r.status, 200);
     assert.equal(a.state.calls.terminy.length, 1);
     assert.equal(a.state.calls.terminy[0].date, '2026-12-31');
+    const after = (await a.t.get(`/api/posta/zpravy/${m.id}`)).json.datovka;
+    assert.deepEqual([after.verified, after.confirmed], [false, true], 'potvrdil uživatel, ne server');
     assert.equal((await a.t.post(`/api/posta/zpravy/${m.id}/datovka-termin`, { x: 1 })).status, 422, 'vstup má schéma');
   } finally { await a.close(); }
 });

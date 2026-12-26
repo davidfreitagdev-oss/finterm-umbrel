@@ -259,7 +259,9 @@ test('dávno prošlé pojištění a STK nejsou v „Blíží se“ ani v hlída
 });
 
 test('koš: smazané věci a záznamy jdou najít a obnovit, odebraný soubor 30 dní vrátit, natrvalo jen s heslem', async t => {
-  const { app } = await ready(t, { docs: false, terms: false, clock: fakeClock(Date.parse('2026-12-22T09:00:00.000Z')) });
+  // úklid porovnává hodiny aplikace se skutečným časem souboru na disku, proto test začíná teď, ne pevným datem
+  const start = Date.now(), at = new Date(start).toISOString();
+  const { app } = await ready(t, { docs: false, terms: false, clock: fakeClock(start) });
   const car = (await app.post('/api/majetek', CAR)).json;
   const entry = (await app.post('/api/majetek-zaznamy', { assetId: car.id, date: '2026-12-01', title: 'Výměna oleje', cost: 2450, currency: 'CZK' })).json;
   assert.equal((await app.del(`/api/majetek-zaznamy/${entry.id}`)).status, 200);
@@ -270,7 +272,7 @@ test('koš: smazané věci a záznamy jdou najít a obnovit, odebraný soubor 30
   await app.post(`/api/majetek/${car.id}/nahrat`, { blobId: up.blobId, name: 'zarucni-list.pdf', kind: 'zaruka' });
   let r = await app.del(`/api/majetek/${car.id}/soubory/${up.blobId}`);
   assert.equal(r.status, 200, r.text);
-  assert.deepEqual([r.json.files.length, r.json.removedFiles.map(f => [f.name, f.removedAt])], [0, [['zarucni-list.pdf', '2026-12-22T09:00:00.000Z']]]);
+  assert.deepEqual([r.json.files.length, r.json.removedFiles.map(f => [f.name, f.removedAt])], [0, [['zarucni-list.pdf', at]]]);
 
   const tick = async ms => {
     app.clock.tick(ms);

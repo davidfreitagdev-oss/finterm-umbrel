@@ -163,6 +163,7 @@ export const IN_UPDATE_SOURCE = {
     password: { type: ['string', 'object', 'null'], maxLength: 500, properties: { set: bool } },
     folders: { type: 'object', properties: { sent: opt(500), drafts: opt(500) } },
     trusted: { type: 'array', maxItems: 5, items: str(100, { pattern: '^[a-z0-9.-]{3,100}$' }) },
+    untrust: str(100, { pattern: '^[a-z0-9.-]{3,100}$' }),
   },
 };
 

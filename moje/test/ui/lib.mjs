@@ -102,7 +102,10 @@ export async function startBrowser(hostRules = HOST_RULES) {
     await S('Page.enable');
     await S('Runtime.enable');
     await S('Log.enable');
+    // skripty stránky mají adresu s verzí (/v/<otisk>/js/…); test musí dostat tytéž instance modulů, ne druhé z /js/…
+    const own = s => s.replace(/\bimport\('\.?\/js\//g, "import(document.querySelector('script[src$=\"js/app.js\"]').src.slice(0,-6)+'");
     const ev = async (expression, userGesture = false) => {
+      expression = own(expression);
       const r = await S('Runtime.evaluate', { expression: PASSES.size ? testFetch(expression) : expression, awaitPromise: true, returnByValue: true, userGesture });
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;

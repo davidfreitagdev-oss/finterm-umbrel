@@ -378,7 +378,8 @@ test('texty a drobnosti: skloňování, popisy grafů, kontrast pásu, odkazy, t
     out.heat2 = label(ui.heatStrip({days:{'2026-12-01':7,'2026-12-02':8}, label:'Dva dny'}));
     const sleep = {}; for (let i = 0; i < 60; i++) sleep['2026-10-' + String(1 + (i % 28)).padStart(2,'0')] = 5.5 + 3 * ((i * 7) % 10) / 10;
     const heat = ui.heatStrip({days: sleep, unit:'h', format: v => String(v)}); box.append(heat);
-    await new Promise(r => setTimeout(r, 100));
+    // graf se kreslí, až prohlížeč změří místo; pod zátěží to trvá déle než pevná doba
+    for (let i = 0; i < 100 && !heat.querySelector('rect'); i++) await new Promise(r => setTimeout(r, 50));
     out.heatLevels = new Set([...heat.querySelectorAll('rect[class^="heat-"]')].map(x=>x.getAttribute('class')).filter(c=>/heat-\\d/.test(c))).size;
     out.heatLegend = [...heat.querySelectorAll('.heat-legend span')].map(s=>s.textContent);
     out.bidi = [dom.h('span', 'x\\u2066y\\u202Ez').textContent, dom.h('span', {title:'a\\u202Eb'}).getAttribute('title')];

@@ -16,6 +16,8 @@ import { createTestApp, fakeClock, PASSWORD } from './helpers.js';
 import { connectWorkerSim } from './worker-sim.mjs';
 import { apiStub, until } from './fixtures/ai/moduly.mjs';
 import { startImapServer, mailMessage, box } from './fixtures/mail/imap-server.mjs';
+import { parseMessage } from '../../finterm-terminal/hooks/moje/lib/mail/mime.js';
+import { buildRecord } from '../../finterm-terminal/hooks/moje/lib/mod/posta/record.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const pdf = text => Buffer.from(`%PDF-1.7\n% vymyšlený doklad\n${text}\n%%EOF\n`);
@@ -213,6 +215,9 @@ function postaStubs(state) {
     name: 'nahrady',
     init(ctx) {
       ctx.api.ai = { enabled: () => false, triage: async () => {}, replies: async () => {} };
+      // terms = všechna založení po sobě, live = termíny, které teď existují
+      const live = state.live = new Set();
+      if (state.terms) ctx.api.terminy = { upsert: async o => { state.terms.push(o); live.add(o.sourceKey); await state.onTerm?.(state.terms.length); return { id: `t${state.terms.length}` }; }, remove: async key => { live.delete(key); } };
       ctx.api.dokumenty = { add: async o => { calls.docs.push(o); return { id: `d${calls.docs.length}`.padEnd(32, '0'), duplicate: false }; } };
       ctx.api.cesty = {
         propose: async (items, source) => {
@@ -275,6 +280,215 @@ test('Pošta: odebrat i přidat důvěryhodný ověřovací server jde jen s hes
     const items = audit.items ?? audit;
     assert.ok(items.some(x => x.kind === 'nastaveni.zmena' && x.info?.field === 'trusted' && x.info?.section === 'posta'), JSON.stringify(items).slice(0, 400));
     assert.ok(!JSON.stringify(items).includes('seznam.cz'), 'audit bez názvů serverů');
+  } finally { await a.close(); }
+});
+
+const ISDS = 'ISDS <notifikace@datovka.gov.cz>', CIZI = 'm1.hosting.example';
+const signed = (uid, id, from = 'Jana <jana@example.org>') => ({
+  uid, internalDate: Date.parse('2026-12-20T08:00:00Z'),
+  msg: mailMessage({ from, subject: `Zpráva ${uid}`, text: 'Do datové schránky byla dodána zpráva.', messageId: `<a${uid}@example.org>`, headers: { 'Authentication-Results': `${id}; dkim=pass header.d=${from.split('@')[1].replace('>', '')}` } }),
+});
+
+test('Pošta: odebraná důvěra platí i pro už načtená oznámení datové schránky, Dnes je zase chce ověřit', async () => {
+  const boxes = { INBOX: box(11, [signed(1, CIZI), signed(2, 'mx1.seznam.cz')]) };
+  const state = { terms: [] };
+  const a = await postaApp(boxes, state);
+  const { t } = a;
+  const mails = () => t.ctx.col('mails').list(), boxMails = () => mails().filter(r => r.datovka);
+  // stav, jak ho vidí uživatel: seznam i detail zprávy
+  const shown = async () => {
+    const out = [];
+    for (const m of (await t.get('/api/posta/zpravy?view=vse')).json.items.filter(x => x.datovka)) {
+      const d = (await t.get(`/api/posta/zpravy/${m.id}`)).json;
+      assert.deepEqual(d.datovka, m.datovka);
+      out.push(`${d.authserv} ${m.datovka.verified} ${m.datovka.confirmed}`);
+    }
+    return out.sort();
+  };
+  const titles = async () => (await t.get('/api/dnes')).json.items.filter(i => i.id.startsWith('posta-datovka:')).map(i => i.title).sort();
+  try {
+    const { id } = (await addImap(t)).json;
+    await until(() => mails().length === 2, 8000);
+    // servery z hlaviček se k potvrzení nenabízejí: jméno poskytovatele si do hlavičky může napsat i podvodník
+    let s = (await t.get('/api/posta/stav')).json.sources[0];
+    assert.deepEqual([s.trusted, 'authserv' in s], [[], false]);
+    a.plain = (await t.post('/api/unlock', { password: PASSWORD }, { token: null })).json.token;
+    assert.equal((await t.sudo()).status, 200);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { trusted: [CIZI, 'mx1.seznam.cz'] })).status, 200);
+    // třetí má název serveru v uvozovkách (RFC 8601 to dovoluje); musí se poznat stejně jako bez nich
+    boxes.INBOX.messages.push(signed(5, CIZI, ISDS), signed(6, 'mx1.seznam.cz', ISDS), signed(7, `"${CIZI}"`, ISDS));
+    await t.post(`/api/posta/zdroje/${id}/nacist`);
+    await until(() => boxMails().filter(r => r.flow.datovka === 'termin').length === 3, 8000);
+    assert.equal(state.terms.length, 3);
+    assert.deepEqual(boxMails().map(r => r.authserv).sort(), [CIZI, CIZI, 'mx1.seznam.cz']);
+    assert.deepEqual(await titles(), Array(3).fill('Datová schránka: vyzvedněte zprávu a stáhněte ji jako ZFO'));
+
+    assert.deepEqual(await shown(), [`${CIZI} true true`, `${CIZI} true true`, 'mx1.seznam.cz true true']);
+
+    // odebrání chce heslo a týká se jen jednoho serveru
+    assert.deepEqual([(await t.put(`/api/posta/zdroje/${id}`, { untrust: CIZI }, { token: a.plain })).json.code], ['SUDO']);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { untrust: CIZI })).status, 200);
+    assert.deepEqual(await shown(), [`${CIZI} false false`, `${CIZI} false false`, 'mx1.seznam.cz true true']);
+    assert.deepEqual(await titles(), ['Datová schránka: vyzvedněte zprávu a stáhněte ji jako ZFO', 'Ověřte oznámení z datové schránky', 'Ověřte oznámení z datové schránky']);
+    assert.equal(mails().length, 5, 'zprávy nezmizí');
+    s = (await t.get('/api/posta/stav')).json.sources[0];
+    assert.deepEqual(s.trusted, ['mx1.seznam.cz']);
+    // termín, který uživatel potvrdí sám, další změna důvěry nezruší
+    const own = boxMails().find(r => r.authserv === CIZI);
+    assert.equal((await t.post(`/api/posta/zpravy/${own.id}/datovka-termin`, {})).status, 200);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { untrust: 'mx1.seznam.cz' })).status, 200);
+    assert.deepEqual(await shown(), [`${CIZI} false false`, `${CIZI} false true`, 'mx1.seznam.cz false false']);
+    // druhé okno se starým seznamem odebírá už odebraný server: nic se nevrátí
+    assert.deepEqual((await t.put(`/api/posta/zdroje/${id}`, { untrust: CIZI })).json.trusted, []);
+    // ověřený záznam z verze 1.6.0 bez názvu serveru (byl v uvozovkách) se bere jako neověřený
+    await t.ctx.col('mails').patch(own.id, { authserv: null, datovka: { ...own.datovka, verified: true }, flow: { ...own.flow, datovka: 'termin' } });
+    assert.ok((await shown()).includes('null false false'));
+    // záznam přístupů rozliší přidání a odebrání, bez názvu serveru
+    const audit = (await t.get('/api/audit')).json, changes = (audit.items ?? audit).filter(x => x.info?.field === 'trusted').map(x => x.info.change);
+    assert.deepEqual(changes.sort(), ['nastaveno', 'smazano', 'smazano']);
+  } finally { await a.close(); }
+});
+
+test('Pošta: důvěra odebraná uprostřed načítání nenechá žádné oznámení ověřené', async () => {
+  const boxes = { INBOX: box(11, [signed(1, CIZI)]) };
+  const state = { terms: [] };
+  const a = await postaApp(boxes, state);
+  const { t } = a;
+  const all = async () => (await t.get('/api/posta/zpravy?view=vse&limit=200')).json.items.filter(r => r.datovka);
+  try {
+    const { id } = (await addImap(t)).json;
+    await until(() => t.ctx.col('mails').list().length === 1, 8000);
+    assert.equal((await t.sudo()).status, 200);
+    let uid = 1;
+    // odebrání přijde pokaždé jindy: na začátku, uprostřed i ke konci zakládání termínů
+    for (const after of [1, 25, 45]) {
+      assert.equal((await t.put(`/api/posta/zdroje/${id}`, { trusted: [CIZI] })).status, 200);
+      const seen = (await all()).length;
+      state.terms.length = 0;
+      boxes.INBOX.messages.push(...Array.from({ length: 60 }, () => signed(++uid, CIZI, ISDS)));
+      const run = t.post(`/api/posta/zdroje/${id}/nacist`);
+      await until(() => state.terms.length >= after, 8000);
+      const r = await t.put(`/api/posta/zdroje/${id}`, { untrust: CIZI });
+      assert.equal(r.status, 200, r.text);
+      const made = state.terms.length;
+      await run;
+      await until(() => t.ctx.col('mails').list().filter(x => x.datovka).length === seen + 60, 8000);
+      const left = (await all()).filter(x => x.datovka.verified || x.datovka.confirmed);
+      assert.equal(left.length, 0, `po ${after}. termínu zůstalo ověřených ${left.length}`);
+      assert.ok(state.terms.length <= made + 1, `po odebrání důvěry vzniklo dalších termínů: ${state.terms.length - made}`);
+    }
+  } finally { await a.close(); }
+});
+
+test('Pošta: úplné zamčení uprostřed načítání nezahodí termíny datové schránky u už uložených zpráv', async () => {
+  const boxes = { INBOX: box(11, [signed(1, 'mx1.seznam.cz')]) };
+  const state = { terms: [] };
+  const a = await postaApp(boxes, state);
+  const { t } = a;
+  try {
+    const { id } = (await addImap(t)).json;
+    await until(() => t.ctx.col('mails').list().length === 1, 8000);
+    assert.equal((await t.sudo()).status, 200);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { trusted: ['mx1.seznam.cz'] })).status, 200);
+    boxes.INBOX.messages.push(...Array.from({ length: 12 }, (_, i) => signed(10 + i, 'mx1.seznam.cz', ISDS)));
+    state.onTerm = n => (n === 2 ? t.post('/api/lock', { full: true }) : null);
+    t.post(`/api/posta/zdroje/${id}/nacist`).catch(() => {});
+    await until(() => state.terms.length === 12, 8000);
+    assert.equal((await t.unlock()).status, 200);
+    await until(() => t.ctx.col('mails').list().filter(r => r.flow.datovka === 'termin').length === 12, 8000);
+  } finally { await a.close(); }
+});
+
+test('Pošta: termín z doby důvěry přežije Vyřízeno a Vrátit k vyřízení, i když se mezitím všechno zamkne', async () => {
+  const boxes = { INBOX: box(11, [signed(1, CIZI)]) };
+  const state = { terms: [] };
+  const a = await postaApp(boxes, state);
+  const { t } = a;
+  const key = m => `datovka-mail:${m.id}`, stav = (m, s) => t.post(`/api/posta/zpravy/${m.id}/stav`, { state: s });
+  const rec = m => t.ctx.col('mails').get(m.id), dnes = async () => (await t.get('/api/dnes')).json.items.filter(i => i.id.startsWith('posta-datovka:'));
+  try {
+    const { id } = (await addImap(t)).json;
+    await until(() => t.ctx.col('mails').list().length === 1, 8000);
+    assert.equal((await t.sudo()).status, 200);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { trusted: [CIZI] })).status, 200);
+    boxes.INBOX.messages.push(...Array.from({ length: 13 }, (_, i) => signed(10 + i, CIZI, ISDS)));
+    await t.post(`/api/posta/zdroje/${id}/nacist`);
+    const all = await until(() => { const l = t.ctx.col('mails').list().filter(r => r.flow.datovka === 'termin'); return l.length === 13 ? l : null; }, 8000);
+    // zamčení těsně před vrácením: buď se nestalo nic (423), nebo je zpráva vrácená i s termínem
+    const race = async (m, k, act) => {
+      const lock = t.post('/api/lock', { full: true });
+      for (let i = 0; i < k * 3; i++) await new Promise(setImmediate);
+      const r = await act();
+      await lock;
+      assert.equal((await t.unlock()).status, 200);
+      return r;
+    };
+    let done = 0;
+    for (const [k, m] of all.slice(0, 6).entries()) {
+      assert.equal((await stav(m, 'vyrizena')).status, 200);
+      assert.ok(!state.live.has(key(m)));
+      const r = await race(m, k, () => stav(m, 'nova'));
+      if (rec(m).state === 'nova') { done++; assert.equal(r.status, 200); }
+      assert.equal(state.live.has(key(m)), rec(m).state === 'nova', `pokus ${k}: stav ${rec(m).state}`);
+    }
+    assert.ok(done > 0, 'aspoň jednou proběhlo vrácení během zamykání');
+
+    assert.equal((await t.sudo()).status, 200);
+    assert.equal((await t.put(`/api/posta/zdroje/${id}`, { untrust: CIZI })).status, 200);
+    const m = all[6];
+    const cards = await dnes();
+    assert.ok(cards.length > 0 && cards.every(i => /Ověřte oznámení/.test(i.title) && /Termín k němu vznikl už dřív\.$/.test(i.sub)), JSON.stringify(cards).slice(0, 400));
+    assert.equal((await stav(m, 'vyrizena')).status, 200);
+    assert.ok(!state.live.has(key(m)), 'vyřízená termín nemá');
+    const back = await stav(m, 'nova');
+    assert.deepEqual([back.status, back.json.datovka.confirmed, state.live.has(key(m))], [200, false, true], 'termín se vrátil, oznámení je dál k ověření');
+
+    // ruční potvrzení a zamčení přesně mezi založením termínu a zápisem do zprávy: po odemčení platí obojí
+    const x = all[7];
+    state.onTerm = () => t.post('/api/lock', { full: true });
+    const conf = await t.post(`/api/posta/zpravy/${x.id}/datovka-termin`, {});
+    state.onTerm = null;
+    assert.equal((await t.unlock()).status, 200);
+    assert.equal(conf.status, 200, conf.text);
+    await until(() => rec(x).datovka.verified === false, 3000);
+    assert.equal((await t.get(`/api/posta/zpravy/${x.id}`)).json.datovka.confirmed, true);
+  } finally { await a.close(); }
+});
+
+test('Pošta: dvě odebrání důvěry naráz platí obě', async () => {
+  const a = await postaApp({ INBOX: box(11, []) });
+  const { t } = a;
+  try {
+    const { id } = (await addImap(t)).json, put = body => t.put(`/api/posta/zdroje/${id}`, body);
+    assert.equal((await t.sudo()).status, 200);
+    for (let i = 0; i < 5; i++) {
+      assert.equal((await put({ trusted: [CIZI, 'mx1.seznam.cz'] })).status, 200);
+      const rs = await Promise.all([put({ untrust: CIZI }), put({ untrust: 'mx1.seznam.cz' }), put({ name: 'Domácí' })]);
+      assert.deepEqual(rs.map(r => r.status), [200, 200, 200]);
+      const s = t.ctx.col('mailSources').get(id);
+      assert.deepEqual([s.trusted, s.name], [[], 'Domácí']);
+    }
+    // chybná úprava nezastaví další a obě pole najednou se nepřijmou
+    const [bad, ok] = await Promise.all([put({ untrust: CIZI, trusted: [] }), put({ name: 'Práce' })]);
+    assert.deepEqual([bad.status, bad.json.field, ok.status, ok.json.name], [422, 'untrust', 200, 'Práce']);
+  } finally { await a.close(); }
+});
+
+test('Pošta: „Čeká na odpověď“ pošle nejdéle čekajících 100 a celkový počet', async () => {
+  const a = await postaApp({ INBOX: box(11, []) });
+  const { t } = a;
+  try {
+    const { id } = (await addImap(t)).json;
+    const base = t.ctx.clock(), DAY = 86_400_000;
+    const recs = Array.from({ length: 130 }, (_, i) => {
+      const at = base - 4 * DAY - i * 3600_000;
+      return buildRecord(parseMessage(mailMessage({ from: `Osoba <o${i}@example.org>`, subject: `Dotaz ${i}`, text: 'Dobrý den, stihnete to?', messageId: `<c${i}@example.org>`, date: at }).raw), { sourceId: id, dir: 'in', remoteId: `in:9:${i}`, internalDate: at }).rec;
+    });
+    await t.ctx.col('mails').putMany(recs);
+    const w = (await t.get('/api/posta/ceka')).json;
+    assert.deepEqual([w.theirs.length, w.theirsTotal, w.mine.length, w.mineTotal], [100, 130, 0, 0]);
+    assert.deepEqual([w.theirs[0].subject, w.theirs[99].subject], ['Dotaz 129', 'Dotaz 30'], 'nejdéle čekající první');
+    assert.equal((await t.get('/api/dnes')).json.items.filter(i => i.id.startsWith('posta-ceka:')).length, 3);
   } finally { await a.close(); }
 });
 

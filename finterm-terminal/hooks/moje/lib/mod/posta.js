@@ -5,7 +5,7 @@ import { HttpError, localDay, newId, cleanText } from '../util.js';
 import { validate } from '../schema.js';
 import { sniffMime } from '../http.js';
 import { MAIL, SOURCE, IN_ADD_SOURCE, IN_UPDATE_SOURCE, IN_STATE, IN_HIDE, IN_REPLIES, IN_DRAFT, SETTINGS, SETTINGS_DEFAULTS } from './posta/schema.js';
-import { createService, effectiveState, isTodo, messageFor, classify, OUTLOOK_TEXT, dataBoxConfirmed, dataBoxTerm } from './posta/service.js';
+import { createService, effectiveState, isTodo, messageFor, classify, OUTLOOK_TEXT, dataBoxTerm } from './posta/service.js';
 import { openImap, detectFolders, appendDraft, draftExists, normalizePassword } from './posta/imapsync.js';
 import { who } from './posta/record.js';
 import { buildDraft, isAddress } from '../mail/draft.js';
@@ -41,14 +41,14 @@ function maskSource(s) {
 }
 
 /** Řádek seznamu: jen to, co potřebuje přehled. */
-function summary(r, now) {
+function summarize(r, now) {
   const text = (r.text ?? '').replace(/\s+/g, ' ').trim();
   return {
     id: r.id, sourceId: r.sourceId, dir: r.dir, from: r.from, to: r.to.slice(0, 3), toCount: r.to.length + r.cc.length, subject: r.subject, at: r.at,
     snippet: cleanText(text.slice(0, 180)), state: effectiveState(r, now), snoozeUntil: r.snoozeUntil, bulk: r.bulk,
     high: r.hints.filter(h => h.level === 'high').length, warn: r.hints.filter(h => h.level === 'warn').length,
     ai: r.ai ? { status: r.ai.status, category: r.ai.category ?? null, priority: r.ai.priority ?? null, summary: r.ai.summary ?? null, action: r.ai.action ?? null, needsReply: r.ai.needsReply ?? null } : null,
-    files: r.files.length, invoice: r.files.some(f => f.invoice || f.docId), replies: r.replies?.status ?? null, datovka: r.datovka, invite: !!r.invite,
+    files: r.files.length, invoice: r.files.some(f => f.invoice || f.docId), replies: r.replies?.status ?? null, invite: !!r.invite,
     waitHidden: r.waitHidden, textRemoved: r.textRemoved,
   };
 }
@@ -66,6 +66,10 @@ export function createPosta(opts = {}) {
       const mails = () => ctx.col('mails');
       const sources = () => ctx.col('mailSources');
       const now = () => ctx.clock();
+      const summary = (r, t, box = svc.boxState(r)) => ({ ...summarize(r, t), datovka: box });
+      // úpravy schránek jdou po jedné: `untrust` tak vždy odebírá ze seznamu, který uložila předchozí úprava
+      let edits = Promise.resolve();
+      const inTurn = fn => { const run = edits.then(fn); edits = run.catch(() => {}); return run; };
 
       /** Pro ostatní moduly (Přehledy): počet e-mailů „K vyřízení“ podle stejného pravidla jako stránka Pošta. */
       function todoCount({ now: t = now() } = {}) {
@@ -125,11 +129,11 @@ export function createPosta(opts = {}) {
         for (const r of box.slice(0, 5)) {
           const left = Math.round((Date.parse(`${r.datovka.fiction}T12:00:00Z`) - t) / DAY);
           const action = { label: 'Hotovo', method: 'POST', path: `/posta/zpravy/${r.id}/stav`, body: { state: 'vyrizena' }, done: 'Označeno jako vyřízené' };
-          if (!dataBoxConfirmed(r)) {
+          if (!svc.boxState(r).confirmed) {
             // odesílatel neověřený: e-mail se jen hlásí jako oznámení; výzva k ověření přímo v datové schránce, ne termín
             items.push({
               id: `posta-datovka:${r.id}`, kind: 'datovka', title: 'Ověřte oznámení z datové schránky',
-              sub: `E-mail se hlásí jako oznámení z datové schránky, odesílatele se ale nepodařilo ověřit. Přihlaste se do datové schránky sami (ne přes odkaz v e-mailu); je-li tam nová zpráva, bez přihlášení by se doručila fikcí ${fmtDay(r.datovka.fiction)}. Termín přidáte v detailu e-mailu.`,
+              sub: `E-mail se hlásí jako oznámení z datové schránky, odesílatele se ale nepodařilo ověřit. Přihlaste se do datové schránky sami (ne přes odkaz v e-mailu); je-li tam nová zpráva, bez přihlášení by se doručila fikcí ${fmtDay(r.datovka.fiction)}. ${r.flow?.datovka === 'termin' ? 'Termín k němu vznikl už dřív.' : 'Termín přidáte v detailu e-mailu.'}`,
               date: r.datovka.fiction, urgency: 2, link: `#/posta/vse/${r.id}`, action,
             });
             continue;
@@ -150,8 +154,8 @@ export function createPosta(opts = {}) {
           });
         }
         if (todo.length > 6) items.push({ id: 'posta:dalsi', kind: 'posta', title: `Další e-maily k vyřízení: ${todo.length - 6}`, sub: 'Celý seznam je na stránce Pošta.', urgency: 0, link: '#/posta/k-vyrizeni' });
-        const w = svc.waiting(t);
-        for (const r of w.theirs.slice(0, 3)) {
+        const w = svc.waiting(t, 3);
+        for (const r of w.theirs) {
           items.push({ id: `posta-ceka:${r.id}`, kind: 'mail', title: `Čeká na vaši odpověď: ${r.subject || '(bez předmětu)'}`, sub: `${r.from.name || r.from.addr} · přišlo ${fmtDay(localDay(r.at))}`, at: r.at, urgency: 1, link: `#/posta/ceka/${r.id}` });
         }
         return items;
@@ -171,15 +175,7 @@ export function createPosta(opts = {}) {
         const t = now();
         let open = 0, total = 0;
         svc.scan(r => { total++; if (isTodo(r, t)) open++; });
-        // které servery zprávy ověřují (nejvyšší Authentication-Results posledních 50 přijatých), k potvrzení důvěry
-        const recent = new Map(), seen = new Map();
-        svc.scan(r => { if (r.dir === 'in' && r.authserv) { if (!recent.has(r.sourceId)) recent.set(r.sourceId, []); recent.get(r.sourceId).push([r.at, r.authserv]); } });
-        for (const [sid, list] of recent) {
-          const n = new Map();
-          for (const [, id] of list.sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 50)) n.set(id, (n.get(id) ?? 0) + 1);
-          seen.set(sid, [...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, count]) => ({ id, count })));
-        }
-        return { sources: sources().list().map(s => ({ ...maskSource(s), authserv: seen.get(s.id) ?? [] })), features: features(), google, running: svc.running.size > 0, counts: { open, total }, settings: ctx.settings.get().mail };
+        return { sources: sources().list().map(maskSource), features: features(), google, running: svc.running.size > 0, counts: { open, total }, settings: ctx.settings.get().mail };
       }, { comp: 'ops' });
 
       ctx.route('GET', '/api/posta/pocet', async () => ({ open: todoCount() }), { comp: 'ops' });
@@ -216,7 +212,7 @@ export function createPosta(opts = {}) {
 
       ctx.route('GET', '/api/posta/ceka', async () => {
         const t = now(), w = svc.waiting(t);
-        return { theirs: w.theirs.map(r => summary(r, t)), mine: w.mine.map(r => summary(r, t)) };
+        return { theirs: w.theirs.map(r => summary(r, t)), mine: w.mine.map(r => summary(r, t)), theirsTotal: w.theirsTotal, mineTotal: w.mineTotal };
       }, { comp: 'ops' });
 
       ctx.route('GET', '/api/posta/zpravy/:id', async req => {
@@ -231,7 +227,7 @@ export function createPosta(opts = {}) {
         const gmailUrl = gmailLike && r.messageId
           ? `https://mail.google.com/mail/?authuser=${encodeURIComponent(src.address ?? '')}#search/rfc822msgid%3A${encodeURIComponent(r.messageId.slice(1, -1))}` : null;
         return {
-          ...r, state: effectiveState(r, t), thread,
+          ...r, state: effectiveState(r, t), datovka: svc.boxState(r), thread,
           source: src ? { id: src.id, name: src.name, kind: src.kind, address: src.address ?? null } : null,
           reply: {
             to, subject: replySubject(r.subject), gmailUrl, replyToWarning: replyToOther ? `Odpověď by šla na ${r.replyTo.map(a => a.addr).join(', ')}, ne na adresu odesílatele ${r.from.addr}.` : null,
@@ -253,14 +249,16 @@ export function createPosta(opts = {}) {
           patch.snoozeUntil = iso(until);
         }
         if (v.state === 'vyrizena') patch.doneAt = iso(t);
+        // před zápisem: zamčení během něj nesmí připravit zprávu o termín. Vrácením se obnoví termín, který u ní kdy vznikl.
+        const box = svc.boxState(r), hadTerm = r.flow?.datovka === 'termin' || !!box?.confirmed;
         const out = await mails().patch(r.id, patch);
         if (r.datovka && ctx.api.terminy) {
           try {
             if (v.state === 'vyrizena') await ctx.api.terminy.remove?.(`datovka-mail:${r.id}`);
-            else if (r.state === 'vyrizena' && dataBoxConfirmed(r)) await ctx.api.terminy.upsert?.(dataBoxTerm(r));
+            else if (r.state === 'vyrizena' && hadTerm) await ctx.api.terminy.upsert?.(dataBoxTerm(r));
           } catch { ctx.log('posta: terminy ERR'); }
         }
-        return summary(out, t);
+        return summary(out, t, box);
       }, { comp: 'ops' });
 
       // Oznámení z datové schránky od neověřeného odesílatele: termín fikce jen na výslovné potvrzení uživatele.
@@ -269,8 +267,10 @@ export function createPosta(opts = {}) {
         const r = getMail(req.params.id);
         if (!r.datovka) throw bad('Zpráva není oznámení z datové schránky.', null, 'NOT_DATABOX');
         if (typeof ctx.api.terminy?.upsert !== 'function') throw new HttpError(409, 'Termíny nejsou k dispozici.', { code: 'NO_TERMS' });
+        // ruční potvrzení: samo ověření ze serveru, kterému se už nedůvěřuje, se tím nevrací (viz boxState)
+        const box = svc.boxState(r).verified ? r.datovka : { ...r.datovka, verified: false };
         try { await ctx.api.terminy.upsert(dataBoxTerm(r)); } catch { throw new HttpError(502, 'Termín se nepodařilo uložit. Zkuste to znovu.', { code: 'TERMS' }); }
-        const out = await mails().patch(r.id, { flow: { ...r.flow, datovka: 'termin' } });
+        const out = await mails().patch(r.id, { datovka: box, flow: { ...r.flow, datovka: 'termin' } });
         return { ok: true, date: out.datovka.fiction };
       }, { comp: 'ops' });
 
@@ -436,20 +436,24 @@ export function createPosta(opts = {}) {
         return maskSource(saved);
       }, { comp: 'ops' });
 
-      ctx.route('PUT', '/api/posta/zdroje/:id', async req => {
+      const updateSource = async req => {
         const v = input(IN_UPDATE_SOURCE, req.body);
+        if (v.untrust !== undefined && v.trusted !== undefined) throw bad('Pošlete buď celý seznam, nebo jeden server k odebrání.', 'untrust');
         const s = getSource(req.params.id);
         const patch = {};
         if (v.name !== undefined) patch.name = v.name?.trim() || s.name;
-        let retrusted = false;
-        if (v.trusted !== undefined) {
-          patch.trusted = [...new Set(v.trusted)];
+        let retrusted = false, trustChange = 'zmeneno';
+        // `untrust` odebere jeden server ze současného seznamu: dvě otevřená okna si tak navzájem nic nevrátí (viz inTurn)
+        const wanted = v.untrust !== undefined ? (s.trusted ?? []).filter(x => String(x).toLowerCase() !== v.untrust) : v.trusted;
+        if (wanted !== undefined) {
+          patch.trusted = [...new Set(wanted)];
           // Odebrat důvěryhodný ověřovací server (i výchozí mx.google.com u Gmailu) = zprávy s DMARC fail ztratí vážné
           // varování. Přidat server = jeho dmarc/dkim=pass začne platit: podvržené oznámení datové schránky s hlavičkou
           // od cizího serveru by se stalo ověřeným (termín fikce, upozornění). Obojí oslabuje ochranu: jen s heslem aplikace.
           const norm = list => new Set(list.map(x => String(x).toLowerCase()));
           const before = norm(svc.trustedFor(s)), after = norm(svc.trustedFor({ ...s, trusted: patch.trusted }));
           retrusted = before.size !== after.size || [...before].some(x => !after.has(x));
+          trustChange = [...before].every(x => after.has(x)) ? 'nastaveno' : [...after].every(x => before.has(x)) ? 'smazano' : 'zmeneno';
           if (retrusted && !req.session?.sudo) throw new HttpError(403, 'Změna důvěryhodných ověřovacích serverů chce potvrzení heslem.', { code: 'SUDO', field: 'trusted' });
         }
         if (v.folders) {
@@ -487,13 +491,16 @@ export function createPosta(opts = {}) {
           if (moved) patch.sync = {};
         }
         const out = await sources().patch(s.id, patch);
-        if (retrusted) await ctx.audit('nastaveni.zmena', { section: 'posta', field: 'trusted', change: 'zmeneno' });
+        if (retrusted) {
+          await ctx.audit('nastaveni.zmena', { section: 'posta', field: 'trusted', change: trustChange });
+        }
         if (s.kind === 'imap' && (out.host !== s.host || out.port !== s.port || out.user !== s.user)) {
           await ctx.audit('nastaveni.zmena', { section: 'posta', field: out.host !== s.host || out.port !== s.port ? 'server' : 'user', change: 'zmeneno' });
         }
         if (patch.password) svc.syncSource(s.id, { manual: true }).catch(() => {});
         return maskSource(out);
-      }, { comp: 'ops' });
+      };
+      ctx.route('PUT', '/api/posta/zdroje/:id', req => inTurn(() => updateSource(req)), { comp: 'ops' });
 
       ctx.route('DELETE', '/api/posta/zdroje/:id', async req => {
         const s = getSource(req.params.id);

@@ -251,7 +251,8 @@ test('zamčení odstraní kalendář z obrazovky, odemčení vrátí stejnou str
   assert.match(await pageText(), /Oběd přesunutý/);
   await p.click('.lock-btn');
   await p.wait('.lock-card input[type=password]');
-  await sleep(100);
+  // pole dostane fokus až v dalším snímku; pod zátěží později než za pevnou dobu a heslo by se napsalo mimo
+  await until(() => p.ev(`document.activeElement?.type === 'password'`), 5000, 'fokus v poli hesla');
   assert.equal(await p.ev(`!!document.querySelector('.page')`), false);
   assert.equal(await p.ev(`document.body.textContent.includes('Oběd přesunutý')`), false);
   await p.type(PASSWORD);
